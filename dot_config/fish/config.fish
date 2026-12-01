@@ -101,3 +101,7 @@ set -gx PATH $PATH /home/prad/.lmstudio/bin
 # End of LM Studio CLI section
 
 mise activate fish | source
+
+
+# Added by Antigravity CLI installer
+set -gx PATH "/home/prad/.local/bin" $PATH

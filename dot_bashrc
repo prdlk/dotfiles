@@ -112,3 +112,7 @@ if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init bash
 # <<< open-knowledge cli <<<
 
 eval "$(mise activate bash)"
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/prad/.local/bin:$PATH"
