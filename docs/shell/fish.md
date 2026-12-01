@@ -304,6 +304,7 @@ Every file in `functions/` is autoloaded by name. Several also exist as POSIX sc
 | `mdp` | fzf-pick a Markdown file up to 3 levels deep (mdfried preview) and open it in `mdfried` |
 | `nvm` | nvm.fish: `install`, `use`, `list`, `list-remote`, `current`, `uninstall`. Reads `.nvmrc`/`.node-version` |
 | `y` | yazi with `--cwd-file`, then cd to the directory yazi exited in |
+| `yays <pkg>...` | Arch: `sudo -v` first, then `yay -S --answerclean None --answerdiff None --answeredit None --noconfirm --sudoloop`, so the only prompt is the sudo password. `--noconfirm` takes pacman's defaults (proceed yes, removing a conflicting package no, which aborts) |
 | `yy` | Same as `y`. Used by the <kbd>ctrl-f</kbd> bind |
 
 Functions defined inside `conf.d/` and `config.fish` rather than `functions/`: `q` (20-aliases), `terminal_title` (50-terminal-title), the `pnpmf*` helpers and `__pnpm_pick_pkg` (pnpm-filter), the `_nvm_install`/`_nvm_update`/`_nvm_uninstall` event handlers (nvm), and `starship_transient_prompt_func`, `starship_transient_rprompt_func`, and `_atuin_ai_question_mark` (config.fish).
