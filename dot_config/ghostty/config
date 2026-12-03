@@ -1,6 +1,14 @@
 # Font Configuration
 font-size = 11
-font-family = OpenMono Nerd
+# OpenMono Condensed for text, Light as the regular weight. Its faces share the
+# "OpenMono" family, so the family name alone resolves to the normal width:
+# pick the Condensed styles by name. Upstream's OpenMono Nerd has no condensed
+# faces; Nerd Font icons come from Ghostty's built-in Symbols Nerd Font.
+font-family = OpenMono Condensed
+font-style = Condensed Light
+font-style-bold = Condensed Bold
+font-style-italic = Condensed Light Italic
+font-style-bold-italic = Condensed Bold Italic
 
 # Window Configuration
 window-decoration = false
