@@ -20,7 +20,7 @@ On Omarchy it is the default terminal: the first entry of `~/.config/xdg-termina
 
 | Option | Value |
 | --- | --- |
-| `font-family` / `font-size` | `VictorMono Nerd Font` / `12` |
+| `font-family` / `font-size` | `OpenMono Condensed` / `11`; `font-style*` pick the `Condensed Light` (regular, italic) and `Condensed Bold` (bold, bold italic) faces. Nerd Font icons come from Ghostty's built-in Symbols Nerd Font fallback |
 | `adjust-cell-height` | `20%` (line height) |
 | `background-opacity` / `background-blur` | `0.9` / `true` |
 | `window-decoration` | `false`; `gtk-titlebar = false` |
