@@ -107,10 +107,11 @@ workmux status --all --json 2>/dev/null | jq --arg self "$self" --arg home "$HOM
          description: "type the task (gum write); omp names the branch · \($repo)",
          aliases: ["add", "prompt"], action: run("--popup"; [$self, "--prompt"])}
        end),
-      {category: "Workmux", icon: "\uf0e4", title: "Dashboard", description: "agents and worktrees TUI in a popup",
-       aliases: ["dash"], action: {shell: "~/.config/tmux/popup-full.sh -E workmux dashboard"}},
-      {category: "Workmux", icon: "\uf0db", title: "Sidebar", description: "toggle the agent status sidebar",
-       shortcut: "Ctrl+Shift+A", aliases: ["side"], action: {tmux: "run-shell -b \("workmux sidebar" | @sh)"}},
+      {category: "Workmux", icon: "\uf0e4", title: "Dashboard", description: "agents and worktrees TUI in a new tab",
+       shortcut: "Ctrl+Shift+A", aliases: ["dash"],
+       action: {tmux: "new-window -c \"#{pane_current_path}\" \("exec workmux dashboard" | @sh)"}},
+      {category: "Workmux", icon: "\uf0db", title: "Sidebar", description: "toggle the agent status sidebar on the left",
+       shortcut: "Ctrl+Shift+S", aliases: ["side"], action: {tmux: "run-shell -b \("workmux sidebar --position left" | @sh)"}},
       {category: "Workmux", icon: "\uf0e2", title: "Last done", description: "jump to the agent that last finished or is waiting",
        aliases: ["ld"], action: {tmux: "run-shell -b \("workmux last-done" | @sh)"}},
       ($trees[] | select(.is_open)
