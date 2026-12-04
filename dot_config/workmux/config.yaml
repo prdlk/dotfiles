@@ -1,9 +1,9 @@
 # workmux global config (https://workmux.dev). One tmux session per worktree,
-# laid out like fish's omp-continue: nvim with omp (focused) on its right and
-# the treemux file tree on its left. Start work from the Workmux palette
-# (prefix w, or ctrl+space → Workmux; ~/.local/bin/workmux-palette) or
-# `workmux add <branch>` in a repo. A .workmux.yaml in a repo overrides any
-# of this.
+# laid out like fish's omp-continue: omp (focused) with nvim on its right and
+# the treemux file tree at the window's right edge; the agent sidebar
+# (prefix W) opens on the left. Start work from the Workmux palette (prefix
+# w, or ctrl+space → Workmux; ~/.local/bin/workmux-palette) or `workmux add
+# <branch>` in a repo. A .workmux.yaml in a repo overrides any of this.
 
 nerdfont: true
 
@@ -57,22 +57,21 @@ auto_name:
 # commands into tmux's default-shell, /bin/sh). :OmpContinue reuses an omp
 # pane already in its window and only splits off its own `omp --continue`
 # when there is none, and nvim starts first, so it waits (5 s at most) for
-# the agent pane's omp to come up. tmux's even-out hooks spread the two
-# panes evenly while workmux builds the window, so the omp pane is then put
-# back at 25% and marked @treemux-keep-width (as :OmpContinue's own split
-# is), which keeps the hooks off this window; the 10% treemux tree then comes
-# out of nvim's share (tree 10%, nvim 65%, omp 25%). exec keeps nvim the
-# pane's command.
+# the agent pane's omp to come up. workmux can only split the agent off to
+# nvim's right, so the pane then swaps omp to the left and sizes the two
+# evenly (tmux's even-out hooks keep them so, as for :OmpContinue's own
+# split); the 10% treemux tree then takes its columns from both (omp 45%,
+# nvim 45%, tree 10%). exec keeps nvim the pane's command.
 windows:
   - panes:
       - command: >-
           i=0; until p=$(tmux list-panes -t "$TMUX_PANE" -F '#{pane_id} #{pane_current_command}' | awk '$2 == "omp" { print $1 }') && [ -n "$p" ] || [ $i -ge 50 ]; do sleep 0.1; i=$((i+1)); done;
-          [ -n "$p" ] && tmux set -p -t "$p" @treemux-keep-width 1 \; resize-pane -t "$p" -x 25%;
+          [ -n "$p" ] && tmux swap-pane -d -s "$p" -t "$TMUX_PANE" \; resize-pane -t "$p" -x 50%;
           exec nvim +OmpContinue
         focus: true
       - command: <agent>
         split: horizontal
-        percentage: 25
+        percentage: 50
 
 # tmux.conf's window-status formats render #{@workmux_status} themselves;
 # workmux's own format would replace the powerline tabs.
