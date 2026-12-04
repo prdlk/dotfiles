@@ -30,7 +30,7 @@ fish syntax colors, `FZF_DEFAULT_OPTS`, the starship palette, and the atuin them
 
 ## Platforms
 
-Everything in this section applies on Arch, macOS and Ubuntu. The desktop helpers (`omarchy-*`, `kitty-day-save`, `projects-sync`, `cp-appid`, `free-router`) are not in this repo; they come with the [desktop layer](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/scripts.md) on Omarchy machines. A few helpers assume Wayland: `mdcp` and the `cpy`/`pst` aliases use `wl-copy`/`wl-paste`.
+Everything in this section applies on Arch, macOS and Ubuntu. The desktop helpers (`omarchy-*`, `kitty-day-save`, `cp-appid`, `free-router`) are not in this repo; they come with the [desktop layer](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/scripts.md) on Omarchy machines. A few helpers assume Wayland: `mdcp` and the `cpy`/`pst` aliases use `wl-copy`/`wl-paste`.
 
 On macOS, bash, zsh and fish put Homebrew on `PATH` (`brew shellenv`), and bash and zsh run `mise activate`.
 

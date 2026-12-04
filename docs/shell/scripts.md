@@ -4,7 +4,7 @@ The shell-agnostic executables in ~/.local/bin — usage, behavior, and dependen
 
 `dot_local/bin/` holds standalone `sh`, `bash`, and `python3` executables. The `executable_` prefix is a chezmoi attribute that sets the executable bit and is dropped from the target name, so `dot_local/bin/executable_pj` becomes `~/.local/bin/pj`. bash, zsh, and fish all put `~/.local/bin` on `PATH`, so every shell runs the same implementation.
 
-This page covers the general-purpose scripts. The Omarchy desktop scripts (`cp-appid`, `free-router`, `kitty-day-save`, `projects-sync`, `omarchy-*`) are part of the desktop layer and are documented in [its Scripts page](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/scripts.md); `~/.local/bin/chezmoi-desktop` runs chezmoi against that layer ([Installation](../installation.md#omarchy-desktop-layer)).
+This page covers the general-purpose scripts. The Omarchy desktop scripts (`cp-appid`, `free-router`, `kitty-day-save`, `omarchy-*`) are part of the desktop layer and are documented in [its Scripts page](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/scripts.md); `~/.local/bin/chezmoi-desktop` runs chezmoi against that layer ([Installation](../installation.md#omarchy-desktop-layer)).
 
 ## Why some helpers are shell functions
 
