@@ -1,8 +1,8 @@
 # Git
 
-Global git config with templated identity, three diff pagers, an nvim difftool, and gh/tea credential helpers.
+Global git config with templated identity, three diff pagers, an nvim difftool, and gh/gt credential helpers.
 
-Git's global config is a single chezmoi template. It sets the commit identity from chezmoi data, routes diffs through diffnav and git-split-diffs, styles delta for the tools that call it, and delegates HTTPS credentials to `gh` and `tea`.
+Git's global config is a single chezmoi template. It sets the commit identity from chezmoi data, routes diffs through diffnav and git-split-diffs, styles delta for the tools that call it, and delegates HTTPS credentials to `gh` and `gt`.
 
 | | |
 | --- | --- |
@@ -97,7 +97,7 @@ Each host block first sets an empty `helper =`, which clears any helper inherite
 | --- | --- | --- |
 | `https://github.com` | `!gh auth git-credential` | Uses the token from `gh auth login`. See [GitHub CLI](github-cli.md). |
 | `https://gist.github.com` | `!gh auth git-credential` | Same as above, for gists. |
-| `https://prad.codes` | `!tea login helper` | Self-hosted Gitea; uses the login stored by the `tea` CLI. |
+| `https://prad.codes` | `!gt auth git-credential --host https://prad.codes`, with `useHttpPath = true` | Self-hosted Gitea; uses the login stored by `gt` (gitea-cli, `gt auth login`). The same lines `gt auth setup-git` writes. |
 
 No credentials are stored in the file itself.
 
@@ -111,5 +111,5 @@ These git-adjacent commands live in `~/.local/bin` and the shell function direct
 | `gop` | Opens a repo's web page for any forge whose layout is `https://<host>/<owner>/<repo>`; defaults to `origin`, then `upstream`. Also the <kbd>ctrl-b</kbd> action of the `ghq-repos` [television](television.md#ghq-repos) cable. |
 | `git-summary` | Aggregates every `AGENTS.md` in the current repo through `code2prompt`. |
 | `ghg` / `ghg-clone` | `ghq get` a repo and `cd` into the clone; sets up a prad.codes pull mirror (your GitHub repos) or GitHub push mirror (prad.codes repos) when none exists. |
-| `ghn` | Creates a private repo on prad.codes (via `tea`) or github.com (via `gh`), clones it with ghq, and `cd`s into it. |
+| `ghn` | Creates a private repo on prad.codes (via `gt`) or github.com (via `gh`), clones it with ghq, and `cd`s into it. |
 | `gho` | Picks a ghq repo or Obsidian vault with the `ghq-repos` [television](television.md#ghq-repos) cable and `cd`s into it. |

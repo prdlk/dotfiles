@@ -210,14 +210,14 @@ Accepts `https://…`, `ssh://…`, `git@host:user/repo`, `host/user/repo`, or `
 
 | Cloned from | Mirror | Skipped when |
 | --- | --- | --- |
-| `github.com/<owner>/<name>` | Pull mirror into a prad.codes org, every 8h (`tea repos migrate --mirror --mirror-interval 8h`, authenticated with `gh auth token`, private if the GitHub repo is). `gum choose` picks the org, preselected from GitHub's primary language: Go → `go`, Python → `py`, Rust → `rs`, Dart → `dart`, TeX → `tex`, JS/TS/Astro/Svelte/Vue/HTML/CSS → `js`, Markdown/MDX → `md`, anything else → `env`. Esc skips | You are not an admin of the GitHub repo, or a prad.codes repo already pulls from it (`original_url`) |
+| `github.com/<owner>/<name>` | Pull mirror into a prad.codes org, every 8h (`gt repo migrate --mirror --mirror-interval 8h`, authenticated with `gh auth token` on stdin, private if the GitHub repo is). `gum choose` picks the org, preselected from GitHub's primary language: Go → `go`, Python → `py`, Rust → `rs`, Dart → `dart`, TeX → `tex`, JS/TS/Astro/Svelte/Vue/HTML/CSS → `js`, Markdown/MDX → `md`, anything else → `env`. Esc skips | You are not an admin of the GitHub repo, or a prad.codes repo already pulls from it (`original_url`) |
 | `prad.codes/<org>/<name>` | Push mirror to `github.com/<you>/<name>` on every push and every 8h, with a first sync right away. After a `gum confirm`, it creates the GitHub repo (same visibility) if missing; an existing one is overwritten by the mirror pushes, which the prompt says | The repo is itself a pull mirror, or already has a push mirror |
 
 Both mirrors store your `gh` OAuth token in prad.codes as the remote credential. Without a terminal (no `gum` prompt), nothing is mirrored.
 
 **Used by:** the `ghg` shell function, which cds into the path, clears the screen, and runs `onefetch`. The fish function `gtm` also uses it to clone migrated repos.
 
-**Needs:** `ghq` (`GHQ_ROOT=~/Code`, exported by fish, zsh, and bash), optional `zoxide`. Mirrors need `gh`, `tea` (logged in to prad.codes), `jq`, and `gum`; without any of them the step is skipped.
+**Needs:** `ghq` (`GHQ_ROOT=~/Code`, exported by fish, zsh, and bash), optional `zoxide`. Mirrors need `gh`, `gt` (gitea-cli, logged in to prad.codes: `gt auth login --host https://prad.codes`), `jq`, and `gum`; without any of them the step is skipped, and without the login it says so and leaves the clone as it is. Every `gt` call names `--host https://prad.codes`.
 
 ## ghn
 
@@ -227,12 +227,12 @@ ghn <repo-name>
 
 Creates a new **private** repo and clones it:
 
-- **prad.codes** (Gitea): pick an org from `tea organizations list`, then `tea repos create --private` and `ghq get https://prad.codes/<org>/<name>`.
+- **prad.codes** (Gitea): pick an org from `gt org list`, then `gt repo create <org>/<name> --private` and `ghq get https://prad.codes/<org>/<name>`.
 - **github.com**: pick the owner `prdlk` or `wltbs`, then `gh repo create <owner>/<name> --private` and `ghq get`.
 
 You pick the host with `gum choose`. The script prints the clone directory, and the `ghn` shell function cds into it.
 
-**Needs:** `gum`, `ghq`, and `tea` or `gh`.
+**Needs:** `gum`, `ghq`, and `gt` or `gh`.
 
 ## ghqsync
 
