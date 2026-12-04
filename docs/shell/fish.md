@@ -195,6 +195,7 @@ The header comment says the file should stay empty, but it holds the following:
 | <kbd>ctrl-z</kbd> | `_jobs_bind`: with one background job, `fg` it; with several, pick one from the `jobs` cable ([television](../tools/television.md#jobs)) and `fg` that; with none, nothing. While a job holds the terminal, ctrl-z is still the tty's suspend, so the key toggles suspend and resume |
 | <kbd>ctrl-g</kbd> | `lazygit` |
 | <kbd>down</kbd> | `_pj_bind_down`: opens the `pj` cable on an idle, empty prompt, otherwise fish's `down-or-search` |
+| <kbd>right</kbd> | `_omp_bind_right`: starts `omp` (a new session) in this terminal on an idle, empty prompt, otherwise fish's `forward-char` (cursor right, or accept the autosuggestion at the end of the line) |
 | <kbd>ctrl-c</kbd> | Clears the command line, runs `clear` (screen and kitty scrollback), repaints |
 | <kbd>ctrl-q</kbd> | `exit` |
 
@@ -278,6 +279,7 @@ Every file in `functions/` is autoloaded by name. Several also exist as POSIX sc
 | `_pj_bind` | <kbd>ctrl-p</kbd> handler: `pj` with `PJ_STATE`, then cursor fix and repaint. `--quiet` sets `PJ_QUIET=1` |
 | `_jobs_bind` | <kbd>ctrl-z</kbd> handler: `fg` the only job or pick one from the `jobs` cable (see [Key bindings](#key-bindings)) |
 | `_pj_bind_down` | Down-arrow handler: `_pj_bind --quiet` on an empty idle prompt, else `down-or-search` |
+| `_omp_bind_right` | Right-arrow handler: `omp` on an empty idle prompt, else `forward-char` |
 | `_tv_inline` | `tv $argv --inline`, then moves the cursor up one line on `/dev/tty` |
 | `ai` | `gum choose` among `claude`, `opencode`, `codex`, `hermes`, `fractal`. `claude` runs with `--dangerously-skip-permissions` |
 | `c` | `clear` with no argument, `cd <dir>` with one |

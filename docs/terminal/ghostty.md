@@ -20,11 +20,11 @@ On Omarchy it is the default terminal: the first entry of `~/.config/xdg-termina
 
 | Option | Value |
 | --- | --- |
-| `font-family` / `font-size` | `OpenMono Condensed` / `11`; `font-style*` pick the `Condensed Light` (regular, italic) and `Condensed Bold` (bold, bold italic) faces. Nerd Font icons come from Ghostty's built-in Symbols Nerd Font fallback |
+| `font-family` / `font-size` | `OpenMono Condensed` / `11.5`; `font-style*` pick the `Condensed Light` (regular, italic) and `Condensed SemiBold` (bold, bold italic) faces. Nerd Font icons come from Ghostty's built-in Symbols Nerd Font fallback |
 | `adjust-cell-height` | `20%` (line height) |
 | `background-opacity` / `background-blur` | `0.9` / `true` |
 | `window-decoration` | `false`; `gtk-titlebar = false` |
-| `window-padding-x/y` | `0` |
+| `window-padding-x/y` | `12` / `10`, `window-padding-balance = true` |
 | `cursor-style` | `underline`, blinking |
 | `scrollback-limit` | `3023` (tmux keeps the real scrollback: `history-limit 50000`) |
 | `mouse-hide-while-typing` | `true` |

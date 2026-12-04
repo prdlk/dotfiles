@@ -125,6 +125,7 @@ The rendered file also replaces `diffRenderers` with `delta --features=<mode> --
 | <kbd>Ctrl</kbd>+<kbd>a</kbd> | global | `wrkflw` | terminal |
 | <kbd>Ctrl</kbd>+<kbd>p</kbd> | global | `github prs` | terminal |
 | <kbd>F</kbd> | files | `gh repo sync && gh clean-branches --force` ("Sync repo and clean branches, update DuckDB cache") | log |
+| <kbd>c</kbd> | files | `gh commit --auto` ("Commit with AI, no prompts"): every scope and message proposal accepted without asking | log |
 | <kbd>A</kbd> | files | `gh commit` ("Smart commit with AI") | terminal |
 | <kbd>C</kbd> | files | `gh commit` ("Smart commit with AI") | terminal |
 | <kbd>a</kbd> | files | `git add` the file if it has unstaged changes, else `git reset` it ("Toggle file staged") | |
@@ -142,7 +143,7 @@ Worktrees go to `~/Work/<repo>-<branch>`, from worktrunk's `worktree-path` (`dot
 `gh commit`, `gh clean-branches`, and `gh dash` are managed gh extensions (see [GitHub CLI](github-cli.md)). `gop` is a repo script ([Scripts](../shell/scripts.md#gop)). `gitv`, `gwm`, `wrkflw`, `github`, `livediff`, and `hub` are not installed by this repo.
 
 > [!WARNING]
-> Several custom keys share a key with a built-in binding in the same context: <kbd>C</kbd> and <kbd>a</kbd> in files (`commitChangesWithEditor`, `toggleStagedAll`), <kbd>Ctrl</kbd>+<kbd>w</kbd>, <kbd>Ctrl</kbd>+<kbd>p</kbd>, <kbd>Ctrl</kbd>+<kbd>d</kbd>, <kbd>Ctrl</kbd>+<kbd>o</kbd> against universal bindings, and <kbd>O</kbd> in commits. <kbd>Ctrl</kbd>+<kbd>i</kbd> is the same keycode as <kbd>Tab</kbd> in most terminals.
+> Several custom keys share a key with a built-in binding in the same context: <kbd>c</kbd>, <kbd>C</kbd> and <kbd>a</kbd> in files (`commitChanges`, `commitChangesWithEditor`, `toggleStagedAll`; the built-in message commit is left on <kbd>w</kbd>, which skips hooks), <kbd>Ctrl</kbd>+<kbd>w</kbd>, <kbd>Ctrl</kbd>+<kbd>p</kbd>, <kbd>Ctrl</kbd>+<kbd>d</kbd>, <kbd>Ctrl</kbd>+<kbd>o</kbd> against universal bindings, and <kbd>O</kbd> in commits. <kbd>Ctrl</kbd>+<kbd>i</kbd> is the same keycode as <kbd>Tab</kbd> in most terminals.
 
 ## Keybindings
 
