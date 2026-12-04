@@ -1,5 +1,5 @@
 # Font Configuration
-font-size = 11
+font-size = 12
 # OpenMono Condensed for text, Light as the regular weight. Its faces share the
 # "OpenMono" family, so the family name alone resolves to the normal width:
 # pick the Condensed styles by name. Upstream's OpenMono Nerd has no condensed
