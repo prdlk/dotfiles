@@ -35,9 +35,11 @@ function fish_user_key_bindings
 
         # Arrow keys: atuin owns up (bound from config.fish, survives the
         # fish_vi_key_bindings reset above because that only erases presets),
-        # down opens the pj tv cable — but only on an idle, empty prompt; see
-        # _pj_bind_down.
+        # down opens the pj tv cable and right starts omp in this terminal —
+        # both only on an idle, empty prompt; see _pj_bind_down and
+        # _omp_bind_right.
         bind -M $mode down _pj_bind_down
+        bind -M $mode right _omp_bind_right
 
         # ctrl-f: yazi (cd's to yazi's exit dir on quit).
         bind -M $mode ctrl-f 'yy; commandline -f repaint'
