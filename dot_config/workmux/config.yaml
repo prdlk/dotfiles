@@ -57,22 +57,27 @@ auto_name:
 # commands into tmux's default-shell, /bin/sh). :OmpContinue reuses an omp
 # pane already in its window and only splits off its own `omp --continue`
 # when there is none, and nvim starts first, so it waits (5 s at most) for
-# the agent pane's omp to come up. The agent is split off below nvim at 30%
+# the agent pane's omp to come up. The agent is split off below nvim at 25%
 # of the height; tmux's even-out hooks can spread the two while workmux
 # builds the window, so the pane then marks omp @pane-fixed (as
 # :OmpContinue's own split is, which keeps the hooks off this window) and
-# resizes it back to 30%. The treemux tree sits beside the nvim/omp column.
+# resizes it back to 25%. The treemux tree sits beside the nvim/omp column.
 # exec keeps nvim the pane's command.
 windows:
   - panes:
       - command: >-
           i=0; until p=$(tmux list-panes -t "$TMUX_PANE" -F '#{pane_id} #{pane_current_command}' | awk '$2 == "omp" { print $1 }') && [ -n "$p" ] || [ $i -ge 50 ]; do sleep 0.1; i=$((i+1)); done;
-          [ -n "$p" ] && tmux set -p -t "$p" @pane-fixed 1 \; resize-pane -t "$p" -y 30%;
+          [ -n "$p" ] && tmux set -p -t "$p" @pane-fixed 1 \; resize-pane -t "$p" -y 25%;
           exec nvim +OmpContinue
         focus: true
       - command: <agent>
         split: vertical
-        percentage: 30
+        percentage: 25
+
+# The agent sidebar (prefix W, on the left): 15% of the window, as wide as
+# the treemux tree at the right edge.
+sidebar:
+  width: "15%"
 
 # tmux.conf's window-status formats render #{@workmux_status} themselves;
 # workmux's own format would replace the powerline tabs.
