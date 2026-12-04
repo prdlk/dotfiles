@@ -1,10 +1,10 @@
 # ~/.config/fish/functions/gtm.fish
-# Migrate GitHub repos → prad.codes (Gitea) via tea.
+# Migrate GitHub repos → prad.codes (Gitea) via gt, Gitea's CLI.
 # Usage: gtm [<owner>/<repo> | <github-url>]  — no arg: multi-select via fzf
 
-function gtm --description "Migrate GitHub repo(s) to a prad.codes org via tea"
+function gtm --description "Migrate GitHub repo(s) to a prad.codes org via gt"
     # -- Preflight ------------------------------------------------------------
-    for bin in gh tea gum jq
+    for bin in gh gt gum jq
         if not command -q $bin
             echo "gtm: missing dependency: $bin" >&2
             return 1
@@ -81,9 +81,7 @@ function gtm --description "Migrate GitHub repo(s) to a prad.codes org via tea"
 
     # -- Select target org on prad.codes --------------------------------------
     set -l owner (
-        tea organizations list -o simple \
-        | string trim \
-        | string match -rv '^$' \
+        gt --host https://prad.codes org list -L 100 --jq '.[].name' \
         | gum choose --header "Target org on prad.codes"
     )
     if test -z "$owner"
@@ -97,9 +95,21 @@ function gtm --description "Migrate GitHub repo(s) to a prad.codes org via tea"
             --header "Migration options (space to toggle)" \
             "wiki" "issues" "labels" "pull-requests" "releases" "milestones" "lfs" "mirror"
     )
+    # Issues, labels, pull requests, releases and milestones come through
+    # GitHub's API, which gt asks for by naming the source service; a plain
+    # Git migration carries the code, the wiki and LFS only. A mirror cannot
+    # copy them at all.
     set -l extra_flags
+    set -l service git
     for opt in $extras
         set -a extra_flags "--$opt"
+        if contains -- $opt issues labels pull-requests releases milestones
+            set service github
+        end
+    end
+    if test $service = github; and contains -- mirror $extras
+        echo "gtm: a mirror cannot copy issues, labels, pull requests, releases or milestones; drop one or the other" >&2
+        return 1
     end
 
     # -- Migrate --------------------------------------------------------------
@@ -112,9 +122,7 @@ function gtm --description "Migrate GitHub repo(s) to a prad.codes org via tea"
         set -l name (string split -m1 / -- $nwo)[2]
 
         set -l flags --name $name --owner $owner \
-            --clone-url "https://github.com/$nwo.git" \
-            --service git \
-            --auth-token $gh_token \
+            --service $service \
             $extra_flags
 
         if test "$is_private" = true
@@ -122,7 +130,8 @@ function gtm --description "Migrate GitHub repo(s) to a prad.codes org via tea"
         end
 
         echo "→ migrating $nwo → prad.codes/$owner/$name"
-        if tea repos migrate $flags
+        # The GitHub token goes in on stdin, not on the command line.
+        if printf %s $gh_token | gt --host https://prad.codes repo migrate "https://github.com/$nwo.git" $flags --auth-token-file -
             set -a migrated $name
         else
             set -a failed $nwo
