@@ -1,18 +1,18 @@
 # LeetCode
 
-LeetCode CLI workspace config, its tracked state files, and the lc-elir helper that sends solutions to omp.
+The LeetCode CLI's local state directory, and the lc-elir helper that sends solutions to omp.
 
-The repo tracks the state directory of a terminal LeetCode client, plus a helper that feeds solution files to omp prompt commands. The `~/.leetcode` layout (workspaces with `collab.json`, `timer.json`, and `snapshots/`) matches [night-slayer18/leetcode-cli](https://github.com/night-slayer18/leetcode-cli), which is invoked as `leetcode`.
+`~/.leetcode` is the state directory of a terminal LeetCode client, [night-slayer18/leetcode-cli](https://github.com/night-slayer18/leetcode-cli), invoked as `leetcode`. It is local to each machine: the repo no longer tracks it (it used to, as `dot_leetcode/`), so the CLI creates and rewrites ordinary files there and nothing shows up as a diff. The repo still ships the helper that feeds solution files to omp prompt commands.
 
 | | |
 | --- | --- |
-| Source | `dot_leetcode/` |
-| Target | `~/.leetcode/` |
+| State | `~/.leetcode/`, local files, not managed by chezmoi |
 | Packages | The CLI is not declared in `packages.yaml`; install it separately |
+| Credentials | Encrypted file `~/.leetcode/credentials.v2.enc.json`, not the system keychain; see [Credentials](#credentials) |
 | Alias | `lc` = `leetcode` (fish, bash, zsh) |
 
 ```text
-dot_leetcode/
+~/.leetcode/
   workspaces.json
   star-prompt.json
   version-cache.json
@@ -22,8 +22,20 @@ dot_leetcode/
       collab.json
       timer.json
       snapshots/
-        .keep
 ```
+
+A machine that applied the repo while it tracked the directory has symlinks there pointing into the removed `dot_leetcode/`; chezmoi does not clean them up. Replace each with a real file, from the last tracked copy (`git show c7ded29^:dot_leetcode/<file>`) or by deleting the link and letting the CLI recreate it.
+
+## Credentials
+
+`leetcode login` stores the session cookies in the system keychain by default, which the CLI cannot reach here ("Failed to access system keychain credentials"). fish's [`secrets.fish`](../shell/fish.md#secretsfish) sets two variables that switch it to its encrypted-file backend:
+
+| Variable | Value | Effect |
+| --- | --- | --- |
+| `LEETCODECLI_CREDENTIAL_BACKEND` | `file` | Credentials go to `~/.leetcode/credentials.v2.enc.json` (AES-256-GCM, key derived with scrypt), mode 600 |
+| `LEETCODECLI_MASTER_KEY` | a random key, age-encrypted in the repo with the other secrets | Encrypts and decrypts that file |
+
+Both live in the encrypted file, so a machine without the [master password](../chezmoi/config.md#master-password) keeps the CLI's keychain default. The credentials file itself stays local: run `leetcode login` once per machine. With a different key the stored file cannot be read and the CLI asks to log in again. Only fish sets these; `leetcode` started from bash or zsh uses the keychain.
 
 ## Workspaces
 
@@ -49,18 +61,18 @@ dot_leetcode/
 | `editor` | `nvim` | Opens problems in [Neovim](neovim.md). |
 | `syncRepo` | `https://github.com/prdlk/leetcode.git` | Repo that solutions sync to. |
 
-The path is absolute, so on a machine with a different username or `$GHQ_ROOT`, edit `workDir`.
+The path is absolute, so on a machine with a different username or `$GHQ_ROOT`, set it with `leetcode config --workdir <path>`.
 
-The other workspace files start empty: `collab.json` has `"session": null`, `timer.json` has no solve times and no active timer, and `snapshots/` holds only a `.keep` placeholder.
+The other workspace files start empty: `collab.json` has `"session": null`, `timer.json` has no solve times and no active timer, and `snapshots/` is empty.
 
-## Tracked state files
+## Runtime state files
 
 | File | Contents |
 | --- | --- |
 | `star-prompt.json` | Counter for the CLI's "star the repo" prompt: accepted-submission total, milestones already shown, submissions since the last prompt, timestamps, and a `dismissed` flag. |
 | `version-cache.json` | Last update check time, latest known version, and whether it has breaking changes. |
 
-These are runtime files. In chezmoi's symlink mode, non-template, non-private files are symlinks into the source directory, so the CLI writes these straight into the repo working tree. Expect them to show up as diffs.
+The CLI rewrites these as it runs.
 
 ## lc-elir
 

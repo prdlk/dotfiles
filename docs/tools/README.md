@@ -22,7 +22,7 @@ Packages come from `.chezmoidata/packages.yaml` and are installed by `run_onchan
 | [drydock](drydock.md) | drydock repo fleet view | `dot_config/drydock/config.toml` | n/a |
 | [television](television.md) | tv fuzzy picker, custom cables | external repo via `.chezmoiexternals/television.toml` | `cyberdream-transparent` |
 | [workmux](workmux.md) | worktree + tmux session per agent | `dot_config/workmux/config.yaml` | n/a (palette: cyberdream) |
-| [LeetCode](leetcode.md) | leetcode CLI, `lc-elir` | `dot_leetcode/` | n/a |
+| [LeetCode](leetcode.md) | leetcode CLI, `lc-elir` | `dot_local/bin/executable_lc-elir`, `dot_config/fish/functions/lc-elir.fish` (`~/.leetcode` is local, untracked) | n/a |
 | [SSH and mosh](ssh.md) | ssh, mosh | `private_dot_ssh/config` | n/a |
 
 - [Git](git.md): Identity from chezmoi data, diff pagers, gh credential helper.
