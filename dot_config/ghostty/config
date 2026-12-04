@@ -157,3 +157,4 @@ gtk-single-instance = true
 # Explicit colors override a theme's, whatever the order.
 theme = cyberdream
 config-file = ?~/.local/state/omarchy/current/theme/ghostty.conf
+
