@@ -54,7 +54,7 @@ packages:
     - {name: gh, arch: github-cli, brew: gh, mise: gh}
     - {name: delta, arch: git-delta, brew: git-delta, apt: git-delta}
     - {name: diffnav, arch: diffnav, brew: diffnav, mise: "aqua:dlvhdr/diffnav"}
-    - {name: tea, arch: tea, brew: tea, mise: "aqua:gitea.com/gitea/tea@0.16.0"} # apt `tea` is an unrelated editor; aqua needs a pinned version
+    - {name: gt, arch: gitea-cli, brew: gitea-cli} # Gitea's CLI (`gt`), successor of tea; no apt package or mise spec, on Ubuntu use upstream's install script
     # search / files
     - {name: fzf, arch: fzf, brew: fzf, mise: fzf} # apt 0.44 predates `fzf --fish` / `--tmux`
     - {name: fd, arch: fd, brew: fd, mise: fd} # apt installs it as `fdfind`
