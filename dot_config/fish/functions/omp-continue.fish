@@ -1,6 +1,6 @@
 # Pick up where you left off: nvim restores this worktree/branch session, omp
 # resumes this directory's latest session (`omp --continue`) in a pane below
-# nvim, 30% of its height, and takes the focus, and the treemux file tree opens
+# nvim, 25% of its height, and takes the focus, and the treemux file tree opens
 # at the window's right edge. The
 # layout is nvim's :OmpContinue (~/.config/nvim/lua/config/omp_term.lua); it
 # needs tmux, so outside tmux this starts a new tmux session for it.
