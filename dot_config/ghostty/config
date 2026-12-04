@@ -1,5 +1,5 @@
 # Font Configuration
-font-size = 11
+font-size = 12
 
 # OpenMono Condensed for text, Light as the regular weight. Its faces share the
 # "OpenMono" family, so the family name alone resolves to the normal width:
@@ -11,14 +11,14 @@ font-style-bold = Condensed SemiBold
 font-style-italic = Condensed Light Italic
 font-style-bold-italic = Condensed SemiBold Italic
 # Line height: 20% taller cells, the extra split above and below the glyphs.
-adjust-cell-height = 20%
+adjust-cell-height = 15%
 
 # Window Configuration
 window-decoration = false
 # Room around the grid so the glass (and the gloss shader's rim) shows at the
 # edges; balance centres the leftover sub-cell space.
-window-padding-x = 5
-window-padding-y = 4
+window-padding-x = 8
+window-padding-y = 6
 window-padding-balance = true
 
 # Frosted glass: a translucent background; Hyprland blurs what shows through

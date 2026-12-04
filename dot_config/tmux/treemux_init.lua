@@ -608,6 +608,35 @@ table.insert(neotree_opts.event_handlers, {
   end,
 })
 
+--- A path from the editor that lies outside the tree's root, waiting for the
+--- watcher to re-root the tree (treemux_reveal below), and how many reveals
+--- it has had since.
+local pending_reveal ---@type { path: string, tries: integer }?
+
+--- @param root string
+--- @param path string
+local function under(root, path) return root == "/" or path:sub(1, #root + 1) == root .. "/" end
+
+-- The tree re-rooted under a held path: reveal it. Every render until the
+-- cursor is on it, since a re-root into a new git worktree renders again
+-- (the git_status_changed rescan above) and that render keeps the old
+-- cursor row; three tries at most, as a filtered file never gets one.
+table.insert(neotree_opts.event_handlers, {
+  event = "after_render",
+  handler = function(state)
+    local held = pending_reveal
+    if not held or not state or not state.path or not under(state.path, held.path) then return end
+    if state.name ~= "filesystem" and state.name ~= "git_status" then return end
+    local node = state.tree and state.tree:get_node()
+    if (node and node:get_id() == held.path) or held.tries >= 3 then
+      pending_reveal = nil
+      return
+    end
+    held.tries = held.tries + 1
+    vim.schedule(function() require("neo-tree.sources." .. state.name).navigate(state, state.path, held.path) end)
+  end,
+})
+
 require("lazy").setup(pinned {
   {
     "scottmckendry/cyberdream.nvim",
@@ -711,9 +740,12 @@ vim.keymap.set("n", "T", "gg", { desc = "Go to top of the tree" })
 
 --- Follow the editor: its nvim (config.treemux in ~/.config/nvim) pushes the
 --- current buffer's real path here on BufEnter / FocusGained. Only the cursor
---- moves, and only within the current root: treemux's watcher owns the root
---- (it follows the shell's cwd and caches what it set), so a file elsewhere
---- is left alone. A filtered file is simply not landed on.
+--- moves: treemux's watcher owns the root (it follows the main pane's
+--- foreground cwd, i.e. the editor's own cwd, which its rooter moves to the
+--- buffer's project). A file outside the current root is held in
+--- pending_reveal until the watcher has re-rooted the tree there (the
+--- after_render handler above), since the push usually beats the watcher's
+--- poll. A filtered file is simply not landed on.
 --- @param path string absolute, symlinks resolved
 function _G.treemux_reveal(path)
   local manager = require "neo-tree.sources.manager"
@@ -722,7 +754,11 @@ function _G.treemux_reveal(path)
       local state = manager.get_state_for_window(win)
       local root = state and state.path
       if not root or (state.name ~= "filesystem" and state.name ~= "git_status") then return end
-      if root ~= "/" and path:sub(1, #root + 1) ~= root .. "/" then return end
+      if not under(root, path) then
+        pending_reveal = { path = path, tries = 0 }
+        return
+      end
+      pending_reveal = nil
       local node = state.tree and state.tree:get_node()
       if node and node:get_id() == path then return end
       require("neo-tree.sources." .. state.name).navigate(state, root, path)
