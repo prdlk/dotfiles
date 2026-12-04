@@ -8,7 +8,7 @@ The LeetCode CLI's local state directory, and the lc-elir helper that sends solu
 | --- | --- |
 | State | `~/.leetcode/`, local files, not managed by chezmoi |
 | Packages | The CLI is not declared in `packages.yaml`; install it separately |
-| Credentials | Encrypted file `~/.leetcode/credentials.v2.enc.json`, not the system keychain; see [Credentials](#credentials) |
+| Credentials | The system keychain (GNOME Keyring, item `leetcode-cli/auth`); see [Credentials](#credentials) |
 | Alias | `lc` = `leetcode` (fish, bash, zsh) |
 
 ```text
@@ -28,14 +28,18 @@ A machine that applied the repo while it tracked the directory has symlinks ther
 
 ## Credentials
 
-`leetcode login` stores the session cookies in the system keychain by default, which the CLI cannot reach here ("Failed to access system keychain credentials"). fish's [`secrets.fish`](../shell/fish.md#secretsfish) sets two variables that switch it to its encrypted-file backend:
+`leetcode login` asks for the `LEETCODE_SESSION` and `csrftoken` cookies of a logged-in browser session and stores both in the system keychain through the Secret Service API (`org.freedesktop.secrets`), as the item `leetcode-cli/auth`. On Omarchy that is GNOME Keyring's `Default_keyring`, which has no password and is unlocked from login on, so nothing prompts. The item is local: run `leetcode login` once per machine, and `leetcode logout` removes it.
 
-| Variable | Value | Effect |
-| --- | --- | --- |
-| `LEETCODECLI_CREDENTIAL_BACKEND` | `file` | Credentials go to `~/.leetcode/credentials.v2.enc.json` (AES-256-GCM, key derived with scrypt), mode 600 |
-| `LEETCODECLI_MASTER_KEY` | a random key, age-encrypted in the repo with the other secrets | Encrypts and decrypts that file |
+Both cookies are needed. Login only checks that the session works and saves an empty or blank `csrftoken` as it is; every later command then rejects the stored login with a misleading error:
 
-Both live in the encrypted file, so a machine without the [master password](../chezmoi/config.md#master-password) keeps the CLI's keychain default. The credentials file itself stays local: run `leetcode login` once per machine. With a different key the stored file cannot be read and the CLI asks to log in again. Only fish sets these; `leetcode` started from bash or zsh uses the keychain.
+| Backend | Error for a stored login without a csrf token |
+| --- | --- |
+| Keychain (default) | `Failed to access system keychain credentials.` |
+| Encrypted file | `Stored encrypted credentials could not be decrypted. Run "leetcode login" again.` |
+
+Neither means the keychain or the key is broken. Run `leetcode login` again and paste the `csrftoken` value (32 or more letters and digits) from DevTools → Application → Cookies → `leetcode.com`.
+
+On a machine with no Secret Service (a container, a bare SSH session), `LEETCODECLI_CREDENTIAL_BACKEND=file` with `LEETCODECLI_MASTER_KEY=<secret>` switches the CLI to an encrypted file, `~/.leetcode/credentials.v2.enc.json`. The repo sets neither.
 
 ## Workspaces
 
