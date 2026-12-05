@@ -30,8 +30,10 @@ Config lives in two places. Check which one before editing.
 |`~/.config/television`|prdlk/television|`.chezmoiexternals/television.toml`|
 |`~/.config/yazi`|prdlk/yazi|`.chezmoiexternals/yazi.toml`|
 |`~/.omp`|prdlk/omp|`.chezmoiexternals/omp.toml`|
-|`~/.config/nvim`|prdlk/nvim|`.chezmoiexternal.toml` (no refresh; local checkout wins)|
+|`~/.config/nvim`|prdlk/nvim|`.chezmoiexternal.toml` (refreshPeriod 8h)|
 |`~/.config/tmux/plugins/tpm`|tmux-plugins/tpm|`.chezmoiexternal.toml`|
+|`~/.config/tmux/plugins/treemux`|prdlk/treemux|`.chezmoiexternal.toml` (refreshPeriod 8h; fork tmux.conf relies on)|
+|`~/.config/tmux/plugins/tmux-palette-plugin`|prdlk/tmux-palette-plugin|`.chezmoiexternal.toml` (refreshPeriod 8h; fork)|
 |`~/.config/bat/syntaxes/sublime-purescript-syntax`|tellnobody1/…|`.chezmoiexternal.toml`|
 
 These stay on their GitHub URLs; they are separate repos, not part of this one. Ghostty (`dot_config/ghostty`), tmux (`dot_config/tmux`) and tmux-palette (`dot_config/tmux-palette`) are local files here, not externals.

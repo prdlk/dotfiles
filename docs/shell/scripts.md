@@ -20,7 +20,7 @@ A script runs as a child process, and a child cannot change its parent shell's w
 
 For `ghg` and `ghn`, the work lives in a script that prints a directory on stdout (and everything else on stderr). The shell function captures that path and cds into it. `ghg`'s script is named `ghg-clone` because an unrelated cargo binary already uses the name `ghg`. `gho` has no script: the function reads the path from `tv ghq-repos` ([television](../tools/television.md#ghq-repos)).
 
-Several scripts below also exist as fish functions of the same name (`ai`, `c2p`, `extract_agents`, `fab`, `gdc`, `git-summary`, `lc-elir`, `mdcp`, `mdp`, `launch_omp_livediff_overlay`, `gh-sonr-org-migrate`). In fish the function runs instead of the script. Both versions behave the same. See [fish functions](fish.md#functions).
+Only the helpers in the table above are shell functions; every other helper, including the former fish functions (`czs`, `gtm`, `yays`, `hermes`, `omp-continue`, …), is a script here, so fish, bash and zsh run the same one. See [fish functions](fish.md#functions).
 
 ## Overview
 
@@ -30,28 +30,34 @@ Several scripts below also exist as fish functions of the same name (`ai`, `c2p`
 | [`atuin-pick`](#atuin-pick) | python3 | atuin history picker for a kitty or tmux split |
 | [`brave-new-tab`](#brave-new-tab) | sh | Open a URL in a new Brave Origin tab |
 | [`c2p`](#c2p) | sh | code2prompt with an fzf-picked template |
+| [`czs`](#czs) | sh | chezmoi sync: re-add drifted files, commit and push the source repo |
 | [`dotsync`](#dotsync) | sh | Commit, rebase and push every config repo, then `chezmoi apply` |
 | [`extract_agents`](#extract_agents) | sh | Copy all `AGENTS.md` files into a directory tree |
 | [`fab`](#fab) | sh | fzf picker for Fabric patterns |
 | [`gdc`](#gdc) | sh | Discard all git changes after confirmation |
 | [`gh-sonr-org-migrate`](#gh-sonr-org-migrate) | bash | Consolidate `*sonr*` GitHub orgs into `sonr-io` |
+| [`gh-wiki`](#gh-wiki) | bash | Clone a GitHub wiki and build one PDF from its pages |
 | [`ghg-clone`](#ghg-clone) | sh | `ghq get` and print the clone path |
 | [`ghn`](#ghn) | sh | Create a private repo, clone it, print the path |
 | [`ghqsync`](#ghqsync) | sh | Commit, rebase and push every ghq clone we can push to |
 | [`git-summary`](#git-summary) | sh | Aggregate a repo's `AGENTS.md` files with code2prompt |
 | [`goliath`](#goliath) | sh | Shell or command on goliath over plain ssh to its tailnet address |
 | [`gop`](#gop) | sh | Open the current repo's web page |
+| [`gtm`](#gtm) | bash | Migrate GitHub repos to a prad.codes (Gitea) org |
+| [`hermes`](#hermes) | sh | Run hermes on goliath; the desktop app runs locally against it |
 | [`launch_omp_livediff_overlay`](#launch_omp_livediff_overlay) | sh | omp overlay plus a livediff split in kitty |
 | [`lc-elir`](#lc-elir) | sh | Run `/leetcode-eli5` via omp on picked solutions |
 | [`mandible-pick`](#mandible-pick) | bash | fzf-pick a command, then open it in mandible |
 | [`mdcp`](#mdcp) | sh | Fetch a URL as Markdown, copy it, preview it |
 | [`mdp`](#mdp) | sh | fzf Markdown picker with mdfried preview |
 | [`mtime-sort`](#mtime-sort) | sh + perl | Sort path lines newest-first by mtime |
+| [`omp-continue`](#omp-continue) | sh | nvim + `omp --continue` + treemux tmux layout for this directory |
 | [`omp-session`](#omp-session) | python3 | Resume or start omp for the current repo; backend of the `omp-sessions` cable |
 | [`pj`](#pj) | bash | Task runner across every project task source, on a tv cable |
 | [`pj-palette`](#pj-palette) | bash | pj's tasks plus quick actions as a tmux-palette source |
 | [`tmux-sessions`](#tmux-sessions) | bash | Session/window/zoxide switcher as a tmux-palette source |
 | [`workmux-palette`](#workmux-palette) | bash | workmux agents and worktrees as a tmux-palette source |
+| [`yays`](#yays) | sh | `yay -S` with only the sudo prompt |
 | [`yazi-nvim-open`](#yazi-nvim-open) | sh | yazi opener that targets the host Neovim |
 
 ## ai
@@ -106,6 +112,17 @@ c2p
 Lists `*.hbs` files under `~/.config/code2prompt` with `fd`, lets you pick one with fzf, and `exec`s `code2prompt --template <file>`.
 
 **Needs:** `fd`, `fzf`, `code2prompt`.
+
+## czs
+
+```sh
+czs                 # every managed file
+czs ~/.config/fish  # scope status and re-add to targets
+```
+
+Prints `chezmoi status` and runs `chezmoi re-add` for drifted files (templates are never overwritten), commits the source repo (`chezmoi source-path`) if dirty, then `git pull --rebase --autostash` and `git push` when ahead of upstream, including leftovers from a failed push. Messages print with a `chs:` prefix.
+
+**Needs:** `chezmoi`, `git`.
 
 ## dotsync
 
@@ -169,7 +186,7 @@ Asks `gum confirm "Discard all uncommitted changes? This is irreversible."`. On 
 gh-sonr-org-migrate
 ```
 
-A bash port of `fish/functions/gh-sonr-org-migrate.fish`, with the same flow:
+Its flow:
 
 1. **Preflight**
 
@@ -193,8 +210,15 @@ A bash port of `fish/functions/gh-sonr-org-migrate.fish`, with the same flow:
 
 **Needs:** `gh` authenticated as owner of every org involved, `gum`, `jq`.
 
-> [!WARNING]
-> In fish, run this script by its full path (`~/.local/bin/gh-sonr-org-migrate`). The fish file of the same name is a script body with no function in it, so typing just the name runs the fish flow and then this script. See [fish](fish.md#functions).
+## gh-wiki
+
+```sh
+gh-wiki <wiki url> [-o OUTPUT.pdf] [-t TEMPLATE] [-d] [-k]
+```
+
+Shallow-clones the wiki (a plain repo URL becomes its `.wiki.git` URL) into `/tmp`, then joins `Home.md` first and the other pages alphabetically (`_*` pages skipped) into one document, one chapter per page, and renders it with pandoc: table of contents, numbered sections, title page, `-t` template (default `eisvogel` from `~/.local/share/pandoc/templates`; the pandoc default when missing). The PDF defaults to `<repo>-wiki.pdf` in the current directory. `-d` renders with the `pandoc/extra` Docker image instead of the local pandoc; `-k` keeps the clone. No URL prints usage.
+
+**Needs:** `git`, `gum`, and either `pandoc` with `xelatex` or `tectonic`, or `docker` (`-d`).
 
 ## ghg-clone
 
@@ -215,7 +239,7 @@ Accepts `https://…`, `ssh://…`, `git@host:user/repo`, `host/user/repo`, or `
 
 Both mirrors store your `gh` OAuth token in prad.codes as the remote credential. Without a terminal (no `gum` prompt), nothing is mirrored.
 
-**Used by:** the `ghg` shell function, which cds into the path, clears the screen, and runs `onefetch`. The fish function `gtm` also uses it to clone migrated repos.
+**Used by:** the `ghg` shell function, which cds into the path, clears the screen, and runs `onefetch`. [`gtm`](#gtm) also uses it to clone migrated repos.
 
 **Needs:** `ghq` (`GHQ_ROOT=~/Code`, exported by fish, zsh, and bash), optional `zoxide`. Mirrors need `gh`, `gt` (gitea-cli, logged in to prad.codes: `gt auth login --host https://prad.codes`), `jq`, and `gum`; without any of them the step is skipped, and without the login it says so and leaves the clone as it is. Every `gt` call names `--host https://prad.codes`.
 
@@ -285,6 +309,29 @@ Opens a repo's web page for any forge whose URL layout is `https://<host>/<owner
 
 **Needs:** `git`, a browser or `xdg-open`.
 
+## gtm
+
+```sh
+gtm                       # fzf multi-select from gh repo list
+gtm <owner>/<repo>        # or any github.com URL
+cd "$(gtm <owner>/<repo>)"
+```
+
+Migrates GitHub repos to a prad.codes (Gitea) org with `gt repo migrate`. You pick the target org and the migration options (wiki, issues, labels, pull-requests, releases, milestones, lfs, mirror) with gum; issues, labels, pull requests, releases or milestones switch the import to `--service github` and cannot be combined with mirror. The GitHub token (`gh auth token`) reaches gt on stdin, and private repos stay private. Afterwards it offers to clone the results with [`ghg-clone`](#ghg-clone). A script cannot cd its caller: when exactly one repo is cloned, its path is printed on stdout; progress goes to stderr. `-h`/`--help` prints usage.
+
+**Needs:** `gh` (logged in), `gt` (gitea-cli), `gum`, `jq`, `fzf` (no-argument mode).
+
+## hermes
+
+```sh
+hermes [args…]        # runs on goliath: ssh -t goliath hermes args…
+hermes desktop|gui    # local desktop app against goliath
+```
+
+Proxies every subcommand to goliath over `ssh -t`, with goliath's `~/.local/bin` on `PATH` and each argument quoted for the remote shell. `hermes desktop` and `hermes gui` run the next `hermes` on `PATH` after this script with `HERMES_DESKTOP_REMOTE_URL` set to goliath's Tailscale URL. `.chezmoiignore.tmpl` keeps `~/.local/bin/hermes` off goliath, which has its real hermes there.
+
+**Needs:** `ssh` (host `goliath`); a local `hermes` for the desktop app.
+
 ## launch_omp_livediff_overlay
 
 ```sh
@@ -349,6 +396,18 @@ Reads lines on stdin and prints them newest-first by the mtime of each line's la
 
 **Needs:** `perl`.
 
+## omp-continue
+
+```sh
+omp-continue
+```
+
+Runs `nvim +OmpContinue`: nvim restores this worktree/branch session, omp resumes this directory's latest session (`omp --continue`) in a pane below nvim (33% of its height) and takes the focus, and the treemux file tree opens at the window's right edge. The layout is nvim's `:OmpContinue` (`~/.config/nvim/lua/config/omp_term.lua`) and needs tmux; outside tmux it starts a new tmux session for it.
+
+**Launched by:** <kbd>ctrl-a</kbd> in fish.
+
+**Needs:** tmux, `nvim` with the nvim external, `omp`.
+
 ## omp-session
 
 ```sh
@@ -381,7 +440,7 @@ Resuming runs `omp --resume <session file>`; omp switches to the session's own c
 
 **Picker.** The launcher runs `tv omp-sessions --inline` with `OMP_SESSION_STATE` set to a temp file. `--resume` and `--new` write omp's arguments to it as JSON and exit, and the launcher then execs omp itself; if tv ran omp, the python launcher would stay the pane's foreground process group leader and tmux would name the window after it. An empty file means the picker was cancelled: the launcher prints `\033[A` to `/dev/tty` so the shell redraws the prompt in place; the key bindings just repaint.
 
-**Launched by:** <kbd>ctrl-a</kbd> in fish and zsh. <kbd>ctrl-n</kbd> at the prompt runs `omp` directly, not this script.
+**Launched by:** <kbd>ctrl-a</kbd> in zsh (fish's <kbd>ctrl-a</kbd> runs [`omp-continue`](#omp-continue)). <kbd>ctrl-n</kbd> at the prompt runs `omp` directly, not this script.
 
 **Needs:** `python3`, `git`, `omp`, `tv`.
 
@@ -526,6 +585,16 @@ With no arguments it prints palette items as JSON, grouped by category:
 **`--popup DIR CMD…`** runs CMD in DIR in a full-width popup below the tab bar ([`popup-full.sh`](../terminal/tmux.md#popups); argv form, so nothing is re-parsed by a shell or by tmux formats). The popup closes when CMD succeeds; on failure it shows `[exit N]` and waits for a key. **`--do DIR CMD…`** runs CMD in place and shows the last output line as a tmux message when it fails.
 
 **Needs:** tmux, `jq`, `git`, `gum`, `workmux`.
+
+## yays
+
+```sh
+yays <pkg>…
+```
+
+Arch: `sudo -v` first, then `yay -S --answerclean None --answerdiff None --answeredit None --noconfirm --sudoloop`, so the only prompt is the sudo password. `--noconfirm` takes pacman's defaults (proceed yes, removing a conflicting package no, which aborts). No arguments: usage, exit 2.
+
+**Needs:** `yay`, `sudo`.
 
 ## yazi-nvim-open
 

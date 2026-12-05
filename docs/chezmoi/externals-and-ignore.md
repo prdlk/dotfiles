@@ -30,17 +30,19 @@ Externals are content chezmoi fetches instead of storing in the repo. Every entr
 
 | Target | Repo | Used by |
 | --- | --- | --- |
-| `~/.config/nvim` | [prdlk/nvim](https://github.com/prdlk/nvim) | Neovim config, kept in its own repo |
+| `~/.config/nvim` | [prdlk/nvim](https://github.com/prdlk/nvim) | Neovim config, kept in its own repo (the omp pane split, buffer bindings) |
 | `~/.config/bat/syntaxes/sublime-purescript-syntax` | [tellnobody1/sublime-purescript-syntax](https://github.com/tellnobody1/sublime-purescript-syntax) | PureScript syntax for bat, compiled into bat's cache by the [bat cache scripts](scripts.md#build-bat-cache) |
 | `~/.config/tmux/plugins/tpm` | [tmux-plugins/tpm](https://github.com/tmux-plugins/tpm) | tmux plugin manager, run from the bottom of `tmux.conf` ([tmux](../terminal/tmux.md)). Cloned into `~/.config/tmux/plugins/`, a directory chezmoi otherwise ignores |
+| `~/.config/tmux/plugins/treemux` | [prdlk/treemux](https://github.com/prdlk/treemux) | The tree sidebar: full-height column, `@treemux-tree-width '15%'` (percent widths are this fork's) |
+| `~/.config/tmux/plugins/tmux-palette-plugin` | [prdlk/tmux-palette-plugin](https://github.com/prdlk/tmux-palette-plugin) | The command palette, with the fork's custom-palette `query` item |
 
-tmux itself is not an external: `dot_config/tmux` and `dot_config/tmux-palette` are local files in this repo, symlinked into `~/.config`. tpm is the only external under `~/.config/tmux`.
+tmux itself is not an external: `dot_config/tmux` and `dot_config/tmux-palette` are local files in this repo, symlinked into `~/.config`. Under `~/.config/tmux/plugins/`, tpm and the two prdlk forks are externals; tpm installs the upstream plugins next to them.
 
-### No refreshPeriod
+### refreshPeriod
 
-No entry in `.chezmoiexternal.toml` sets `refreshPeriod`, so it stays at chezmoi's default of never. chezmoi clones each repo on a fresh machine and otherwise leaves it alone: `chezmoi apply` and `chezmoi update` do not pull. The local nvim checkout always wins over the remote, so in-progress Neovim edits and unpushed commits are never disturbed by an apply.
+nvim, treemux and tmux-palette-plugin set `refreshPeriod = "8h"`: `chezmoi apply` fast-forwards them (`git pull --ff-only --no-rebase`) when the last pull is more than 8 hours old, so every machine (goliath included) runs the same commit, and the omp pane size, the tree width and the buffer bindings match. `--ff-only` leaves a checkout with unpushed commits where it is: commit and push there first. tpm and the bat syntax have no refreshPeriod (chezmoi's default of never): cloned on a fresh machine, then left alone.
 
-To update explicitly, run `chezmoi apply --refresh-externals` (`-R`), which pulls with `git pull --ff-only --no-rebase`.
+To update now, run `chezmoi apply --refresh-externals` (`-R`).
 
 ### Pull arguments
 
@@ -107,7 +109,7 @@ Files at the source root that would otherwise land in `$HOME` as `~/README.md` o
 | Pattern | Why |
 | --- | --- |
 | `.config/lazygit/.omc/**` | Tool state written inside the lazygit config dir |
-| `.config/tmux/plugins/**`, except `!.config/tmux/plugins/tpm` | Plugins cloned by [45-tmux-plugins](scripts.md#45-tmux-plugins) (or tpm's `prefix I`); tpm itself is the external above |
+| `.config/tmux/plugins/**`, except `tpm`, `treemux` and `tmux-palette-plugin` | Plugins cloned by [45-tmux-plugins](scripts.md#45-tmux-plugins) (or tpm's `prefix I`); the three exceptions are the externals above |
 | `.config/fish/fish_variables` | fish universal variables, rewritten by fish at runtime |
 | `.config/nvim/lazy-lock.json` | lazy.nvim lockfile inside the nvim external |
 | `.config/nvim/.git`, `.config/nvim/.git/**` | The external's git metadata |
