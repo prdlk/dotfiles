@@ -89,4 +89,3 @@ upgrade = false
 [post_commands]
 # "Emacs Snapshot" = "rm -rf ~/.emacs.d/elpa.bak && cp -rl ~/.emacs.d/elpa ~/.emacs.d/elpa.bak"
 "Hermes Update" = "hermes update --backup --yes"
-"Herdr Update" = "herdr update"

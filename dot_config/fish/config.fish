@@ -43,10 +43,6 @@ end
 fish_add_path "/home/prad/.cmux/bin"
 fish_add_path "/home/prad/.cache/.bun/bin"
 
-for _f in $HOME/.config/herdr/plugins/github/herdr-automatic-rename-*/shell/hook.fish
-    test -r "$_f"; and source "$_f"; and break
-end
-
 
 # Question mark at start of line - natural language mode
 function _atuin_ai_question_mark
