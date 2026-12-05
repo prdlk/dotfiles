@@ -100,7 +100,6 @@ packages:
     cargo:
       - suvadu
       - mandible
-      - worktrunk
       - tmux-expose
     # global mise tools on every OS: `mise use -g <tool>`
     # (run_onchange_after_15-tools). Registry short names where mise has one
