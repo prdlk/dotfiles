@@ -39,6 +39,7 @@ case ${1-} in
 --dir)
     dir=${2%/}
     name=${dir##*/}
+    name=${name:-root} # `/` (zoxide keeps it like any directory) has no basename
     open "${name//./}" "$2"
     exit
     ;;
@@ -63,7 +64,7 @@ esac
 } | jq -Rn --arg self "$self" --arg home "$HOME" \
     --arg cur "$(tmux display -p '#{session_id}')" --arg last "$(tmux display -p '#{client_last_session}')" '
     def tilde: if startswith($home) then "~" + .[($home | length):] else . end;
-    def session_name: rtrimstr("/") | split("/") | last | gsub("\\."; "");
+    def session_name: rtrimstr("/") | split("/") | last // "root" | gsub("\\."; "");
     [inputs | split("\t")] as $rows
     | ($rows | map(select(.[0] == "S" and .[3] == ""))) as $sessions
     | ($rows | map(select(.[0] == "S") | .[2])) as $names
