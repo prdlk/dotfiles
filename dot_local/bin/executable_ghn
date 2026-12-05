@@ -1,28 +1,56 @@
 #!/bin/sh
 # Create a new private repo (prad.codes via gt, or github.com via gh),
 # clone it with ghq, and print the clone directory for the shell wrapper to cd.
-repo=$1
-if [ -z "$repo" ]; then
-    echo "usage: ghn <repo-name>" >&2
+#   ghn <org>/<repo>   host is wherever <org> lives (gum picks if both have it)
+#   ghn <repo>         pick host and org with gum
+#   ghn --orgs         print "<org>\t<host>" for every org on both hosts
+usage() {
+    echo "usage: ghn <org>/<repo-name> | ghn <repo-name>" >&2
     exit 1
-fi
+}
 
-host=$(gum choose "prad.codes" "github.com") || exit 1
+# Gitea orgs on prad.codes, then the GitHub user and its orgs.
+orgs() {
+    gt --host https://prad.codes org list -L 100 --jq '.[].name + "\tprad.codes"'
+    gh api user --jq '.login + "\tgithub.com"'
+    gh api --paginate user/orgs --jq '.[].login + "\tgithub.com"'
+}
+
+case $1 in
+--orgs)
+    orgs
+    exit
+    ;;
+'' | /* | */ | */*/*)
+    usage
+    ;;
+*/*)
+    owner=${1%%/*}
+    repo=${1#*/}
+    hosts=$(orgs | awk -F '\t' -v o="$owner" '$1 == o { print $2 }')
+    case $hosts in
+    '')
+        echo "ghn: no org '$owner' on prad.codes or github.com" >&2
+        exit 1
+        ;;
+    *"
+"*) host=$(printf '%s\n' "$hosts" | gum choose --header "$owner on") || exit 1 ;;
+    *) host=$hosts ;;
+    esac
+    ;;
+*)
+    repo=$1
+    host=$(gum choose "prad.codes" "github.com") || exit 1
+    owner=$(orgs | awk -F '\t' -v h="$host" '$2 == h { print $1 }' | gum choose) || exit 1
+    [ -n "$owner" ] || exit 1
+    ;;
+esac
 
 if [ "$host" = prad.codes ]; then
-    owner=$(gt --host https://prad.codes org list -L 100 --jq '.[].name' | gum choose) || exit 1
-    [ -n "$owner" ] || exit 1
-
     gt --host https://prad.codes repo create "$owner/$repo" --private >&2 || exit 1
-
     ghq get "https://prad.codes/$owner/$repo" >&2 || exit 1
-    printf '%s\n' "$(ghq root)/prad.codes/$owner/$repo"
 else
-    owner=$(gum choose "prdlk" "wltbs") || exit 1
-    [ -n "$owner" ] || exit 1
-
     gh repo create "$owner/$repo" --private >&2 || exit 1
-
     ghq get "github.com/$owner/$repo" >&2 || exit 1
-    printf '%s\n' "$(ghq root)/github.com/$owner/$repo"
 fi
+printf '%s\n' "$(ghq root)/$host/$owner/$repo"
