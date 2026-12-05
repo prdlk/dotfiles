@@ -576,7 +576,7 @@ With no arguments it prints palette items as JSON, grouped by category:
 | --- | --- | --- |
 | Sessions | Every session but the current one, the client's last session first. Attached ones have a green icon | `switch-client` |
 | Windows | Every window of every session, as `<session>:<index> · <cwd>` | `switch-client` to that window |
-| SSH | The literal `Host` aliases of `~/.ssh/config` (no `*`, `?`, `!` patterns) but this host, each icon in the host's [`host-accent`](#host-accent) colour. Only in a local tmux: in one reached over ssh (`$SSH_CONNECTION` set) a Ghostty window would open on the remote machine, so there are none | `--ssh` |
+| Tailnet, SSH | The literal `Host` aliases of `~/.ssh/config` (no `*`, `?`, `!` patterns) but this host, each icon in the host's [`host-accent`](#host-accent) colour: under Tailnet the ones whose `HostName` (`ssh -G`) is a Tailscale address (`100.64.0.0/10` or `*.ts.net`), under SSH the rest. Only in a local tmux: in one reached over ssh (`$SSH_CONNECTION` set) a Ghostty window would open on the remote machine, so there are none | `--ssh` |
 | Zoxide | `zoxide query -l` | `--dir` |
 | Config | Directories in `~/.config` that zoxide does not list, except `~/.config/chezmoi` (chezmoi's config and state) | `--dir` |
 | Rename | One per session | `command-prompt` prefilled with the name |

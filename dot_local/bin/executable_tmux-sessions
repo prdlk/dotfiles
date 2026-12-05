@@ -39,7 +39,7 @@ ssh_hosts() {
     awk 'tolower($1) == "host" { for (i = 2; i <= NF; i++) if ($i !~ /[*?!]/) print $i }' "$HOME/.ssh/config" |
         sort -u | while read -r host; do
         [ "${host%%.*}" = "$me" ] && continue
-        addr=$(ssh -G "$host" 2>/dev/null | awk '$1 == "hostname" { print $2; exit }')
+        addr=$(ssh -n -G "$host" 2>/dev/null | awk '$1 == "hostname" { print $2; exit }')
         category=SSH
         case $addr in
         *.ts.net | 100.6[4-9].* | 100.[7-9][0-9].* | 100.1[01][0-9].* | 100.12[0-7].*) category=Tailnet ;;
