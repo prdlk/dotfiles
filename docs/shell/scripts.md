@@ -222,17 +222,19 @@ Both mirrors store your `gh` OAuth token in prad.codes as the remote credential.
 ## ghn
 
 ```sh
-ghn <repo-name>
+ghn <org>/<repo-name>   # host is wherever <org> lives
+ghn <repo-name>         # pick host and org with gum
+ghn --orgs              # list "<org><TAB><host>" for both hosts
 ```
 
 Creates a new **private** repo and clones it:
 
-- **prad.codes** (Gitea): pick an org from `gt org list`, then `gt repo create <org>/<name> --private` and `ghq get https://prad.codes/<org>/<name>`.
-- **github.com**: pick the owner `prdlk` or `wltbs`, then `gh repo create <owner>/<name> --private` and `ghq get`.
+- **prad.codes** (Gitea): an org from `gt org list`, then `gt repo create <org>/<name> --private` and `ghq get https://prad.codes/<org>/<name>`.
+- **github.com**: your GitHub user or one of its orgs (`gh api user/orgs`), then `gh repo create <owner>/<name> --private` and `ghq get`.
 
-You pick the host with `gum choose`. The script prints the clone directory, and the `ghn` shell function cds into it.
+With `<org>/<repo-name>`, the host is the one that has `<org>`; if both have it, `gum choose` asks, and an org on neither is an error. With a bare name, you pick the host and then the org with `gum choose`. The script prints the clone directory, and the `ghn` shell function cds into it. In fish, <kbd>Tab</kbd> after `ghn ` completes `<org>/` from `ghn --orgs` (fetched once per shell, see [fish completions](fish.md#completions)).
 
-**Needs:** `gum`, `ghq`, and `gt` or `gh`.
+**Needs:** `gum`, `ghq`, `gt`, and `gh`.
 
 ## ghqsync
 

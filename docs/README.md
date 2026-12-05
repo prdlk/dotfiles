@@ -1,6 +1,6 @@
 # dotfiles
 
-prdlk's cross-platform developer environment for Arch, macOS and Ubuntu, managed with chezmoi. On [Omarchy](https://omarchy.org) machines (Arch Linux + Hyprland) the desktop layer from [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop) is applied on top. One command installs chezmoi and applies the whole setup.
+prdlk's cross-platform developer environment for Arch, macOS and Ubuntu, managed with chezmoi. On [Omarchy](https://omarchy.org) machines (Arch Linux + Hyprland) the desktop layer from [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop) is installed separately on top. One command installs chezmoi and applies the whole setup.
 
 ```sh
 sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply https://github.com/prdlk/dotfiles.git

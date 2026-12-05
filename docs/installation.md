@@ -12,7 +12,7 @@ Install chezmoi and apply these dotfiles with one command on Arch, macOS or Ubun
    | macOS | `curl`. The package script installs Homebrew, which brings the Xcode command line tools. |
    | Ubuntu (24.04) | `sudo`, `curl`, `git`. |
 
-   On Omarchy the desktop layer (Hyprland config, Waybar, uwsm, the `omarchy-*` scripts) is a second chezmoi source, [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop), applied automatically after these dotfiles. It layers on top of the Omarchy install and does not replace it. See [Omarchy desktop layer](#omarchy-desktop-layer).
+   On Omarchy the desktop layer (Hyprland config, Waybar, uwsm, the `omarchy-*` scripts) is a separate chezmoi source, [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop), installed on its own after these dotfiles. It layers on top of the Omarchy install and does not replace it. See [Omarchy desktop layer](#omarchy-desktop-layer).
 
 2. **Master password**
 
@@ -102,17 +102,13 @@ Known gaps: no ghostty on Ubuntu 24.04; `sshfs` is not installed on macOS (it ne
 
 ## Omarchy desktop layer
 
-The Omarchy overrides live in [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop), a separate chezmoi source at `~/.local/share/omarchy-desktop`. `~/.local/bin/chezmoi-desktop` runs chezmoi against it with its own config and state:
+The Omarchy overrides live in [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop), a separate chezmoi source at `~/.local/share/omarchy-desktop`. These dotfiles stay shell-only and never apply it; install it once, after them:
 
 ```sh
-chezmoi --source ~/.local/share/omarchy-desktop \
-         --config ~/.config/chezmoi/omarchy-desktop.toml \
-         --persistent-state ~/.config/chezmoi/omarchy-desktop.boltdb
+sh -c "$(curl -fsSL https://prad.codes/env/omarchy-desktop/raw/branch/main/install.sh)"
 ```
 
-Use it like chezmoi: `chezmoi-desktop diff`, `chezmoi-desktop apply`, `chezmoi-desktop cd`.
-
-`run_after_50-omarchy-desktop.sh` runs after every `chezmoi apply` when `omarchy` is on `PATH`. The first time it clones the layer with `chezmoi-desktop init --apply https://prad.codes/env/omarchy-desktop.git`; afterwards it runs `chezmoi-desktop apply`. It never pulls the checkout. Machines without Omarchy skip it. See the [desktop layer's README](https://prad.codes/env/omarchy-desktop/src/branch/main/README.md) and [docs](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/README.md).
+That clones the layer and applies it. The layer installs `~/.local/bin/chezmoi-desktop`, chezmoi with the layer's own source, config and state; use it like chezmoi afterwards: `chezmoi-desktop diff`, `chezmoi-desktop apply`, `chezmoi-desktop update`. See the [desktop layer's README](https://prad.codes/env/omarchy-desktop/src/branch/main/README.md) and [docs](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/README.md).
 
 ## Updating
 
@@ -121,5 +117,5 @@ chezmoi update   # git pull + apply
 chezmoi diff     # what apply would change
 ```
 
-On Omarchy, `chezmoi update` also applies the desktop layer through the 50 script. To pull the layer itself, run `git pull` in `~/.local/share/omarchy-desktop` (or `chezmoi-desktop update`).
+`chezmoi update` touches only these dotfiles. On Omarchy, update the desktop layer with `chezmoi-desktop update`.
 

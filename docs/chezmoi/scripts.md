@@ -2,7 +2,7 @@
 
 Every run_ script chezmoi executes during apply, when each one fires, and what it does on each OS.
 
-Ten scripts run during `chezmoi apply`. Eight live in `.chezmoiscripts/`, a directory whose scripts run as if they sat at the source root without creating a matching target directory. Two sit at the repo root. All are templates except `50-omarchy-desktop`; `20-gh-extensions` is a fish script, the rest use `#!/bin/sh` with `set -eu` (except `25-skills` and `45-tmux-plugins`, which use `set -u`). What 10, 15, 20 and 45 install follows the software picked at `chezmoi init` ([Software selection](config.md#software-selection)); a script left with nothing to do renders empty and chezmoi skips it.
+Nine scripts run during `chezmoi apply`. Seven live in `.chezmoiscripts/`, a directory whose scripts run as if they sat at the source root without creating a matching target directory. Two sit at the repo root. All are templates; `20-gh-extensions` is a fish script, the rest use `#!/bin/sh` with `set -eu` (except `25-skills` and `45-tmux-plugins`, which use `set -u`). What 10, 15, 20 and 45 install follows the software picked at `chezmoi init` ([Software selection](config.md#software-selection)); a script left with nothing to do renders empty and chezmoi skips it. None of them touches the Omarchy desktop layer: [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop) is installed and applied on its own ([Installation](../installation.md#omarchy-desktop-layer)).
 
 ## Execution order
 
@@ -40,15 +40,11 @@ Ten scripts run during `chezmoi apply`. Eight live in `.chezmoiscripts/`, a dire
 
    Clone tmux plugins from `tmux.conf` that are missing.
 
-9. **50-omarchy-desktop (after, every apply)**
-
-   Clone and apply the Omarchy desktop layer when `omarchy` is on `PATH`.
-
-10. **build-bat-cache (after, onchange)**
+9. **build-bat-cache (after, onchange)**
 
    Rebuild bat cache when its theme or config changes.
 
-11. **install-yazi-plugins (after, onchange)**
+10. **install-yazi-plugins (after, onchange)**
 
    Reinstall yazi plugins when the manifest changes.
 
@@ -61,7 +57,6 @@ Ten scripts run during `chezmoi apply`. Eight live in `.chezmoiscripts/`, a dire
 | `.chezmoiscripts/run_onchange_after_25-skills.sh.tmpl` | after | onchange | sha256 of `.skills` as JSON |
 | `.chezmoiscripts/run_onchange_after_40-post.sh.tmpl` | after | onchange | Edits to the script itself or an OS change |
 | `.chezmoiscripts/run_after_45-tmux-plugins.sh.tmpl` | after | every apply | Always runs (when tmux is chosen); only stats directories unless a plugin is missing |
-| `.chezmoiscripts/run_after_50-omarchy-desktop.sh` | after | every apply | Always runs; exits at once unless `omarchy` is on `PATH` |
 | `run_onchange_after_build-bat-cache.sh.tmpl` | after | onchange | sha256 of `dot_config/bat/themes/cyberdream.tmTheme` and `dot_config/bat/config` |
 | `run_onchange_after_install-yazi-plugins.sh.tmpl` | after | onchange | sha256 of `~/.config/yazi/package.toml` (empty when the file is absent) |
 
@@ -167,19 +162,6 @@ Each step ignores failures (`|| true`). tpm and the tmux plugins are [45-tmux-pl
 - tpm is one of the `@plugin` lines. The [`.chezmoiexternal.toml`](externals-and-ignore.md#chezmoiexternaltoml) clone normally puts it in place first; this covers it if not.
 - Plugins install their own dependencies when tmux loads them (`tmux-palette-plugin` runs `bun install`). Updates stay with tpm (`prefix U`).
 - Runs after every apply; with every plugin present it only stats directories. Exits 1 listing any plugin whose clone failed, after trying the rest.
-
-## 50-omarchy-desktop
-
-`.chezmoiscripts/run_after_50-omarchy-desktop.sh` applies the Omarchy desktop layer, [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop), a second chezmoi source. It is a plain `#!/bin/sh` script (not a template) and runs after every apply, not just when something changed.
-
-- Exits 0 at once unless `omarchy` is on `PATH`, so macOS, Ubuntu and Arch without Omarchy skip it.
-- If `~/.local/share/omarchy-desktop/.git` exists, runs `~/.local/bin/chezmoi-desktop apply`.
-- Otherwise runs `~/.local/bin/chezmoi-desktop init --apply https://prad.codes/env/omarchy-desktop.git`, which clones the layer and applies it.
-- Never pulls the checkout: commit and push in `~/.local/share/omarchy-desktop`, as in this repo.
-
-`chezmoi-desktop` (`dot_local/bin/executable_chezmoi-desktop`, applied before this script runs) is chezmoi with `--source ~/.local/share/omarchy-desktop --config ~/.config/chezmoi/omarchy-desktop.toml --persistent-state ~/.config/chezmoi/omarchy-desktop.boltdb`, so the two sources never share chezmoi state. Use it by hand like chezmoi: `chezmoi-desktop diff`, `chezmoi-desktop apply`, `chezmoi-desktop cd`.
-
-The desktop layer's own scripts (the strata install, systemd user services, font and title-bar housekeeping) are documented in the [desktop layer README](https://prad.codes/env/omarchy-desktop/src/branch/main/README.md#scripts). `run_once_after_30-user-services` and the strata steps of 15-tools moved there.
 
 ## build-bat-cache
 

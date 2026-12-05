@@ -6,7 +6,7 @@ Location: `~/.local/share/chezmoi`, chezmoi's default source directory: one work
 
 `mode = "symlink"`: plain files in `$HOME` are symlinks into this repo, so editing `~/.config/foo/bar` edits `dot_config/foo/bar` directly. Templates (`*.tmpl`), `private_`, `executable_` targets are rendered copies — edit the source, then `chezmoi apply`.
 
-The Omarchy desktop layer (Hyprland, Waybar, uwsm, vicinae, fontconfig, mimeapps, systemd user units, `omarchy-*` scripts, `~/.config/omarchy`) is **not** here: it is the second chezmoi source [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop) at `~/.local/share/omarchy-desktop`, driven by `~/.local/bin/chezmoi-desktop` (own config and state). `.chezmoiscripts/run_after_50-omarchy-desktop.sh` clones and applies it after every apply on machines with `omarchy` on `PATH`. Anything that only makes sense on Omarchy/Hyprland goes there; read its AGENTS.md before editing it.
+The Omarchy desktop layer (Hyprland, Waybar, uwsm, vicinae, fontconfig, mimeapps, systemd user units, `omarchy-*` scripts, `~/.config/omarchy`, desktop packages, and its `chezmoi-desktop` wrapper) is **not** here: it is the second chezmoi source [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop) at `~/.local/share/omarchy-desktop`, installed by its own `install.sh` and applied with `chezmoi-desktop`. This repo stays shell-only: nothing here clones, applies or calls the desktop layer, so a desktop failure never breaks `chezmoi apply`. Anything that only makes sense on Omarchy/Hyprland goes there; read its AGENTS.md before editing it.
 
 Config lives in two places. Check which one before editing.
 
@@ -79,7 +79,7 @@ CLIs that mise can install (omp, opencode, …) go in `shared.mise`, not a curl 
 
 ## Verify
 
-- `chezmoi diff` empty after apply; on Omarchy also `chezmoi-desktop diff`.
+- `chezmoi diff` empty after apply.
 - `chezmoi managed | grep <app>` shows the target.
 - Externals: `git -C ~/.config/<app> status -sb` clean and tracking `origin/main`.
 - Ubuntu: `docker run --rm -it ubuntu:24.04` with this repo mounted, `chezmoi init --apply` inside.

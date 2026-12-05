@@ -259,6 +259,7 @@ The prompt shows `❮` in green in vi normal mode (starship's `vimcmd_symbol`).
 | File | Command | Mechanism |
 | --- | --- | --- |
 | `ccc.fish` | `ccc` | Typer-generated: calls `ccc` with `_CCC_COMPLETE=complete_fish` |
+| `ghn.fish` | `ghn` | First argument: `<org>/` for every prad.codes and github.com org from `ghn --orgs`, cached in `$__ghn_orgs_cache` for the shell's lifetime |
 | `grok.fish` | `grok` | Static clap-style completion script (global options, subcommands) |
 | `mise.fish` | `mise` | `mise completion fish \| source` (generated at load time) |
 | `nvm.fish` | `nvm` | From the nvm.fish plugin |
@@ -296,7 +297,7 @@ Every file in `functions/` is autoloaded by name. Several also exist as POSIX sc
 | `gdc` | `gum confirm`, then `git reset --hard HEAD` and `git clean -fd` |
 | `gh-sonr-org-migrate` | Script body (see the warning below) that moves every repo from `*sonr*` GitHub orgs into `sonr-io` and deletes the emptied orgs |
 | `ghg <repo>` | `ghg-clone <repo>` (ghq get), cd into the clone, `clear`, `onefetch` |
-| `ghn <name>` | Runs `~/.local/bin/ghn` to create and clone a private repo, then cds into it |
+| `ghn <org>/<name>` | Runs `~/.local/bin/ghn` to create and clone a private repo, then cds into it. <kbd>Tab</kbd> completes the org |
 | `gho` | `tv ghq-repos --inline` (repo/vault picker); returns if nothing was picked, else cds into the result, `clear`, and `onefetch` inside git repos |
 | `git-summary [flags]` | `code2prompt` over the repo root, including only `AGENTS.md` files, using `~/.config/code2prompt/agents-md.hbs`. Extra flags pass through |
 | `gtm [repo]` | Migrates GitHub repos to a prad.codes (Gitea) org with `gt repo migrate` (gitea-cli). With no argument, fzf multi-selects from `gh repo list`. You pick the target org and migration options (wiki, issues, labels, pull-requests, releases, milestones, lfs, mirror) with gum: issues, labels, pull requests, releases or milestones switch the import to `--service github` and cannot be combined with mirror. The GitHub token reaches gt on stdin, private repos stay private, and it offers to clone the results with `ghg-clone`. Fish only |

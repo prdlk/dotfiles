@@ -127,4 +127,4 @@ mise tool versions stay local to each machine and are not managed.
 
 ### No desktop gate
 
-Earlier versions gated the Linux desktop layer (Hyprland, Waybar, uwsm, fontconfig, systemd units, `omarchy-*` scripts) by machine role here. That layer now lives in [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop) and is applied by its own chezmoi, started from [`run_after_50-omarchy-desktop.sh`](scripts.md#50-omarchy-desktop) only on Omarchy machines. The only machine conditions left here are the two at the top: the age key and `omarchy` on `PATH` (for free-router's encrypted env).
+Earlier versions gated the Linux desktop layer (Hyprland, Waybar, uwsm, fontconfig, systemd units, `omarchy-*` scripts) by machine role here. That layer now lives in [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop), a separate chezmoi source installed and applied on its own ([Omarchy desktop layer](../installation.md#omarchy-desktop-layer)); nothing in this repo starts it. The only machine conditions left here are the two at the top: the age key and `omarchy` on `PATH` (for free-router's encrypted env).

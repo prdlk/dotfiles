@@ -38,7 +38,6 @@ The repo is a [chezmoi](https://chezmoi.io) source directory at `~/.local/share/
   run_onchange_after_20-gh-extensions.sh.tmpl
   run_onchange_after_25-skills.sh.tmpl
   run_onchange_after_40-post.sh.tmpl
-  run_after_50-omarchy-desktop.sh
 run_onchange_after_build-bat-cache.sh.tmpl
 run_onchange_after_install-yazi-plugins.sh.tmpl
 dot_bashrc
@@ -84,10 +83,10 @@ README.md
 | `.chezmoiignore.tmpl` | — | Target paths chezmoi skips: repo docs, runtime state, mise config. The same on every OS. |
 | `.chezmoiscripts/`, root `run_*` | — | Install and housekeeping scripts. See [Apply scripts](scripts.md). |
 | `dot_config/` | `~/.config/` | Per-tool config, including Ghostty, tmux and tmux-palette as local files. Documented under [Shell](../shell/README.md), [Terminal](../terminal/README.md), [Tools](../tools/README.md). |
-| `dot_local/bin/` | `~/.local/bin/` | 30 standalone scripts shared by every shell, including `chezmoi-desktop`, `dotsync` and `ghqsync`. |
+| `dot_local/bin/` | `~/.local/bin/` | 29 standalone scripts shared by every shell, including `dotsync` and `ghqsync`. |
 | `docs/`, `AGENTS.md`, `README.md` | — | These docs, the repo agent rules, and the repo README. Listed in `.chezmoiignore.tmpl`, never applied. |
 
-The Omarchy desktop layer (Hyprland, Waybar, uwsm, vicinae, fontconfig, default apps, systemd user units, `omarchy-*` scripts) is not in this tree. It is the second chezmoi source [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop), applied through `chezmoi-desktop`; see [50-omarchy-desktop](scripts.md#50-omarchy-desktop).
+The Omarchy desktop layer (Hyprland, Waybar, uwsm, vicinae, fontconfig, default apps, systemd user units, `omarchy-*` scripts, `chezmoi-desktop`) is not in this tree, and nothing here applies it. It is the separate chezmoi source [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop); see [Omarchy desktop layer](../installation.md#omarchy-desktop-layer).
 
 Entries whose source name starts with `.` (`.claude/`, `.gitignore`) are ignored by chezmoi automatically and stay repo-only.
 
@@ -134,4 +133,4 @@ What that means in practice:
 | `chezmoi cd` | Opens a shell in the source directory for git work. The fish alias `,,` opens yazi there instead. |
 | `chezmoi init` | Re-asks the software to install (previous answer preselected) and regenerates `~/.config/chezmoi/chezmoi.toml`; `--promptDefaults` keeps the answer. |
 
-Commit and push from the source directory with plain git; the remote is [prdlk/dotfiles](https://github.com/prdlk/dotfiles) (`git@github.com:prdlk/dotfiles.git` over SSH). On Omarchy, `chezmoi-desktop` (diff, apply, cd) does the same for the [desktop layer](https://prad.codes/env/omarchy-desktop).
+Commit and push from the source directory with plain git; the remote is [prdlk/dotfiles](https://github.com/prdlk/dotfiles) (`git@github.com:prdlk/dotfiles.git` over SSH). The [desktop layer](https://prad.codes/env/omarchy-desktop) has its own checkout and `chezmoi-desktop` wrapper.

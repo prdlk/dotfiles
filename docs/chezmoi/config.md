@@ -58,7 +58,7 @@ encryption = "age"
 | `darwin` | macOS |
 | empty | Anything else; the package script prints a warning and installs nothing |
 
-What differs by family is covered in [Apply scripts](scripts.md) and [Data files](data.md#per-os-install-keys). The Omarchy desktop layer is not selected here: [`run_after_50-omarchy-desktop.sh`](scripts.md#50-omarchy-desktop) checks for the `omarchy` command at run time.
+What differs by family is covered in [Apply scripts](scripts.md) and [Data files](data.md#per-os-install-keys). The Omarchy desktop layer is not part of this repo: it is installed separately ([Omarchy desktop layer](../installation.md#omarchy-desktop-layer)).
 
 ## Mode
 

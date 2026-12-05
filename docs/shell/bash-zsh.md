@@ -149,7 +149,7 @@ Each directory holds one function per file. bash and zsh source every file at st
 | `cd [dir]` | No argument: `$HOME`. `-`: previous dir. Otherwise `builtin cd`, falling back to `zoxide query -- "$1"`. Records the result with `zoxide add "$PWD"` and preserves cd's exit status |
 | `clip-last` | Re-runs the previous history entry (`fc -ln -1 -1`, skipping itself if the line editor already recorded `clip-last`), pipes the output to `wl-copy` or `pbcopy`, and sends a `notify-send -a shell` notification if available |
 | `ghg <repo>` | `ghg-clone "$@"`, cd into the printed path, `clear && onefetch` |
-| `ghn <name>` | `command ghn "$@"`, cd into the printed path |
+| `ghn <org>/<name>` | `command ghn "$@"`, cd into the printed path |
 | `gho` | `dir=$(tv ghq-repos --inline)`, return if empty, cd into it, `clear`, and `onefetch` if it is a git repo. No cursor handling; bash <kbd>ctrl-o</kbd> does not call it |
 | `yy [args]` | `yazi --cwd-file=<tmp>`, then cd to the directory written there if it changed |
 
