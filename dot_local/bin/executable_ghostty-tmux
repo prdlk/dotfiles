@@ -15,8 +15,8 @@
 # /sbin), so add where tmux itself and the tools tmux plugins shell out to
 # live: Homebrew's prefix (macOS: tmux, bun, fzf, zoxide), mise's shims
 # (Ubuntu's tmux, bun for tmux-palette, fzf, zoxide) and cargo's bin for the
-# cargo-installed ones (wt, which lazygit's worktree keys call from the
-# prefix g popup). Arch's tmux is /usr/bin/tmux, already on PATH.
+# cargo-installed ones (tmux-expose, which prefix E opens in a popup). Arch's
+# tmux is /usr/bin/tmux, already on PATH.
 for brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
     [[ -x $brew ]] && { PATH="${brew%/bin/brew}/bin:${brew%/bin/brew}/sbin:$PATH"; break; }
 done
