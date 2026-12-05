@@ -1,12 +1,12 @@
 # Config and OS family
 
-The .chezmoi.toml.tmpl config template, its master password and software picker, the os-family template, symlink mode, age encryption, and where the resulting data is used.
+The .chezmoi.toml.tmpl config template, its master password prompt, the os-family template, symlink mode, age encryption, and where the resulting data is used.
 
-`.chezmoi.toml.tmpl` is rendered by `chezmoi init` into `~/.config/chezmoi/chezmoi.toml`. It decrypts the age key with the master password, asks which software to install, turns on symlink mode and age encryption, and stores the choice as template data. There are no machine roles; per-OS behavior comes from the [os-family template](#os-family). The git name and email are fixed in `.chezmoidata/user.yaml`, not asked.
+`.chezmoi.toml.tmpl` is rendered by `chezmoi init` into `~/.config/chezmoi/chezmoi.toml`. It decrypts the age key with the master password and turns on symlink mode and age encryption. There are no machine roles; per-OS behavior comes from the [os-family template](#os-family). The git name and email are fixed in `.chezmoidata/user.yaml`, not asked.
 
 ## Prompts
 
-`chezmoi init` asks two things, in this order.
+`chezmoi init` asks one thing: the master password. There is no software picker; everything in [`packages.yaml`](data.md#packagesyaml) is installed on every machine.
 
 ### Master password
 
@@ -22,17 +22,9 @@ Encrypted today: `~/.ssh/id_ed25519` and `id_ed25519.pub`, `~/.config/fish/conf.
 chezmoi age encrypt --passphrase --output "$(chezmoi source-path)/key.txt.age" ~/.config/chezmoi/key.txt
 ```
 
-### Software selection
-
-A multi-select of everything `.chezmoidata/packages.yaml` can install: each `packages.tools` `name` (entries sharing a name are one choice, such as mdfried and its Ubuntu build libraries), each cargo crate, each global mise tool (by its spec's last path segment, `oh-my-pi`), and each gh extension (by repo name, `gh-commit`). Entries marked `core: true` (git, curl, the build tools, jq, mise) are always installed and not offered. `x` toggles, `←`/`→` page, `ctrl+a` selects all, enter confirms.
-
-The choices left unticked are stored as `data.skip`; `.chezmoitemplates/packages` turns the manifest minus `skip` into the lists the [install scripts](scripts.md) use. Storing what to skip, not what to install, means a package added to the manifest later is installed everywhere without re-running init.
-
-`chezmoi init` asks again, with the previous answer preselected and anything new ticked. `chezmoi init --promptDefaults` keeps the previous answer without asking. The next `chezmoi apply` installs what was added; nothing is uninstalled when a choice is removed.
-
 ## Source
 
-**.chezmoi.toml.tmpl** (after the prompts above)
+**.chezmoi.toml.tmpl** (after the password prompt above)
 
 ```toml
 mode = "symlink"
@@ -42,9 +34,6 @@ encryption = "age"
     identity = "~/.config/chezmoi/key.txt"
     recipient = "age1v6j26xeydxgn5vtv2unjszd5aq6a0l6s50plc6x539u95usmhyeqxcup96"
     useBuiltin = true
-
-[data]
-    skip = {{ $skip | toToml }}
 ```
 
 ## os-family
@@ -77,17 +66,16 @@ Add a secret with `chezmoi add --encrypt <file>`: the source gets an `encrypted_
 
 ## Template data
 
-`.chezmoidata/*.yaml` is merged into the template data (`.name` and `.email` from `user.yaml`, `.packages`, `.aliases`, `.skills`; see [Data files](data.md)), next to the config's `[data]` (`.skip`) and built-ins such as `.chezmoi.os` and `.chezmoi.osRelease`.
+`.chezmoidata/*.yaml` is merged into the template data (`.name` and `.email` from `user.yaml`, `.packages`, `.aliases`, `.skills`; see [Data files](data.md)), next to built-ins such as `.chezmoi.os` and `.chezmoi.osRelease`. The config has no `[data]` section.
 
 | Variable | Consumed by | Use |
 | --- | --- | --- |
 | `.name` | `dot_gitconfig.tmpl` | `[user] name` in `~/.gitconfig` |
 | `.email` | `dot_gitconfig.tmpl` | `[user] email` in `~/.gitconfig` |
-| `.skip` | `.chezmoitemplates/packages` | Software left out at init; filters every install script |
 | `os-family` | `run_onchange_before_10-packages.sh.tmpl` | Chooses pacman + AUR, Homebrew or apt |
 | `os-family` | `run_onchange_after_15-tools.sh.tmpl` | Installs mise on Ubuntu and adds the `mise` specs of `packages.tools`; sources Homebrew's environment on macOS |
 | `.chezmoi.os` | `run_onchange_after_40-post.sh.tmpl` | `fc-cache` on `linux` only |
-| `.chezmoi.osRelease` | `run_onchange_before_10-packages.sh.tmpl` | Ubuntu codename for the tailscale repo |
+| `.chezmoi.osRelease` | `.chezmoitemplates/os-family` | `id` and `idLike` pick the family |
 
 **dot_gitconfig.tmpl**
 

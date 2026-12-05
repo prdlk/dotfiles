@@ -20,7 +20,7 @@ Install chezmoi and apply these dotfiles with one command on Arch, macOS or Ubun
 
 3. **GitHub credentials (all OSes)**
 
-   Several GitHub repos this setup pulls are private: the prdlk/kitty, television, yazi and omp externals (cloned on the first apply). On Omarchy the desktop layer adds prdlk/hypr (submodule) and prdlk/omarchy. prdlk/nvim and prdlk/herdr are public. An unauthenticated clone fails with `could not read Username for https://github.com`. Before the one-liner, install `gh` and run `gh auth login` (it sets up git's HTTPS credential helper), or configure another credential helper or a token.
+   Several GitHub repos this setup pulls are private: the prdlk/kitty, television, yazi and omp externals (cloned on the first apply). On Omarchy the desktop layer adds prdlk/hypr (submodule) and prdlk/omarchy. prdlk/nvim is public. An unauthenticated clone fails with `could not read Username for https://github.com`. Before the one-liner, install `gh` and run `gh auth login` (it sets up git's HTTPS credential helper), or configure another credential helper or a token.
 
 4. **Repository access**
 
@@ -83,19 +83,19 @@ Known gaps: no ghostty on Ubuntu 24.04; `sshfs` is not installed on macOS (it ne
 
 1. **Prompts**
 
-   `.chezmoi.toml.tmpl` asks for the **master password** (while `~/.config/chezmoi/key.txt` is missing or is not the key for the configured recipient; three tries; enter skips the secrets), then shows a multi-select of the **software to install**, everything ticked. Unticked choices are stored in `~/.config/chezmoi/chezmoi.toml` as `skip`; `chezmoi init` asks again later. See [Configuration](chezmoi/config.md#prompts).
+   `.chezmoi.toml.tmpl` asks for the **master password** (while `~/.config/chezmoi/key.txt` is missing or is not the key for the configured recipient; three tries; enter skips the secrets). There is no software picker: everything in `.chezmoidata/packages.yaml` is installed. See [Configuration](chezmoi/config.md#prompts).
 
 2. **Packages**
 
-   `run_onchange_before_10-packages` installs the chosen `packages.tools` entries of `.chezmoidata/packages.yaml` with the OS package manager (pacman and yay, Homebrew, or apt) before any file is written. See [Scripts](chezmoi/scripts.md).
+   `run_onchange_before_10-packages` installs the `packages.tools` entries of `.chezmoidata/packages.yaml` with the OS package manager (pacman and yay, Homebrew, or apt) before any file is written. See [Scripts](chezmoi/scripts.md).
 
 3. **Files and externals**
 
-   Configs are linked into `$HOME` (symlink mode). The neovim config and the kitty, television, yazi, herdr and omp configs are cloned as externals. Where something already sits at one of those paths (Omarchy ships its own `~/.config/kitty`, for example), `run_before_05-externals` asks whether to replace it (the old copy is kept as `<dir>.bak-<time>`); answering no aborts the apply. See [Externals and ignore rules](chezmoi/externals-and-ignore.md).
+   Configs are linked into `$HOME` (symlink mode). The neovim config and the kitty, television, yazi and omp configs are cloned as externals. Where something already sits at one of those paths (Omarchy ships its own `~/.config/kitty`, for example), `run_before_05-externals` asks whether to replace it (the old copy is kept as `<dir>.bak-<time>`); answering no aborts the apply. See [Externals and ignore rules](chezmoi/externals-and-ignore.md).
 
 4. **Post-apply scripts**
 
-   rustup and cargo crates, mise itself on Ubuntu, the global mise tools (`ghq`, `bun`, `node`, `uv`, `opencode`, `crush`, omp), then gh extensions (from a fish session), skills, the bat cache, the font cache on Linux, the tmux plugins, yazi plugins, and on Omarchy the desktop layer. Each covers only the chosen software. tpm arrives earlier as an external.
+   rustup and cargo crates, mise itself on Ubuntu, the global mise tools (`ghq`, `bun`, `node`, `uv`, omp, `workmux`), then gh extensions (from a fish session), skills, the bat cache, the font cache on Linux, the tmux plugins, yazi plugins, and on Omarchy the desktop layer. tpm arrives earlier as an external.
 
 > [!NOTE]
 > The gh extension script skips with a warning until `gh auth login` has run. A skipped run still exits 0, so a plain `chezmoi apply` does not retry it. See [Scripts](chezmoi/scripts.md#20-gh-extensions) for how to re-run it.

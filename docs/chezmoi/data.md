@@ -13,16 +13,13 @@ Files in `.chezmoidata/` are merged into chezmoi's template data on every run. N
 
 ## packages.yaml
 
-`packages.tools` is one list with an entry per tool saying how each OS gets it, plus a `shared` block that is the same on every OS. What a machine installs is the manifest minus the software unticked at `chezmoi init` ([Software selection](config.md#software-selection)); `.chezmoitemplates/packages` does the filtering, and the install scripts render the resulting lists, so a manifest edit or a new choice re-runs them on the next `chezmoi apply`. Installs are idempotent (`pacman --needed`, only missing Homebrew formulae, `apt-get install`). The lists are derived from what the configs actually invoke: tmux-palette items, television cable `requirements`, fish functions, and `~/.local/bin` scripts. Desktop-only packages (Wayland utilities, GUI apps) are not here; they belong to [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop).
+`packages.tools` is one list with an entry per package saying how each OS gets it, plus a `shared` block that is the same on every OS. Everything in it is installed on every machine; `chezmoi init` has no software picker. The install scripts render their lists from the manifest, so a manifest edit re-runs them on the next `chezmoi apply`. Installs are idempotent (`pacman --needed`, only missing Homebrew formulae, `apt-get install`). Desktop-only packages (Wayland utilities, GUI apps) are not here; they belong to [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop).
+
+The manifest is lean on purpose: only what tmux (tpm and its plugins, the palette, the bindings), Neovim, the shells around them, and the install scripts themselves need. When one of those starts calling a new binary, it is declared in the same change. Other configs (an alias, a fish function, a television cable, the topgrade config) may call tools that are not in the manifest; those are installed by hand.
 
 ### Tools
 
-Each `packages.tools` entry is a flow map, for example `{name: fd, arch: fd, brew: fd, mise: fd}`. A key left out means the tool is not installed on that OS.
-
-| Key | Meaning |
-| --- | --- |
-| `name` | The choice in the init picker. Entries sharing a name are one choice: `mdfried` covers the tool and its Ubuntu build libraries |
-| `core` | `true` for what the install scripts need themselves (git, curl, `base-devel` / `build-essential`, jq, mise): always installed, not offered |
+Each `packages.tools` entry is a flow map, for example `{arch: fd, brew: fd, mise: fd}`. A key left out means the tool is not installed on that OS.
 
 | Key | Used on | Installed by |
 | --- | --- | --- |
@@ -37,37 +34,31 @@ Each `packages.tools` entry is a flow map, for example `{name: fd, arch: fd, bre
 
 ### Per-OS install keys
 
-The groups below show what `packages.tools` covers. Deviations by OS:
+The groups below follow the comments in `packages.yaml`. Deviations by OS:
 
 | Group | Tools | Differences |
 | --- | --- | --- |
-| Shell and build | `fish`, `zsh`, `git`, `curl`, `wget`, `base-devel` / `build-essential` | `fish` on Ubuntu comes from `ppa:fish-shell/release-4` (noble ships 3.7). macOS ships zsh and curl. `pkg-config`, `libchafa-dev` and `libglib2.0-dev` are Ubuntu-only (the `mdfried` build). On macOS the Xcode command line tools come with Homebrew |
-| Editors | `neovim`, `helix`, `micro`, `tmux` | Ubuntu: `neovim` and `helix` through mise (`aqua:` specs), `tmux` through mise (static `tmux/tmux-builds`: noble's 3.4 rejects `extended-keys-format` in `tmux.conf`) |
-| Terminals | `ghostty`, `kitty` | `ghostty` has no Ubuntu 24.04 package. `kitty` is a cask on macOS |
-| TUI tools | `yazi`, `lazygit`, `lazydocker`, `docker`, `docker-compose`, `btop`, `fastfetch`, `onefetch`, `television`, `serie`, `tig`, `gitui`, `tldr`, `navi`, `mdfried` | Ubuntu: apt where it has the tool, else mise. `docker` is `docker.io` on Ubuntu; on macOS it is the CLI only (the daemon needs Docker Desktop, colima or OrbStack). `tldr` is `tealdeer` on Homebrew and apt |
-| VCS and forge | `git`, `github-cli`, `git-delta`, `diffnav`, `gitea-cli` | `github-cli` is `gh` on Homebrew and mise. `gitea-cli` is Gitea's CLI, `gt` (it replaced `tea`): pacman and Homebrew only, with no apt package or mise spec, so on Ubuntu install it with upstream's script |
-| Search and files | `fzf`, `fd`, `ripgrep`, `zoxide`, `eza`, `bat`, `jq`, `duf` | `fzf`, `fd`, `eza`, `bat` through mise on Ubuntu (apt's fzf predates `--fish`/`--tmux`; `fd` and `bat` install as `fdfind`/`batcat`) |
-| Media and preview | `ffmpeg`, `ffmpegthumbnailer`, `poppler`, `resvg`, `imagemagick`, `chafa`, `7zip`, `unzip` | `poppler` is `poppler-utils` on apt. `imagemagick` is `conda:imagemagick` on Ubuntu (apt has ImageMagick 6, no `magick`). `7zip` is `sevenzip` on Homebrew |
-| Remote | `mosh`, `sshfs`, `tailscale` | `sshfs` is not installed on macOS (it needs macFUSE). `tailscale` on Ubuntu comes from the pkgs.tailscale.com apt repo |
-| Misc CLI | `mise`, `gum`, `glow`, `atuin`, `starship`, `zsh-syntax-highlighting`, `topgrade` | `mise` on Ubuntu is installed by [15-tools](scripts.md#15-tools) from `https://mise.run`. `topgrade` is an AUR package on Arch |
-| Fonts | Victor Mono Nerd Font | `ttf-victor-mono-nerd` (Arch), `font-victor-mono-nerd-font` cask (macOS), a nerd-fonts release download into `~/.local/share/fonts/VictorMonoNerdFont` (Ubuntu, in [10-packages](scripts.md#10-packages)) |
+| Install scripts | `git`, `curl`, `base-devel` / `build-essential`, `jq`, `mise` | macOS ships curl; the Xcode command line tools come with Homebrew. `mise` on Ubuntu is installed by [15-tools](scripts.md#15-tools) from `https://mise.run` |
+| Shells | `fish`, `zsh`, `starship`, `atuin`, `zoxide` | `fish` on Ubuntu comes from `ppa:fish-shell/release-4` (noble ships 3.7). macOS ships zsh. `starship` and `atuin` through mise on Ubuntu |
+| Editor and multiplexer | `neovim`, `tmux`, `ghostty`, `sound-theme-freedesktop`, Victor Mono Nerd Font | Ubuntu: `neovim` through mise (`aqua:neovim/neovim`), `tmux` through mise (static `tmux/tmux-builds`: noble's 3.4 rejects `extended-keys-format` in `tmux.conf`). `ghostty` is a cask on macOS and has no Ubuntu 24.04 package. `sound-theme-freedesktop` (Ghostty's bell sound) is Arch-only. The font is `ttf-victor-mono-nerd` (Arch), the `font-victor-mono-nerd-font` cask (macOS), or a nerd-fonts release download into `~/.local/share/fonts/VictorMonoNerdFont` (Ubuntu, in [10-packages](scripts.md#10-packages)) |
+| Neovim and tmux helpers | `ripgrep`, `fd`, `fzf`, `unzip`, `bat`, `lazygit`, `lazydocker`, `yazi`, `btop`, `television`, `serie`, `onefetch`, `gum` | Ubuntu: apt for `ripgrep`, `unzip` and `btop`, mise for the rest (apt's fzf predates `--fish`/`--tmux`; `fd` and `bat` install as `fdfind`/`batcat`). macOS ships unzip |
+| Git and forges | `github-cli`, `git-delta`, `diffnav`, `gitea-cli` | `github-cli` is `gh` on Homebrew and mise. `gitea-cli` is Gitea's CLI, `gt`: pacman and Homebrew only, with no apt package or mise spec, so on Ubuntu install it with upstream's script |
 
 Names some installed package already provides are skipped on Arch, and yay is bootstrapped when no helper exists ([10-packages](scripts.md#10-packages)).
 
 ### Shared
 
-`packages.shared.gh_extensions`, installed by the gh-extensions script:
+`packages.shared.gh_extensions`, installed by the gh-extensions script (lazygit's keys call them):
 
 | Extension | Purpose |
 | --- | --- |
 | `davidraviv/gh-clean-branches` | `gh clean-branches`: delete local branches whose upstream is gone |
 | `prdlk/gh-commit` | `gh commit` |
 | `dlvhdr/gh-dash` | `gh dash`: PR and issue dashboard |
-| `meiji163/gh-notify` | `gh notify`: notifications in the terminal |
 
-`packages.shared.cargo` lists `suvadu`, `mandible` (the tmux-palette "mandible" item runs `~/.local/bin/mandible-pick`), and `tmux-expose`. [`run_onchange_after_15-tools.sh.tmpl`](scripts.md#15-tools) installs rustup when `cargo` is missing, then any crate `cargo install --list` lacks.
+`packages.shared.cargo` lists `mandible` (the tmux-palette "mandible" item runs `~/.local/bin/mandible-pick`) and `tmux-expose` (tmux's `prefix E`). [`run_onchange_after_15-tools.sh.tmpl`](scripts.md#15-tools) installs rustup when `cargo` is missing, then any crate `cargo install --list` lacks.
 
-`packages.shared.mise` lists the global mise tools on every OS: `ghq`, `bun`, `node`, `uv`, `opencode`, `crush`, and omp as `github:can1357/oh-my-pi` (omp is not in the mise registry, so it uses the GitHub-releases backend, which installs the release binary as `omp`). The same script runs `mise use -g` for each one not yet in the global config (`~/.config/mise/config.toml`, local per machine), then `mise install` on the list. On Ubuntu the `mise` specs of `packages.tools` entries without an `apt` key are added to the list. A tool already there keeps its pinned version. topgrade's mise step (`mise upgrade`) updates them.
+`packages.shared.mise` lists the global mise tools on every OS: `ghq` (television's ghq-repos channel, nvim's project picker), `bun` (tmux-palette-plugin), `node` and `uv` (Neovim's language servers and Mason), omp as `github:can1357/oh-my-pi` (not in the mise registry, so it uses the GitHub-releases backend, which installs the release binary as `omp`), and `workmux`. The same script runs `mise use -g` for each one not yet in the global config (`~/.config/mise/config.toml`, local per machine), then `mise install` on the list. On Ubuntu the `mise` specs of `packages.tools` entries without an `apt` key are added to the list. A tool already there keeps its pinned version; `mise upgrade` updates them.
 
 > [!NOTE]
 > On Arch, AUR packages need `yay` or `paru`. The package script bootstraps `yay` when neither exists; only when that is impossible (running as root with no repo shipping yay) does it print a warning listing the skipped AUR packages and continue.

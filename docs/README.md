@@ -6,7 +6,7 @@ prdlk's cross-platform developer environment for Arch, macOS and Ubuntu, managed
 sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply https://github.com/prdlk/dotfiles.git
 ```
 
-That command installs chezmoi, clones [prdlk/dotfiles](https://github.com/prdlk/dotfiles), asks for the master password (decrypts the age key) and which software to install, installs it with the OS package manager, and applies every config. See [Installation](installation.md) for prerequisites and the options.
+That command installs chezmoi, clones [prdlk/dotfiles](https://github.com/prdlk/dotfiles), asks for the master password (decrypts the age key), installs the packages tmux, Neovim and the shells need with the OS package manager, and applies every config. See [Installation](installation.md) for prerequisites and the options.
 
 ## Table of contents
 
@@ -25,13 +25,12 @@ That command installs chezmoi, clones [prdlk/dotfiles](https://github.com/prdlk/
   - [Scripts](shell/scripts.md)
   - [Starship](shell/starship.md)
   - [Atuin](shell/atuin.md)
-- [Terminal](terminal/README.md): kitty, ghostty, tmux, and herdr.
+- [Terminal](terminal/README.md): kitty, ghostty, and tmux.
   - [Overview](terminal/README.md)
   - [kitty](terminal/kitty.md)
   - [Ghostty](terminal/ghostty.md)
   - [tmux](terminal/tmux.md)
-  - [herdr](terminal/herdr.md)
-- [Tools](tools/README.md): git, gh and gh-dash, neovim, yazi, lazygit, lazydocker, bat, topgrade, hunk, and more.
+- [Tools](tools/README.md): git, gh and gh-dash, neovim, yazi, lazygit, lazydocker, bat, topgrade, and more.
   - [Overview](tools/README.md)
   - [Git](tools/git.md)
   - [GitHub CLI](tools/github-cli.md)
@@ -42,7 +41,6 @@ That command installs chezmoi, clones [prdlk/dotfiles](https://github.com/prdlk/
   - [bat](tools/bat.md)
   - [television](tools/television.md)
   - [Topgrade](tools/topgrade.md)
-  - [hunk](tools/hunk.md)
   - [drydock](tools/drydock.md)
   - [LeetCode](tools/leetcode.md)
 - [AI agents](ai/README.md): Claude Code, omp, and the shared agent skill library.
@@ -53,7 +51,7 @@ The Omarchy desktop layer (Hyprland, Waybar, fonts and default apps, the `omarch
 
 ## What differs per OS
 
-There are no machine roles. The first apply asks for the master password and the software to install; the OS decides the rest.
+There are no machine roles. The first apply asks for the master password; the OS decides the rest.
 
 | OS | Packages | Desktop layer |
 | --- | --- | --- |
