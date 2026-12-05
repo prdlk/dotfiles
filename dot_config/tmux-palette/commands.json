@@ -44,16 +44,6 @@
     }
   },
   {
-    "icon": "󰙜",
-    "title": "Portop",
-    "description": "full-width popup in the pane's directory",
-    "category": "Tools",
-    "aliases": ["pp"],
-    "action": {
-      "shell": "~/.config/tmux/popup-full.sh -E -d '#{pane_current_path}' portop"
-    }
-  },
-  {
     "icon": "",
     "title": "ytunnel",
     "description": "Cloudflare tunnels dashboard in a full-width popup",
