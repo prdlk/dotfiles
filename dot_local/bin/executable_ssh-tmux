@@ -5,8 +5,19 @@
 # its client is not UTF-8 and draws the status bar's powerline glyphs as `_`.
 # What ghostty-ssh windows run.
 #
+# The remote tmux takes HOST's accent as this machine's host-accent computes
+# it, the colour ghostty-ssh tints the window with, so the tabs and the glass
+# always match whatever host-accent version (or none) the remote has: a
+# server this attach starts reads it from TMUX_HOST_ACCENT (host-accent
+# --tmux in tmux.conf), and every attach sets it on a running one.
+#
 # Usage: ssh-tmux HOST [SESSION]
 set -eu
 
 [ $# -ge 1 ] || { echo "usage: ssh-tmux HOST [SESSION]" >&2; exit 2; }
-exec ssh -t "$1" env "LANG=${LANG:-C.UTF-8}" tmux new-session -A -s "${2:-main}"
+read -r accent plate _ <<EOF
+$("$(dirname "$0")/host-accent" "$1")
+EOF
+exec ssh -t "$1" env "LANG=${LANG:-C.UTF-8}" "'TMUX_HOST_ACCENT=$accent $plate'" \
+    tmux new-session -A -s "${2:-main}" \
+    '\;' set -g @tab-active-fg "'$accent'" '\;' set -g @tab-active-bg "'$plate'"

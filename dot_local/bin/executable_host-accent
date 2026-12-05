@@ -11,8 +11,10 @@
 #                        background #16181a) and the Ghostty glass (14%)
 #   host-accent --tmux   in tmux.conf: when this tmux server was started
 #                        over ssh ($SSH_CONNECTION), set @tab-active-fg and
-#                        @tab-active-bg to this host's accent and plate;
-#                        otherwise do nothing
+#                        @tab-active-bg to this host's accent and plate, or to
+#                        $TMUX_HOST_ACCENT ("ACCENT PLATE", from the
+#                        connecting machine's ssh-tmux) when set; otherwise do
+#                        nothing
 #
 # HOST is matched by its short name (up to the first dot).
 set -eu
@@ -21,6 +23,11 @@ mode=print
 case ${1:-} in
 --tmux)
     [ -n "${SSH_CONNECTION:-}" ] || exit 0
+    if [ -n "${TMUX_HOST_ACCENT:-}" ]; then
+        # shellcheck disable=SC2086 # "ACCENT PLATE": two words
+        set -- $TMUX_HOST_ACCENT
+        exec tmux set -g @tab-active-fg "$1" \; set -g @tab-active-bg "$2"
+    fi
     mode=tmux
     host=$(uname -n)
     ;;
