@@ -100,8 +100,6 @@ case ":$PATH:" in *:'/home/prad/.local/bin':*) ;; *) export PATH='/home/prad/.lo
 export PATH="$PATH:/home/prad/.lmstudio/bin"
 # End of LM Studio CLI section
 
-if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init bash)"; fi
-
 # >>> open-knowledge cli >>>
 # ! Contents within this block are managed by OpenKnowledge. Do not edit.
 # ! Delete this whole block to opt out — OpenKnowledge will not re-add it.
