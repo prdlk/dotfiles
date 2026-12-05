@@ -11,3 +11,12 @@ if status is-interactive; and not set -q SSH_AUTH_SOCK
         source $env_file
     end
 end
+
+# Load ~/.ssh/id_ed25519 (no passphrase) into the agent when it holds no
+# identities yet (ssh-add -l exit 1), so git, ssh and forwarding have it from
+# the first prompt. ~/.ssh/config's AddKeysToAgent covers agents started
+# elsewhere on the key's first use.
+if status is-interactive; and set -q SSH_AUTH_SOCK; and test -r ~/.ssh/id_ed25519
+    ssh-add -l >/dev/null 2>&1
+    test $status -eq 1; and ssh-add -q ~/.ssh/id_ed25519 </dev/null
+end

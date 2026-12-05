@@ -20,6 +20,22 @@
 | `IdentityFile` / `IdentitiesOnly` | `~/.ssh/id_ed25519` / `yes` | Offers one key instead of trying every default |
 | `ControlMaster` / `ControlPath` / `ControlPersist` | `auto` / `~/.ssh/cm-%C` / `10m` | One shared connection: later ssh, scp and git runs skip the handshake, and it stays up 10 minutes after the last one exits |
 
+## Hostinger VPSs
+
+The servers in [hPanel](https://hpanel.hostinger.com), as `root` over their public IPv4, with the same key, `IdentitiesOnly` and shared-connection settings as goliath. Each has tmux, so `ghostty-ssh <host>` (or the Sessions palette's SSH group) opens a window on it.
+
+| Host | HostName | hPanel |
+| --- | --- | --- |
+| `prad-codes` | `72.62.130.249` | prad.codes (srv748236, KVM 2). Not `prad.codes`: that alias would also catch git's ssh to the Gitea host |
+| `rsshub` | `72.62.80.124` | rsshub (srv933705, KVM 4) |
+| `srv669808` | `179.236.236.103` | srv669808.hstgr.cloud (KVM 8) |
+| `srv751718` | `72.60.126.68` | srv751718.hstgr.cloud (KVM 4) |
+| `srv910053` | `72.60.121.60` | srv910053.hstgr.cloud (KVM 8) |
+
+## Every host
+
+`AddKeysToAgent yes`: a key ssh uses is added to the agent in `$SSH_AUTH_SOCK`, so later connections, git and forwarding take it from there. fish loads `id_ed25519` into the agent at shell start anyway ([30-ssh-agent.fish](../shell/fish.md#30-ssh-agentfish)).
+
 ## ssh windows
 
 On Omarchy, `SUPER + SHIFT + G` (the desktop layer's [Hyprland](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/hyprland.md) and Umbriel binds) runs [`ghostty-ssh goliath`](../shell/scripts.md#ghostty-ssh), a [Ghostty ssh window](../terminal/ghostty.md#ssh-windows) whose command is [`ssh-tmux goliath main`](../shell/scripts.md#ssh-tmux): `ssh -t goliath` attaching to goliath's tmux session `main` or creating it. Any host works the same way (`ghostty-ssh HOST [SESSION]`). [`host-accent`](../shell/scripts.md#host-accent) gives each host its own accent (goliath orange, others hashed onto cyberdream's non-blue accents): the window's glass is tinted with it, and the host's tmux, started over ssh, uses it for its tabs ([tmux](../terminal/tmux.md#window-tabs)).

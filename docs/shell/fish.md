@@ -40,7 +40,7 @@ fish sources `conf.d/*.fish` in name order and then `config.fish`. The numbered 
 | `00-path.fish` | `PATH` entries and `PNPM_HOME` |
 | `10-env.fish` | Non-secret environment, greeting, fzf colors |
 | `20-aliases.fish` | Aliases, clipboard aliases, `q`, typo guards |
-| `30-ssh-agent.fish` | One ssh-agent shared across shells |
+| `30-ssh-agent.fish` | One ssh-agent shared across shells, with `id_ed25519` loaded |
 | `40-tools.fish` | mise, television, starship, zoxide, entire, hishtory, unsloth |
 | `50-terminal-title.fish` | tmux/screen window name from `$PWD` |
 | `inir-env.fish` | `INIR_VENV` and `ILLOGICAL_IMPULSE_VIRTUAL_ENV` → `~/.local/state/quickshell/.venv` |
@@ -128,6 +128,8 @@ The full list is on the [Aliases](aliases.md) page. This file is plain fish, not
 ### 30-ssh-agent.fish
 
 Interactive shells without `SSH_AUTH_SOCK` source `~/.ssh/agent.env.fish` and probe with `ssh-add -l`. Exit code 2 means no agent is reachable. In that case it starts `ssh-agent -c`, rewrites its csh `setenv` lines into `set -gx`, saves them to `~/.ssh/agent.env.fish`, and sources the file. An `SSH_AUTH_SOCK` provided from outside (systemd unit, forwarding, keyring) is left alone.
+
+Then, in any interactive shell with an agent, an agent holding no identities (`ssh-add -l` exit 1) gets `~/.ssh/id_ed25519` (`ssh-add -q`; the key has no passphrase, so nothing is asked).
 
 ### 40-tools.fish
 

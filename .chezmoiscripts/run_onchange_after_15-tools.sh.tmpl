@@ -29,7 +29,7 @@ done
 command -v mise >/dev/null 2>&1 || curl -fsSL https://mise.run | sh
 {{- end }}
 
-{{- if .packages.shared.cargo }}
+{{- if and .packages.shared.cargo (ne (toString (get . "install")) "slim") }}
 
 # rustup: -y answers its prompt (no tty under chezmoi); --no-modify-path keeps
 # it out of the shell rc files, which are symlinks into this repo and already

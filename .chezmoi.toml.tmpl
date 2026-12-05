@@ -1,16 +1,18 @@
-{{- /* chezmoi init asks one thing: the master password, once per machine. It
-decrypts key.txt.age (the age identity, passphrase-encrypted and committed)
-to ~/.config/chezmoi/key.txt, which decrypts every encrypted_ file. Skipped
-while that key is the identity of $recipient below; a key that is not (left
-from another setup, so apply fails with "incorrect identity for recipient
-block") is moved to key.txt.stale and the password asked again. Three tries
-(two retries). Enter alone, three wrong tries, or no terminal skip it:
-without the key, .chezmoiignore.tmpl leaves every encrypted_ file out of the
-apply.
+{{- /* chezmoi init asks two things, in this order:
 
-No software picker: .chezmoidata/packages.yaml holds only what tmux, Neovim
-and the shells need, and all of it is installed. Name and email for git are
-.chezmoidata/user.yaml, not prompted. */ -}}
+1. The master password, once per machine. It decrypts key.txt.age (the age
+   identity, passphrase-encrypted and committed) to ~/.config/chezmoi/key.txt,
+   which decrypts every encrypted_ file. Skipped while that key is the
+   identity of $recipient below; a key that is not (left from another setup,
+   so apply fails with "incorrect identity for recipient block") is moved to
+   key.txt.stale and the password asked again. Three tries (two retries).
+   Enter alone, three wrong tries, or no terminal skip it: without the key,
+   .chezmoiignore.tmpl leaves every encrypted_ file out of the apply.
+2. Full or slim install, once per machine (data.install). Full installs all
+   of .chezmoidata/packages.yaml; slim skips the cargo crates (servers).
+   Without a terminal pass it: `--promptChoice 'Install=slim'`.
+
+Name and email for git are .chezmoidata/user.yaml, not prompted. */ -}}
 {{- $identity := joinPath .chezmoi.homeDir ".config/chezmoi/key.txt" -}}
 {{- $encrypted := joinPath .chezmoi.sourceDir "key.txt.age" -}}
 {{- $recipient := "age1v6j26xeydxgn5vtv2unjszd5aq6a0l6s50plc6x539u95usmhyeqxcup96" -}}
@@ -55,6 +57,7 @@ done
 echo "Secrets skipped after three tries; run chezmoi init again to add them." >/dev/tty
 ` .chezmoi.executable $identity $encrypted $recipient -}}
 {{- end -}}
+{{- $install := promptChoiceOnce . "install" "Install" (list "full" "slim") "full" -}}
 mode = "symlink"
 encryption = "age"
 
@@ -62,3 +65,10 @@ encryption = "age"
     identity = "~/.config/chezmoi/key.txt"
     recipient = {{ $recipient | quote }}
     useBuiltin = true
+
+[data]
+    # full: everything in .chezmoidata/packages.yaml. slim: all but the
+    # packages.shared.cargo crates (rustup plus three builds, palette items
+    # only): the servers. Asked once at `chezmoi init`, kept after; ask again
+    # with `chezmoi init --prompt`.
+    install = {{ $install | quote }}
