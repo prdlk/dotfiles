@@ -2,8 +2,11 @@
 
 1. The master password, once per machine: it decrypts key.txt.age (the age
    identity, passphrase-encrypted and committed) to ~/.config/chezmoi/key.txt,
-   which decrypts every encrypted_ file. Skipped once that key exists. Enter
-   alone, three wrong tries, or no terminal skip it: without the key,
+   which decrypts every encrypted_ file. Skipped while that key is the
+   identity of $recipient below; a key that is not (left from another setup,
+   so apply fails with "incorrect identity for recipient block") is moved to
+   key.txt.stale and the password asked again. Three tries (two retries).
+   Enter alone, three wrong tries, or no terminal skip it: without the key,
    .chezmoiignore.tmpl leaves every encrypted_ file out of the apply.
 2. The software to install: every package choice from .chezmoidata/
    packages.yaml (.chezmoitemplates/packages), with the previous answer
@@ -14,8 +17,17 @@
 Name and email for git are .chezmoidata/user.yaml, not prompted. */ -}}
 {{- $identity := joinPath .chezmoi.homeDir ".config/chezmoi/key.txt" -}}
 {{- $encrypted := joinPath .chezmoi.sourceDir "key.txt.age" -}}
-{{- if and (not (stat $identity)) (stat $encrypted) -}}
+{{- $recipient := "age1v6j26xeydxgn5vtv2unjszd5aq6a0l6s50plc6x539u95usmhyeqxcup96" -}}
+{{- if stat $encrypted -}}
 {{-   $_ := output "sh" "-c" `
+# A key that already decrypts the secrets: nothing to ask.
+if [ -f "$1" ]; then
+    if "$0" age-keygen -y "$1" 2>/dev/null | grep -qxF "$3"; then
+        exit 0
+    fi
+    mv -f "$1" "$1.stale"
+    echo "chezmoi: $1 is not the key for $3; moved to $1.stale" >&2
+fi
 mkdir -p "$(dirname "$1")"
 if ! (: </dev/tty) 2>/dev/null; then
     echo "chezmoi: no terminal for the master password; secrets skipped" >&2
@@ -35,12 +47,17 @@ for try in 1 2 3; do
     # --no-tty: chezmoi reads the passphrase from stdin instead of the terminal.
     if printf '%s\n' "$password" | "$0" --no-tty age decrypt --passphrase --output "$1" "$2" >/dev/null 2>&1; then
         chmod 600 "$1"
+        if "$0" age-keygen -y "$1" 2>/dev/null | grep -qxF "$3"; then
+            exit 0
+        fi
+        mv -f "$1" "$1.stale"
+        echo "key.txt.age holds a key that is not the one for $3; secrets skipped (moved to $1.stale)." >/dev/tty
         exit 0
     fi
-    echo "Wrong password." >/dev/tty
+    [ "$try" -lt 3 ] && echo "Wrong password ($((3 - try)) left)." >/dev/tty
 done
 echo "Secrets skipped after three tries; run chezmoi init again to add them." >/dev/tty
-` .chezmoi.executable $identity $encrypted -}}
+` .chezmoi.executable $identity $encrypted $recipient -}}
 {{- end -}}
 {{- $names := (includeTemplate "packages" dict | fromJson).names -}}
 {{- $previous := get . "skip" | default list -}}
@@ -55,7 +72,7 @@ encryption = "age"
 
 [age]
     identity = "~/.config/chezmoi/key.txt"
-    recipient = "age1v6j26xeydxgn5vtv2unjszd5aq6a0l6s50plc6x539u95usmhyeqxcup96"
+    recipient = {{ $recipient | quote }}
     useBuiltin = true
 
 [data]
