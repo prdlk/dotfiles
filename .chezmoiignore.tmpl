@@ -38,6 +38,12 @@ key.txt.age
 .config/free-router
 {{- end }}
 
+# ~/.local/bin/hermes proxies hermes to goliath; goliath runs the real one in
+# that same path, which the proxy must not replace.
+{{- if eq .chezmoi.hostname "goliath" }}
+.local/bin/hermes
+{{- end }}
+
 # On Omarchy the tmux-palette colours follow the active theme: env/omarchy-desktop
 # links ~/.config/tmux-palette/theme.json to the theme's generated
 # tmux-palette.json. The cyberdream theme.json here is for every other machine.
@@ -52,6 +58,8 @@ key.txt.age
 .config/lazygit/.omc/**
 .config/tmux/plugins/**
 !.config/tmux/plugins/tpm
+!.config/tmux/plugins/treemux
+!.config/tmux/plugins/tmux-palette-plugin
 .config/fish/fish_variables
 
 # nvim external: lockfile, git metadata, agent tool state
