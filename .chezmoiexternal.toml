@@ -1,11 +1,13 @@
 # External content — cloned/downloaded by chezmoi, not stored in this repo.
 
-# Neovim config lives in its own repo. No refreshPeriod: chezmoi clones it
-# when ~/.config/nvim is missing (fresh machine) and otherwise never pulls,
-# so the local checkout always wins over the remote.
+# Neovim config lives in its own repo (the omp pane's 33% split, buffer
+# bindings, …). refreshPeriod: every machine fast-forwards it at most 8h
+# apart, so goliath and the laptops run the same config; --ff-only leaves a
+# diverged local checkout where it is (commit and push there first).
 [".config/nvim"]
     type = "git-repo"
     url = "https://github.com/prdlk/nvim.git"
+    refreshPeriod = "8h"
     [".config/nvim".pull]
         args = ["--ff-only", "--no-rebase"]
 
@@ -17,9 +19,29 @@
         args = ["--ff-only", "--no-rebase"]
 
 # tmux plugin manager — tmux.conf runs it from this path. tpm installs the
-# other plugins next to it (prefix + I); those stay unmanaged.
+# upstream plugins next to it (prefix + I; 45-tmux-plugins clones missing
+# ones); those stay unmanaged.
 [".config/tmux/plugins/tpm"]
     type = "git-repo"
     url = "https://github.com/tmux-plugins/tpm.git"
     [".config/tmux/plugins/tpm".pull]
+        args = ["--ff-only", "--no-rebase"]
+
+# The prdlk forks among the tmux plugins carry behavior tmux.conf relies on
+# (treemux: the full-height sidebar and its '15%' width; tmux-palette: the
+# custom palettes' query item), so they are externals too, refreshed like nvim
+# to keep every machine on the same commit. tpm finds them where it would have
+# cloned them.
+[".config/tmux/plugins/treemux"]
+    type = "git-repo"
+    url = "https://github.com/prdlk/treemux.git"
+    refreshPeriod = "8h"
+    [".config/tmux/plugins/treemux".pull]
+        args = ["--ff-only", "--no-rebase"]
+
+[".config/tmux/plugins/tmux-palette-plugin"]
+    type = "git-repo"
+    url = "https://github.com/prdlk/tmux-palette-plugin.git"
+    refreshPeriod = "8h"
+    [".config/tmux/plugins/tmux-palette-plugin".pull]
         args = ["--ff-only", "--no-rebase"]

@@ -48,7 +48,11 @@ packages:
     - {arch: television, brew: television, mise: television}
     - {arch: serie, brew: serie, mise: "aqua:lusingander/serie"} # television's ghq-repos channel
     - {arch: onefetch, brew: onefetch, mise: onefetch} # ghq-repos channel, ghg/gho
-    - {arch: gum, brew: gum, mise: gum} # prompts in the shell scripts
+    - {arch: gum, brew: gum, mise: gum} # prompts in the shell scripts and the workmux palette
+    # the rest of the tmux palette's items and scripts
+    - {arch: systemctl-tui, mise: "aqua:rgwood/systemctl-tui"} # Linux only: macOS has no systemd
+    - {arch: cloudflared, brew: cloudflared, mise: "aqua:cloudflare/cloudflared"} # ytunnel runs the tunnels with it
+    - {arch: python, apt: python3} # atuin-pick; macOS: python3 from the Xcode CLT
     # git and the forges (gitconfig pagers, lazygit's keys, ghn/gtm)
     - {arch: github-cli, brew: gh, mise: gh}
     - {arch: git-delta, brew: git-delta, apt: git-delta}
@@ -61,9 +65,10 @@ packages:
       - prdlk/gh-commit
       - dlvhdr/gh-dash
     # cargo installs (run_onchange_after_15-tools, after rustup), every OS:
-    # the palette's mandible item and tmux's prefix E
+    # the palette's mandible and ytunnel items, tmux's prefix E
     cargo:
       - mandible
+      - ytunnel
       - tmux-expose
     # global mise tools on every OS: `mise use -g <tool>`
     # (run_onchange_after_15-tools). Registry short names where mise has one
@@ -81,3 +86,6 @@ packages:
       - github:can1357/oh-my-pi
       # workmux: worktree + tmux session per agent (~/.config/workmux, prefix w)
       - workmux
+      # gitframe: the palette's gitframe item (release binaries: Linux x86_64,
+      # macOS arm64)
+      - github:hiroaqii/gitframe
