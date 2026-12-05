@@ -19,13 +19,14 @@ Neovim is the default editor everywhere in this setup. Its configuration (AstroN
 [".config/nvim"]
     type = "git-repo"
     url = "https://github.com/prdlk/nvim.git"
+    refreshPeriod = "8h"
     [".config/nvim".pull]
-        args = ["--ff-only"]
+        args = ["--ff-only", "--no-rebase"]
 ```
 
 - `type = "git-repo"`: chezmoi runs `git clone` when `~/.config/nvim` does not exist, so a fresh machine gets the config on first apply.
-- No `refreshPeriod` is set, so a normal `chezmoi apply` never pulls. The local checkout always wins; commit and push nvim changes from `~/.config/nvim` directly.
-- A forced refresh (`chezmoi apply --refresh-externals`) runs `git pull --ff-only`, which refuses to merge if local history has diverged.
+- `refreshPeriod = "8h"`: `chezmoi apply` fast-forwards the checkout when the last pull is more than 8 hours old, so every machine (goliath included) runs the same config. Commit and push nvim changes from `~/.config/nvim` directly.
+- The pull is `git pull --ff-only --no-rebase`, which refuses to merge if local history has diverged: the checkout stays put until you commit and push there. `chezmoi apply --refresh-externals` pulls before the 8h window.
 
 See [externals and ignore rules](../chezmoi/externals-and-ignore.md) for how chezmoi handles externals in general.
 

@@ -74,7 +74,7 @@ README.md
 | `.chezmoi.toml.tmpl` | `~/.config/chezmoi/chezmoi.toml` | Config template rendered by `chezmoi init`. See [Config and OS family](config.md). |
 | `.chezmoitemplates/os-family` | — | Renders `arch`, `debian` or `darwin`; scripts use it to pick the package manager. See [os-family](config.md#os-family). |
 | `.chezmoidata/` | — | YAML merged into template data (`.packages`, `.aliases`, `.skills`). See [Packages and aliases](data.md) and [Skills](../ai/skills.md). |
-| `.chezmoiexternal.toml` | — | Git repos cloned into `$HOME` (nvim config, a bat syntax, tpm). |
+| `.chezmoiexternal.toml` | — | Git repos cloned into `$HOME`: the nvim config, tpm, the treemux and tmux-palette-plugin forks (nvim and the forks refreshed every 8h), and a bat syntax. See [Externals and ignore rules](externals-and-ignore.md). |
 | `.chezmoiexternals/` | — | One external per app or tool: kitty, omp, television, yazi. Plain config repos cloned into `~/.config/<app>`. See [Externals and ignore rules](externals-and-ignore.md#chezmoiexternals). |
 | `.chezmoiignore.tmpl` | — | Target paths chezmoi skips: repo docs, runtime state, mise config. The same on every OS. |
 | `.chezmoiscripts/`, root `run_*` | — | Install and housekeeping scripts. See [Apply scripts](scripts.md). |

@@ -2,7 +2,7 @@
 
 workmux global config: one git worktree and one tmux session per agent, driven from the Workmux palette.
 
-[workmux](https://workmux.dev) pairs each git worktree with a tmux target and starts an agent in it. Here every worktree gets its own tmux session laid out like fish's `omp-continue` (`ctrl-a`): nvim with omp below it and the treemux file tree at the window's right edge, in one window. The agent sidebar opens on the left (tmux `prefix W`, Ghostty `ctrl+shift+s`) and the dashboard in a new tab (`prefix S`, Ghostty `ctrl+shift+a`). The [Workmux palette](../shell/scripts.md#workmux-palette) (tmux `prefix w`, `ctrl+s` in the agent sidebar, or `ctrl+space` → Workmux) covers the lifecycle: open, new, close, merge, remove, and jumping to agents by status.
+[workmux](https://workmux.dev) pairs each git worktree with a tmux target and starts an agent in it. Here every worktree gets its own tmux session laid out like the [`omp-continue`](../shell/scripts.md#omp-continue) script (fish `ctrl-a`): nvim with omp below it and the treemux file tree at the window's right edge, in one window. The agent sidebar opens on the left (tmux `prefix W`, Ghostty `ctrl+shift+s`) and the dashboard in a new tab (`prefix S`, Ghostty `ctrl+shift+a`). The [Workmux palette](../shell/scripts.md#workmux-palette) (tmux `prefix w`, `ctrl+s` in the agent sidebar, or `ctrl+space` → Workmux) covers the lifecycle: open, new, close, merge, remove, and jumping to agents by status.
 
 | | |
 | --- | --- |

@@ -84,8 +84,8 @@ The CLI rewrites these as it runs.
 
 | | |
 | --- | --- |
-| Sources | `dot_local/bin/executable_lc-elir` (POSIX sh), `dot_config/fish/functions/lc-elir.fish` (fish port) |
-| Targets | `~/.local/bin/lc-elir`, `~/.config/fish/functions/lc-elir.fish` |
+| Source | `dot_local/bin/executable_lc-elir` (POSIX sh) |
+| Target | `~/.local/bin/lc-elir` |
 | Needs | `fd`, `fzf`, `bat`, `omp` |
 
 1. **Find candidates**

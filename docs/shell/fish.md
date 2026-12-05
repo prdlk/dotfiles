@@ -188,7 +188,7 @@ The header comment says the file should stay empty, but it holds the following:
 | <kbd>ctrl-y</kbd> | `clip-last`: re-run the last command and copy its output |
 | <kbd>ctrl-o</kbd> | `_gho_bind`: `gho` (pick a ghq repo or Obsidian vault from the `ghq-repos` cable and cd into it), then repaint |
 | <kbd>ctrl-p</kbd> | `_pj_bind`: `pj`, the task runner on the `pj` cable ([Scripts](scripts.md#pj)), then repaint |
-| <kbd>ctrl-a</kbd> | `omp-session`, then repaint: resume or start omp for the current repo by branch and session age, opening the `omp-sessions` cable only when nothing qualifies ([Scripts](scripts.md#omp-session)) |
+| <kbd>ctrl-a</kbd> | `omp-continue`, then repaint: nvim restores this worktree's session with `omp --continue` in a pane below it and the treemux file tree on the right, in tmux ([Scripts](scripts.md#omp-continue)). zsh's <kbd>ctrl-a</kbd> runs [`omp-session`](scripts.md#omp-session) instead |
 | <kbd>ctrl-n</kbd> | `omp`, then repaint: always a new omp session |
 | <kbd>ctrl-w</kbd> | `atuin ai inline`: natural-language command overlay |
 | <kbd>ctrl-z</kbd> | `_jobs_bind`: with one background job, `fg` it; with several, pick one from the `jobs` cable ([television](../tools/television.md#jobs)) and `fg` that; with none, nothing. While a job holds the terminal, ctrl-z is still the tty's suspend, so the key toggles suspend and resume |
@@ -219,8 +219,6 @@ The pickers run `tv --inline`, which opens on the line below the prompt and leav
 | `_jobs_bind` | `fg` of the only job, or `jobs` with `TV_JOBS` set to a temp file holding the job table | `\033[A` (via `_tv_inline`) when the picker is cancelled |
 
 `_jobs_bind` runs `fg` by replacing the command line with ` __jobs_bind_fg <id>` (leading space: kept out of history) and executing it, not from inside the binding. A binding runs while fish's reader still owns the terminal with extended keys on, so a job started with `&` that had never held the terminal got ctrl-z and ctrl-c as escape sequences instead of signals. `__jobs_bind_fg` erases the echoed prompt line (`\033[A\033[2K` on `/dev/tty`) and runs `fg` with its "Send job … to foreground" message sent to `/dev/null`, so resuming leaves nothing on screen. Text already typed is put back at the next prompt by a one-shot `fish_prompt` handler.
-
-`omp-session` (<kbd>ctrl-a</kbd>) does its own `\033[A` when its `omp-sessions` picker is cancelled, so the binding only repaints.
 
 zsh and bash bind <kbd>ctrl-o</kbd>, <kbd>ctrl-e</kbd>, <kbd>ctrl-p</kbd>, <kbd>down</kbd>, and <kbd>ctrl-t</kbd> the same way ([bash and zsh](bash-zsh.md)). Inside television, <kbd>ctrl-e</kbd> runs the channel's `edit` action and <kbd>ctrl-h</kbd> its `goto_parent_dir` action (`~/.config/television/config.toml`). The config and cables are on the [television](../tools/television.md) page.
 
@@ -267,7 +265,7 @@ The prompt shows `❮` in green in vi normal mode (starship's `vimcmd_symbol`).
 
 ## Functions
 
-Every file in `functions/` is autoloaded by name. Several also exist as POSIX scripts in `~/.local/bin` for bash and zsh. In fish the function shadows the script. See [Scripts](scripts.md) for why the cd-style helpers must stay shell functions.
+Every file in `functions/` is autoloaded by name. Only helpers that must change the shell's own directory or read its history, fish-specific hooks, the key-binding handlers and nvm.fish stay functions; see [Scripts](scripts.md#why-some-helpers-are-shell-functions). Everything else is a script in `~/.local/bin`, the same in every shell: `ai`, `c2p`, `czs`, `extract_agents`, `fab`, `gdc`, `gh-sonr-org-migrate`, `gh-wiki`, `git-summary`, `gtm`, `hermes`, `launch_omp_livediff_overlay`, `lc-elir`, `mdcp`, `mdp`, `omp-continue`, `yays` ([Scripts](scripts.md)), and `cp-appid` from the [desktop layer](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/scripts.md#cp-appid).
 
 | Function | Purpose |
 | --- | --- |
@@ -281,37 +279,17 @@ Every file in `functions/` is autoloaded by name. Several also exist as POSIX sc
 | `_pj_bind_down` | Down-arrow handler: `_pj_bind --quiet` on an empty idle prompt, else `down-or-search` |
 | `_omp_bind_right` | Right-arrow handler: `omp` on an empty idle prompt, else `forward-char` |
 | `_tv_inline` | `tv $argv --inline`, then moves the cursor up one line on `/dev/tty` |
-| `ai` | `gum choose` among `claude`, `opencode`, `codex`, `hermes`, `fractal`. `claude` runs with `--dangerously-skip-permissions` |
 | `c` | `clear` with no argument, `cd <dir>` with one |
-| `c2p` | fzf-pick a `.hbs` template under `~/.config/code2prompt` and run `code2prompt --template` |
 | `cd` | `builtin cd`. If that fails, `zoxide query` the argument. Every successful cd is recorded with `zoxide add` |
 | `clear` | Prints `ESC[2J ESC[3J ESC[1;1H` to clear the screen and kitty scrollback, then re-pins the prompt if `FISH_BOTTOM_PROMPT=1`. Falls back to `command clear` when not interactive |
 | `clip-last` | Re-runs `$history[1]`, pipes the output to `cpy`, and sends a `notify-send` notification |
-| `cp-appid` | fzf-pick a `.desktop` app ID and copy it with `wl-copy`; runs the `cp-appid` script from the [desktop layer](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/scripts.md#cp-appid), so it only works on Omarchy machines |
-| `czs` | chezmoi sync: `chezmoi status`, `chezmoi re-add` of drifted files, commit the source repo, then `git pull --rebase --autostash` and `git push` if ahead. Optional targets scope it (for example `czs ~/.config/fish`). Messages print with a `chs:` prefix |
-| `extract_agents <dir>` | Copies every `AGENTS.md` under the current tree into `<dir>`, preserving paths |
-| `fab` | fzf-pick a Fabric pattern from `~/.config/fabric/pattern_explainations.json` (description in the preview, <kbd>ctrl-/</kbd> toggles it) and run it, feeding piped stdin if any |
 | `fish_title` | Terminal title: `prompt_pwd`, or `<host (10 chars)>:<pwd>` over SSH |
 | `fish_user_key_bindings` | Vi mode plus the custom binds above |
-| `gdc` | `gum confirm`, then `git reset --hard HEAD` and `git clean -fd` |
-| `gh-sonr-org-migrate` | Script body (see the warning below) that moves every repo from `*sonr*` GitHub orgs into `sonr-io` and deletes the emptied orgs |
 | `ghg <repo>` | `ghg-clone <repo>` (ghq get), cd into the clone, `clear`, `onefetch` |
 | `ghn <org>/<name>` | Runs `~/.local/bin/ghn` to create and clone a private repo, then cds into it. <kbd>Tab</kbd> completes the org |
 | `gho` | `tv ghq-repos --inline` (repo/vault picker); returns if nothing was picked, else cds into the result, `clear`, and `onefetch` inside git repos |
-| `git-summary [flags]` | `code2prompt` over the repo root, including only `AGENTS.md` files, using `~/.config/code2prompt/agents-md.hbs`. Extra flags pass through |
-| `gtm [repo]` | Migrates GitHub repos to a prad.codes (Gitea) org with `gt repo migrate` (gitea-cli). With no argument, fzf multi-selects from `gh repo list`. You pick the target org and migration options (wiki, issues, labels, pull-requests, releases, milestones, lfs, mirror) with gum: issues, labels, pull requests, releases or milestones switch the import to `--service github` and cannot be combined with mirror. The GitHub token reaches gt on stdin, private repos stay private, and it offers to clone the results with `ghg-clone`. Fish only |
-| `launch_omp_livediff_overlay` | Uses `kitty @` to overlay `omp` on the current window with a `livediff` vsplit beside it. Needs `KITTY_LISTEN_ON` |
-| `lc-elir [root]` | fzf multi-select numbered LeetCode solution files (`1234.slug.js`/`.ts`) and run `omp -p "/leetcode-eli5 <file>"` on each |
-| `mdcp <url>` | `curl.md <url>`, copy the result with `cpy`, and preview it with `mdfried` |
-| `mdp` | fzf-pick a Markdown file up to 3 levels deep (mdfried preview) and open it in `mdfried` |
 | `nvm` | nvm.fish: `install`, `use`, `list`, `list-remote`, `current`, `uninstall`. Reads `.nvmrc`/`.node-version` |
 | `y` | yazi with `--cwd-file`, then cd to the directory yazi exited in |
-| `yays <pkg>...` | Arch: `sudo -v` first, then `yay -S --answerclean None --answerdiff None --answeredit None --noconfirm --sudoloop`, so the only prompt is the sudo password. `--noconfirm` takes pacman's defaults (proceed yes, removing a conflicting package no, which aborts) |
 | `yy` | Same as `y`. Used by the <kbd>ctrl-f</kbd> bind |
 
 Functions defined inside `conf.d/` and `config.fish` rather than `functions/`: `q` (20-aliases), `terminal_title` (50-terminal-title), the `pnpmf*` helpers and `__pnpm_pick_pkg` (pnpm-filter), the `_nvm_install`/`_nvm_update`/`_nvm_uninstall` event handlers (nvm), and `starship_transient_prompt_func`, `starship_transient_rprompt_func`, and `_atuin_ai_question_mark` (config.fish).
-
-> [!WARNING]
-> **gh-sonr-org-migrate**
->
-> `functions/gh-sonr-org-migrate.fish` is a script, not a function definition. Running `gh-sonr-org-migrate` in fish autoloads the file, which runs the whole fish migration flow. Because the file defines no function of that name, fish then falls through to the bash port at `~/.local/bin/gh-sonr-org-migrate` and starts a second run. Cancel the second run at its first `gum` prompt, or call the bash script by its full path.

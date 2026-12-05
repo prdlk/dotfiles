@@ -153,4 +153,4 @@ Each directory holds one function per file. bash and zsh source every file at st
 | `gho` | `dir=$(tv ghq-repos --inline)`, return if empty, cd into it, `clear`, and `onefetch` if it is a git repo. No cursor handling; bash <kbd>ctrl-o</kbd> does not call it |
 | `yy [args]` | `yazi --cwd-file=<tmp>`, then cd to the directory written there if it changed |
 
-The `ghg` helper script is named `ghg-clone` because an unrelated cargo binary already uses the name `ghg`. The [Scripts](scripts.md#why-some-helpers-are-shell-functions) page explains why these helpers are shell functions and not scripts.
+The `ghg` helper script is named `ghg-clone` because an unrelated cargo binary already uses the name `ghg`. The [Scripts](scripts.md#why-some-helpers-are-shell-functions) page explains why these helpers are shell functions and not scripts. Every other helper (`czs`, `gtm`, `yays`, `hermes`, `omp-continue`, `ai`, `mdp`, …) is a script in `~/.local/bin` and works the same in bash, zsh and fish ([Scripts](scripts.md)).
