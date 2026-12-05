@@ -2,10 +2,10 @@
 # Shell on goliath, the home server, over plain ssh to its tailnet address
 # (Host goliath in ~/.ssh/config: HostName is the Tailscale IP, the same at
 # home and away). Arguments run as a remote command, with a terminal, so an
-# interactive one works: `goliath tmux new-session -A -s main` is what the
-# goliath Ghostty window runs. A remote command gets no login shell, so no
-# locale either: it runs with this machine's LANG, else tmux would draw its
-# status bar's powerline glyphs as `_`.
+# interactive one works. A remote command gets no login shell, so no locale
+# either: it runs with this machine's LANG, else a remote tmux would draw its
+# status bar's powerline glyphs as `_`. The goliath Ghostty window is
+# `ghostty-ssh goliath`.
 #
 # Usage: goliath [command...]
 set -eu

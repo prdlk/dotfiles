@@ -1,0 +1,59 @@
+#!/bin/sh
+# The accent colour of a remote host, so a tmux or a Ghostty window on another
+# machine never passes for a local one. Blue (#5ea1ff) stays the local
+# accent; every other host gets one of cyberdream's other accents, picked by
+# a hash of its short name, so the same host has the same colour from every
+# machine (goliath is pinned to orange).
+#
+#   host-accent HOST     print "ACCENT PLATE GLASS" for HOST: the accent, the
+#                        tmux tab plate (accent mixed 20% into cyberdream's
+#                        background #16181a) and the Ghostty glass (14%)
+#   host-accent --tmux   in tmux.conf: when this tmux server was started
+#                        over ssh ($SSH_CONNECTION), set @tab-active-fg and
+#                        @tab-active-bg to this host's accent and plate;
+#                        otherwise do nothing
+#
+# HOST is matched by its short name (up to the first dot), the name tmux
+# reports as #{host_short} on that machine, so keep ssh aliases equal to the
+# hosts' short names.
+set -eu
+
+mode=print
+case ${1:-} in
+--tmux)
+    [ -n "${SSH_CONNECTION:-}" ] || exit 0
+    mode=tmux
+    host=$(uname -n)
+    ;;
+'')
+    echo "usage: host-accent HOST | host-accent --tmux" >&2
+    exit 2
+    ;;
+*) host=$1 ;;
+esac
+host=${host%%.*}
+
+case $host in
+goliath) accent=ffbd5e ;;
+*)
+    # cyberdream's accents but blue: orange, red, green, yellow, purple, cyan, magenta
+    set -- ffbd5e ff6e5e 5eff6c f1ff5e bd5eff 5ef1ff ff5ef1
+    i=$(($(printf '%s' "$host" | cksum | cut -d' ' -f1) % $# + 1))
+    eval "accent=\${$i}"
+    ;;
+esac
+
+# mix PERCENT: the accent mixed PERCENT% into #16181a, as #rrggbb
+mix() {
+    out='#'
+    for pair in "${accent%????}:16" "$(printf '%s' "$accent" | cut -c3-4):18" "${accent#????}:1a"; do
+        a=$((0x${pair%:*})) b=$((0x${pair#*:}))
+        out=$out$(printf '%02x' $(((a * $1 + b * (100 - $1) + 50) / 100)))
+    done
+    printf '%s' "$out"
+}
+
+if [ "$mode" = tmux ]; then
+    exec tmux set -g @tab-active-fg "#$accent" \; set -g @tab-active-bg "$(mix 20)"
+fi
+printf '#%s %s %s\n' "$accent" "$(mix 20)" "$(mix 14)"
