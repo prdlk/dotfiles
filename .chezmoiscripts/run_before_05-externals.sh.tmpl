@@ -19,13 +19,17 @@ check() {
     fi
     printf '%s\t%s\n' "$target" "$url" >>"$conflicts"
 }
+{{- /* The private externals are ignored without GitHub access (see
+.chezmoiignore.tmpl), so a directory in their place is none of ours there. */}}
+{{- $skip := list }}
+{{- if ne (includeTemplate "github-access" .) "yes" }}{{ $skip = .privateExternals }}{{ end }}
 {{- $files := glob (joinPath .chezmoi.sourceDir ".chezmoiexternals" "*.toml") }}
 {{- if stat (joinPath .chezmoi.sourceDir ".chezmoiexternal.toml") }}
 {{-   $files = append $files (joinPath .chezmoi.sourceDir ".chezmoiexternal.toml") }}
 {{- end }}
 {{- range $files }}
 {{-   range $path, $ext := include . | fromToml }}
-{{-     if eq (get $ext "type") "git-repo" }}
+{{-     if and (eq (get $ext "type") "git-repo") (not (has $path $skip)) }}
 check {{ joinPath $.chezmoi.destDir $path | quote }} {{ $ext.url | quote }}
 {{-     end }}
 {{-   end }}

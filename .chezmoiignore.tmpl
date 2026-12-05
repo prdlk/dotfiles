@@ -44,16 +44,13 @@ key.txt.age
 .local/bin/hermes
 {{- end }}
 
-# prdlk/kitty, television, yazi and omp are private: without GitHub HTTPS
+# The private externals (.chezmoidata/externals.yaml): without GitHub HTTPS
 # credentials (the servers) their clone would fail and stop the whole apply,
-# so they are left out there. The check asks git's credential helpers (gh's,
-# a stored token) for github.com without prompting; it reads local state only.
-{{- $github := output "sh" "-c" "printf 'protocol=https\\nhost=github.com\\n\\n' | GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true SSH_ASKPASS=true git credential fill 2>/dev/null | grep -q '^password=.' && echo yes || true" | trim }}
-{{- if ne $github "yes" }}
-.config/kitty
-.config/television
-.config/yazi
-.omp
+# so they are left out there.
+{{- if ne (includeTemplate "github-access" .) "yes" }}
+{{-   range .privateExternals }}
+{{ . }}
+{{-   end }}
 {{- end }}
 
 # On Omarchy the tmux-palette colours follow the active theme: env/omarchy-desktop

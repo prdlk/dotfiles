@@ -1,0 +1,5 @@
+{{- /* "yes" when git has GitHub HTTPS credentials (gh's credential helper, a
+stored token), else empty. Asks git's credential helpers for github.com
+without prompting; local state only, no network. Used to leave the private
+externals (.chezmoidata/externals.yaml) out where they cannot be cloned. */ -}}
+{{- output "sh" "-c" "printf 'protocol=https\\nhost=github.com\\n\\n' | GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true SSH_ASKPASS=true git credential fill 2>/dev/null | grep -q '^password=.' && echo yes || true" | trim -}}
