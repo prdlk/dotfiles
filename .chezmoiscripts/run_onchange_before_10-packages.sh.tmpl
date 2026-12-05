@@ -8,6 +8,36 @@ set -eu
 
 if [ "$(id -u)" -eq 0 ]; then SUDO=""; else SUDO="sudo"; fi
 
+# The names of PKG... that are not on the system as a command of the same
+# name (outside mise's shims, which exist without a version): one installed
+# some other way, a source build or a vendor installer, has files of its own
+# (ghostty's xterm-ghostty terminfo, an app in /Applications) that the
+# package's would collide with.
+absent() {
+    for p in "$@"; do
+        case $(command -v "$p" 2>/dev/null) in
+        '' | */mise/shims/*) printf '%s\n' "$p" ;;
+        esac
+    done
+}
+
+# pkg_install CMD PKG...: one transaction; when it fails, each package alone,
+# so one whose files already exist on the system (a file conflict) is skipped
+# with a warning instead of stopping the apply.
+pkg_install() {
+    cmd=$1
+    shift
+    [ $# -gt 0 ] || return 0
+    # shellcheck disable=SC2086  # CMD is several words
+    $cmd "$@" && return 0
+    skipped=''
+    for p in "$@"; do
+        # shellcheck disable=SC2086
+        $cmd "$p" || skipped="$skipped $p"
+    done
+    [ -z "$skipped" ] || echo "warning: not installed (files already on the system?):$skipped" >&2
+}
+
 {{ $family := includeTemplate "os-family" . -}}
 {{ $pk := includeTemplate "packages" . | fromJson -}}
 
@@ -19,11 +49,12 @@ if [ "$(id -u)" -eq 0 ]; then SUDO=""; else SUDO="sudo"; fi
 {{-   if hasKey . "aur" }}{{ $aur = append $aur .aur }}{{ end -}}
 {{- end -}}
 # Install only what no installed package already provides (`pacman -T`), so a
-# machine with mise-bin or yazi-git is not asked to replace them with mise/yazi.
+# machine with mise-bin or yazi-git is not asked to replace them with mise/yazi,
+# and nothing already on PATH from elsewhere (absent).
 install_missing() {
     missing=$(pacman -T "$@" || true)
-    # shellcheck disable=SC2086  # word splitting intended
-    [ -z "$missing" ] || $SUDO pacman -S --needed --noconfirm $missing
+    # shellcheck disable=SC2046,SC2086  # word splitting intended
+    pkg_install "$SUDO pacman -S --needed --noconfirm" $(absent $missing)
 }
 
 {{ if $pacman }}install_missing {{ $pacman | join " " }}{{ end }}
@@ -31,6 +62,8 @@ install_missing() {
 # AUR names no installed package provides yet; ones already installed from a
 # sync repo ([omarchy], extra) are neither rebuilt nor replaced.
 aur_missing={{ if $aur }}$(pacman -T {{ $aur | join " " }} || true){{ else }}''{{ end }}
+# shellcheck disable=SC2086
+aur_missing=$(absent $aur_missing)
 if [ -n "$aur_missing" ]; then
     # No AUR helper yet: take yay from a sync repo that ships it, else build
     # yay-bin from the AUR (makepkg refuses root).
@@ -50,7 +83,7 @@ if [ -n "$aur_missing" ]; then
     else AUR=""; fi
     if [ -n "$AUR" ]; then
         # shellcheck disable=SC2086
-        $AUR -S --needed --noconfirm $aur_missing
+        pkg_install "$AUR -S --needed --noconfirm" $aur_missing
     else
         echo "warning: no yay/paru and none could be bootstrapped — skipping AUR packages:" $aur_missing >&2
     fi
@@ -76,22 +109,24 @@ if [ ! -x "$brew" ]; then
 fi
 eval "$("$brew" shellenv)"
 
-# Only what is not installed yet, so a run never upgrades anything.
+# Only what is not installed yet, so a run never upgrades anything, and
+# nothing already on PATH from elsewhere (absent).
 installed=$(brew list --formula -1)
 missing=''
 for f in {{ $brew | join " " }}; do
     echo "$installed" | grep -qx "$f" || missing="$missing $f"
 done
-# shellcheck disable=SC2086  # one word per formula
-[ -z "$missing" ] || brew install $missing
+# shellcheck disable=SC2046,SC2086  # one word per formula
+pkg_install "brew install" $(absent $missing)
 
+# A cask whose app is already in /Applications fails on its own and is skipped.
 installed=$(brew list --cask -1)
 missing=''
 for c in {{ $cask | join " " }}; do
     echo "$installed" | grep -qx "$c" || missing="$missing $c"
 done
 # shellcheck disable=SC2086  # one word per cask
-[ -z "$missing" ] || brew install --cask $missing
+pkg_install "brew install --cask" $missing
 
 {{ else if eq $family "debian" -}}
 {{- $apt := list -}}
@@ -126,8 +161,9 @@ fi
 {{- end }}
 [ "$repos_added" -eq 0 ] || $SUDO apt-get update -qq
 
-# shellcheck disable=SC2086  # one word per package
-$SUDO apt-get install -y -qq {{ $apt | join " " }}
+# Nothing already on PATH from elsewhere (absent); apt skips what it has.
+# shellcheck disable=SC2046  # one word per package
+pkg_install "$SUDO apt-get install -y -qq" $(absent {{ $apt | join " " }})
 
 {{- if has "victor-mono-nerd-font" $pk.selected }}
 
