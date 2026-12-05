@@ -58,7 +58,7 @@ Only the helpers in the table above are shell functions; every other helper, inc
 | [`pj`](#pj) | bash | Task runner across every project task source, on a tv cable |
 | [`pj-palette`](#pj-palette) | bash | pj's tasks plus quick actions as a tmux-palette source |
 | [`ssh-tmux`](#ssh-tmux) | sh | ssh to a host and attach to (or create) its tmux session |
-| [`tmux-sessions`](#tmux-sessions) | bash | Session/window/zoxide switcher as a tmux-palette source |
+| [`tmux-sessions`](#tmux-sessions) | bash | Session/window/ssh-host/zoxide switcher as a tmux-palette source |
 | [`workmux-palette`](#workmux-palette) | bash | workmux agents and worktrees as a tmux-palette source |
 | [`yays`](#yays) | sh | `yay -S` with only the sudo prompt |
 | [`yazi-nvim-open`](#yazi-nvim-open) | sh | yazi opener that targets the host Neovim |
@@ -565,6 +565,7 @@ ssh-tmux HOST [SESSION]   # SESSION defaults to main
 tmux-sessions
 tmux-sessions --new QUERY
 tmux-sessions --dir DIR
+tmux-sessions --ssh HOST
 ```
 
 The source of the **Sessions** [tmux command palette](../terminal/tmux.md#command-palette) (`palettes/sessions.json`), which replaced tmux-sessionx. Open it with tmux `prefix o`, Ghostty <kbd>ctrl+shift+o</kbd> or <kbd>super+enter</kbd>, or the "Sessions" item in the main palette.
@@ -575,6 +576,7 @@ With no arguments it prints palette items as JSON, grouped by category:
 | --- | --- | --- |
 | Sessions | Every session but the current one, the client's last session first. Attached ones have a green icon | `switch-client` |
 | Windows | Every window of every session, as `<session>:<index> · <cwd>` | `switch-client` to that window |
+| SSH | The literal `Host` aliases of `~/.ssh/config` (no `*`, `?`, `!` patterns) but this host, each icon in the host's [`host-accent`](#host-accent) colour. Only in a local tmux: in one reached over ssh (`$SSH_CONNECTION` set) a Ghostty window would open on the remote machine, so there are none | `--ssh` |
 | Zoxide | `zoxide query -l` | `--dir` |
 | Config | Directories in `~/.config` that zoxide does not list, except `~/.config/chezmoi` (chezmoi's config and state) | `--dir` |
 | Rename | One per session | `command-prompt` prefilled with the name |
@@ -583,6 +585,8 @@ With no arguments it prints palette items as JSON, grouped by category:
 pj-palette's background task sessions (`@pj_task`) are left out. Sessions are targeted by id, since names may contain `:`.
 
 **`--new QUERY`** is the palette's `query` item, the typed text listed after the matches. It switches to the session named QUERY if there is one. Otherwise it starts a session named QUERY in QUERY itself if that is a directory (via `--dir`), else in `zoxide query QUERY`'s match (QUERY's words are separate keywords), else in tmux's default directory. Typed text that matches nothing therefore lands on the `query` item, the same as sessionx's zoxide mode.
+
+**`--ssh HOST`** runs [`ghostty-ssh HOST`](#ghostty-ssh) in the background and returns: a Ghostty window on HOST's tmux session `main`, with the host's tinted glass.
 
 **`--dir DIR`** switches to, or starts in DIR, the session named after DIR's basename with dots removed (sessionx's rule).
 
