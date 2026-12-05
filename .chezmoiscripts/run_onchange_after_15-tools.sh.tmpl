@@ -1,17 +1,15 @@
 #!/bin/sh
 # Tools that come from their own installers rather than the OS package
-# manager: rustup (cargo) and the chosen packages.shared.cargo crates, mise
-# itself on Ubuntu, and the chosen global mise tools: packages.shared.mise on
-# every OS plus, on Ubuntu, the chosen packages.tools entries that have a
-# `mise` spec and no `apt` (.chezmoitemplates/packages).
+# manager: rustup (cargo) and the packages.shared.cargo crates, mise itself on
+# Ubuntu, and the global mise tools: packages.shared.mise on every OS plus, on
+# Ubuntu, the packages.tools entries that have a `mise` spec and no `apt`.
 # Runs before 20-gh-extensions, whose fish session sources ~/.cargo/env.fish
 # (conf.d/rustup.fish) and activates mise. The rendered lists change with the
-# manifest or the choice, which re-runs this.
+# manifest, which re-runs this.
 {{- $family := includeTemplate "os-family" . }}
-{{- $pk := includeTemplate "packages" . | fromJson }}
-{{- $mise := $pk.mise }}
+{{- $mise := .packages.shared.mise }}
 {{- if eq $family "debian" }}
-{{-   range $pk.tools }}
+{{-   range .packages.tools }}
 {{-     if and (hasKey . "mise") (not (hasKey . "apt")) }}{{ $mise = append $mise .mise }}{{ end }}
 {{-   end }}
 {{- end }}
@@ -31,7 +29,7 @@ done
 command -v mise >/dev/null 2>&1 || curl -fsSL https://mise.run | sh
 {{- end }}
 
-{{- if $pk.cargo }}
+{{- if .packages.shared.cargo }}
 
 # rustup: -y answers its prompt (no tty under chezmoi); --no-modify-path keeps
 # it out of the shell rc files, which are symlinks into this repo and already
@@ -41,7 +39,7 @@ if ! command -v cargo >/dev/null 2>&1; then
 fi
 
 installed=$(cargo install --list | awk '/^[^ ]/{print $1}')
-{{ range $pk.cargo -}}
+{{ range .packages.shared.cargo -}}
 echo "$installed" | grep -qx {{ . | quote }} || cargo install --locked {{ . | quote }}
 {{ end }}
 {{- end }}
