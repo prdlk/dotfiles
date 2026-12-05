@@ -17,7 +17,7 @@ fish is the primary interactive shell. The config is split into autoloaded files
 
 ## Installation
 
-`fish` is in `.chezmoidata/packages.yaml` under `packages.tools` (pacman, Homebrew, or apt through the fish 4 PPA on Ubuntu); `.chezmoiscripts/run_onchange_before_10-packages.sh.tmpl` installs it. The tools that fish initializes (starship, zoxide, atuin, fzf, eza, gum, yazi, television, mise) come from the same manifest; Bun is a global mise tool (`packages.shared.mise`) and rustup comes from [15-tools](../chezmoi/scripts.md#15-tools). hishtory, envman, and the Go, Android, and Foundry toolchains are not in the manifest; fish initializes each one only if it is present.
+`fish` is in `.chezmoidata/packages.yaml` under `packages.tools` (pacman, Homebrew, or apt through the fish 4 PPA on Ubuntu); `.chezmoiscripts/run_onchange_before_10-packages.sh.tmpl` installs it. The tools that fish initializes (starship, zoxide, atuin, fzf, gum, yazi, television, mise) come from the same manifest, except eza, which is used when present but not installed by this repo; Bun is a global mise tool (`packages.shared.mise`) and rustup comes from [15-tools](../chezmoi/scripts.md#15-tools). hishtory, envman, and the Go, Android, and Foundry toolchains are not in the manifest; fish initializes each one only if it is present.
 
 ### Plugins
 

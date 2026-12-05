@@ -44,13 +44,12 @@ gh config and aliases, the four gh extensions installed on apply, and the gh-das
 | `davidraviv/gh-clean-branches` | `gh clean-branches` | Deletes local branches that no longer have a remote counterpart. |
 | `prdlk/gh-commit` | `gh commit` | The owner's commit helper; lazygit binds it as "Smart commit with AI". |
 | `dlvhdr/gh-dash` | `gh dash` | PR, issue, and notification dashboard (configured below). |
-| `meiji163/gh-notify` | `gh notify` | Notification viewer. |
 
 `.chezmoiscripts/run_onchange_after_20-gh-extensions.sh.tmpl` installs them. It is a fish script, so fish's config is sourced first and `PATH` and `GITHUB_TOKEN` match a fish session:
 
 1. **Re-run trigger**
 
-   The rendered script lists the chosen extensions, so chezmoi re-runs it whenever the list or the [software choice](../chezmoi/config.md#software-selection) changes. Leaving out fish, gh, or every extension at `chezmoi init` skips it.
+   The rendered script lists the extensions, so chezmoi re-runs it whenever the list changes.
 
 2. **Guards**
 

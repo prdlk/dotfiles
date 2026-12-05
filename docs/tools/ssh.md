@@ -1,12 +1,12 @@
-# SSH and mosh
+# SSH
 
-`~/.ssh/config` with the goliath host, and the interactive session behind `SUPER + SHIFT + G`: `kitten ssh` at home, mosh elsewhere.
+`~/.ssh/config` with the goliath host, and the session behind `SUPER + SHIFT + G`: plain ssh to goliath's tailnet address.
 
 | | |
 | --- | --- |
 | Source | `private_dot_ssh/config` |
 | Target | `~/.ssh/config` (symlink; `private_` keeps `~/.ssh` at `0700`) |
-| Packages | `mosh`, `tailscale` (every OS, so goliath has `mosh-server` too; Ubuntu's tailscale comes from the pkgs.tailscale.com repo) |
+| Packages | none: `ssh` comes with the OS; `tailscale` is not installed by this repo |
 
 `config` is a plain file; the key pair `id_ed25519` / `id_ed25519.pub` is age-encrypted in the repo (`private_dot_ssh/encrypted_*`) and written only on machines that got the [master password](../chezmoi/config.md#master-password) at `chezmoi init`. `known_hosts` and the agent socket are not managed. The agent comes from fish's [`30-ssh-agent.fish`](../shell/fish.md#30-ssh-agentfish). On Omarchy, keepalives come from `/etc/ssh/ssh_config.d/20-omarchy-keepalive.conf` (`ServerAliveInterval 15`, `ServerAliveCountMax 3`, `ConnectTimeout 10`).
 
@@ -20,21 +20,6 @@
 | `IdentityFile` / `IdentitiesOnly` | `~/.ssh/id_ed25519` / `yes` | Offers one key instead of trying every default |
 | `ControlMaster` / `ControlPath` / `ControlPersist` | `auto` / `~/.ssh/cm-%C` / `10m` | One shared connection: later ssh, scp and git runs skip the handshake, and it stays up 10 minutes after the last one exits |
 
-## goliath sessions: kitten ssh or mosh
+## goliath sessions
 
-On Omarchy, `SUPER + SHIFT + G` ([Hyprland](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/hyprland.md), desktop layer) opens `kitty --class=kitty-goliath --title=goliath --session=none --config ~/.config/kitty/goliath.conf goliath`; new tabs and splits in that window run `goliath` too (see [kitty](../terminal/kitty.md#goliath-super--shift--g)). [`goliath`](../shell/scripts.md#goliath) reads the active Wi-Fi SSID and connects:
-
-| Network | Transport | Why |
-| --- | --- | --- |
-| `Fios-kM4W5` (home) | `kitten ssh goliath` (plain `ssh` outside kitty) | Same LAN, stable link: kitty's ssh kitten gives the full kitty terminal on goliath (graphics, undercurl, keyboard protocol, clipboard) and shares one connection per window (`share_connections yes` in `ssh.conf`) |
-| Anything else | `mosh goliath` | Roaming: the session survives suspend, Wi-Fi changes and dropped links, and echoes keystrokes locally while the link is slow |
-
-`goliath --ssh` / `goliath --mosh` (or `GOLIATH_TRANSPORT=ssh|mosh`) force one; `GOLIATH_HOME_SSID` changes the home network.
-
-For mosh: it logs in over ssh with this host block (`%h` is the Tailscale IP), starts `mosh-server` on goliath, which binds UDP 60000–61000 on `100.115.218.84`, and the session runs over Tailscale.
-
-- mosh's bootstrap ssh runs with `-S none`, so it never uses the shared connection; key auth through the agent must work non-interactively.
-- goliath runs no firewall, and Tailscale carries the UDP traffic.
-- mosh passes the client's `LANG` (`en_US.UTF-8`); goliath has `en_US.utf8` generated, which `mosh-server` needs.
-- Inside mosh `TERM` is `xterm-256color`: kitty-only features (undercurl, graphics, the keyboard protocol) are unavailable.
-- Closing the kitty window kills `mosh-client` without telling the server, so that `mosh-server` stays on goliath until it is killed (`pkill mosh-server` on goliath).
+On Omarchy, `SUPER + SHIFT + G` (the desktop layer's [Hyprland](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/hyprland.md) and Umbriel binds) opens the [goliath Ghostty window](../terminal/ghostty.md#goliath-window): [`goliath`](../shell/scripts.md#goliath) `tmux new-session -A -s main`, plain `ssh -t goliath` attaching to goliath's tmux session `main` or creating it. goliath runs the same dotfiles, so its tmux looks like the local one, with an orange accent ([tmux](../terminal/tmux.md#window-tabs)).

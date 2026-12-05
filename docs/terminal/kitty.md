@@ -186,15 +186,9 @@ Launched by `super+a`. Class `kitty-herdr`, `tab_bar_style hidden` (herdr draws 
 | `ctrl+shift+q` | `prefix x` |
 | `ctrl+shift+p` | `prefix P` (Switchboard commands) |
 
-### Goliath (`SUPER + SHIFT + G`)
+### goliath.conf
 
-On Omarchy, [Hyprland](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/hyprland.md) (the desktop layer) starts `kitty --class=kitty-goliath --title=goliath --session=none --config ~/.config/kitty/goliath.conf goliath`: a login shell on goliath, no tmux, and closing the window ends it. [`goliath`](../shell/scripts.md#goliath) picks the transport: `kitten ssh` on the home Fios Wi-Fi (full kitty features: graphics, undercurl, the keyboard protocol, clipboard), mosh anywhere else (survives suspend and network changes). `goliath.conf` is `include kitty.conf` (same tab bar, keys and theme) plus overrides:
-
-- `exe_search_path +~/.local/bin`, because a kitty started by the compositor may not have `~/.local/bin` on `PATH`.
-- The launch aliases (`launch_tb`, `launch_hs`, `launch_vs`, `launch_vs50`, `launch_os`, `launch_ov`, `launch_mn`) run `goliath`, and `ctrl+shift+t` maps to `launch_tb`, so every new tab, split, window and overlay is another goliath session over whichever transport the network calls for at that moment. Maps that pass a program (`ctrl+shift+g` lazygit, `ctrl+shift+f` yazi, `ctrl+shift+e` nvim, `ctrl+shift+p` atuin-pick) run it on goliath.
-- New sessions start in goliath's home directory: the aliases run a command, so kitty's `--cwd=current` cloning (which only understands `kitten ssh`) does not apply, and mosh does not forward the remote shell's cwd (OSC 7) anyway.
-
-Host settings and the transport caveats are in [SSH and mosh](../tools/ssh.md). `--session=none` keeps this kitty from claiming today's [daily session](#daily-sessions); `--title` keeps the OS window titled `goliath` (`os_window_title.py` skips kitties started with `--title`).
+`goliath.conf` (in the kitty repo) is `include kitty.conf` plus launch aliases that run [`goliath`](../shell/scripts.md#goliath) for every new tab, split, window and overlay, and `exe_search_path +~/.local/bin`. Nothing launches it any more: `SUPER + SHIFT + G` opens the [goliath Ghostty window](ghostty.md#goliath-window) instead. Run it by hand with `kitty --class=kitty-goliath --title=goliath --session=none --config ~/.config/kitty/goliath.conf goliath`.
 
 ### ssh.conf
 

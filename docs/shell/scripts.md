@@ -39,7 +39,7 @@ Several scripts below also exist as fish functions of the same name (`ai`, `c2p`
 | [`ghn`](#ghn) | sh | Create a private repo, clone it, print the path |
 | [`ghqsync`](#ghqsync) | sh | Commit, rebase and push every ghq clone we can push to |
 | [`git-summary`](#git-summary) | sh | Aggregate a repo's `AGENTS.md` files with code2prompt |
-| [`goliath`](#goliath) | sh | Shell on goliath: `kitten ssh` on the home Wi-Fi, mosh elsewhere |
+| [`goliath`](#goliath) | sh | Shell or command on goliath over plain ssh to its tailnet address |
 | [`gop`](#gop) | sh | Open the current repo's web page |
 | [`launch_omp_livediff_overlay`](#launch_omp_livediff_overlay) | sh | omp overlay plus a livediff split in kitty |
 | [`lc-elir`](#lc-elir) | sh | Run `/leetcode-eli5` via omp on picked solutions |
@@ -116,7 +116,7 @@ dotsync --list   # print the repos it would sync
 
 Brings every config repo on the machine in line with its remote in one pass.
 
-**Repos.** The dotfiles source (`chezmoi source-path`), the [desktop layer](https://prad.codes/env/omarchy-desktop) source when `chezmoi-desktop` and `~/.local/share/omarchy-desktop` exist, and the `git-repo` externals of both whose origin sits next to one of those sources: same GitHub owner as [prdlk/dotfiles](https://github.com/prdlk/dotfiles) or same Gitea org as env/omarchy-desktop. On an Omarchy machine that is kitty, herdr, nvim, television, yazi, `~/.omp` and `~/.config/omarchy`; third-party externals (tpm, the bat syntax, agent-root, freellmapi) are left to chezmoi's own pull. Submodules (the desktop layer's `dot_config/hypr`) are synced deepest first, before their parent, so the parent commits the new pointer.
+**Repos.** The dotfiles source (`chezmoi source-path`), the [desktop layer](https://prad.codes/env/omarchy-desktop) source when `chezmoi-desktop` and `~/.local/share/omarchy-desktop` exist, and the `git-repo` externals of both whose origin sits next to one of those sources: same GitHub owner as [prdlk/dotfiles](https://github.com/prdlk/dotfiles) or same Gitea org as env/omarchy-desktop. On an Omarchy machine that is kitty, nvim, television, yazi, `~/.omp` and `~/.config/omarchy`; third-party externals (tpm, the bat syntax, agent-root, freellmapi) are left to chezmoi's own pull. Submodules (the desktop layer's `dot_config/hypr`) are synced deepest first, before their parent, so the parent commits the new pointer.
 
 **Per repo**, in order:
 
@@ -262,20 +262,15 @@ From anywhere inside a git repo, runs `code2prompt <repo-root> --include AGENTS.
 ## goliath
 
 ```sh
-goliath                  # kitten ssh on Fios-kM4W5, mosh on any other network
-goliath --ssh | --mosh   # force a transport
-goliath [--ssh|--mosh] <command…>   # run a remote command instead of a shell
+goliath               # login shell on goliath
+goliath <command…>    # run a remote command, with a terminal (ssh -t)
 ```
 
-Connects to goliath (host settings in `~/.ssh/config`), choosing the transport by the active Wi-Fi SSID: from `nmcli` on Linux (the active connection's `802-11-wireless.ssid`, without the `nmcli dev wifi` rescan), from `ipconfig getsummary en0` on macOS.
+Plain `ssh goliath` (host settings in `~/.ssh/config`: `HostName` is goliath's Tailscale address, the same at home and away). A remote command gets no login shell, so no locale; `goliath` runs it as `env LANG=$LANG <command…>` (`C.UTF-8` when `LANG` is unset), else a remote tmux client is not UTF-8 and draws powerline glyphs as `_`.
 
-- On the home network (`Fios-kM4W5`, or `$GOLIATH_HOME_SSID`), it runs `kitten ssh goliath` inside kitty (`$KITTY_WINDOW_ID` set), else plain `ssh goliath`.
-- Anywhere else, or with no Wi-Fi, it runs `mosh goliath` with `MOSH_TITLE_NOPREFIX=1` (no `[mosh] ` title prefix). If `mosh` is missing it uses ssh.
-- `GOLIATH_TRANSPORT=ssh|mosh` works like the flags.
+The [goliath Ghostty window](../terminal/ghostty.md#goliath-window) (`SUPER + SHIFT + G`) runs `goliath tmux new-session -A -s main` ([SSH](../tools/ssh.md)).
 
-It is what the goliath kitty window runs, for its first shell and for every new tab and split ([kitty](../terminal/kitty.md#goliath-super--shift--g), [SSH and mosh](../tools/ssh.md)). Run it from a kitty started outside tmux: a `TMUX` variable inherited from elsewhere makes `kitten ssh` wrap its escapes for tmux, which kitty then rejects.
-
-**Needs:** `ssh`; `kitten` (kitty) for the home transport, `mosh` for the away one.
+**Needs:** `ssh`.
 
 ## gop
 

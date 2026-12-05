@@ -10,7 +10,7 @@ Yazi file manager config — layout, openers, bat previews, keymap, plugins, fla
 | Target | `~/.config/yazi/` (git checkout; edit in place, commit and push from there) |
 | Files | `yazi.toml`, `keymap.toml`, `init.lua`, `package.toml`, `theme.toml`, `vfs.toml`, `flavors/{cyberdream,hazy-peak,cherry-blossom,ii-auto}.yazi/`, `plugins/bunny.yazi/` (vendored) |
 | Helper | `dot_local/bin/executable_yazi-nvim-open` → `~/.local/bin/yazi-nvim-open` |
-| Packages | `yazi` plus preview backends `ffmpeg`, `ffmpegthumbnailer`, `poppler`, `resvg`, `imagemagick`, `7zip`, `unzip` |
+| Packages | `yazi` and `unzip`; the preview backends (`ffmpeg`, `ffmpegthumbnailer`, `poppler`, `resvg`, `imagemagick`, `7zip`) are not installed by this repo |
 | Plugins | `run_onchange_after_install-yazi-plugins.sh.tmpl` → `ya pkg install` |
 
 The whole directory is a symlink into the source tree, so edits apply without `chezmoi apply`.

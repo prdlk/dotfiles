@@ -127,6 +127,6 @@ What that means in practice:
 | `chezmoi re-add <path>` | Copies edits made to non-symlinked targets (private, executable) back into the source. |
 | `chezmoi edit <path>` | Opens the source file for a target, the right way to change templates. |
 | `chezmoi cd` | Opens a shell in the source directory for git work. The fish alias `,,` opens yazi there instead. |
-| `chezmoi init` | Re-asks the software to install (previous answer preselected) and regenerates `~/.config/chezmoi/chezmoi.toml`; `--promptDefaults` keeps the answer. |
+| `chezmoi init` | Regenerates `~/.config/chezmoi/chezmoi.toml`, asking for the master password if `~/.config/chezmoi/key.txt` is missing or not a working key. |
 
 Commit and push from the source directory with plain git; the remote is [prdlk/dotfiles](https://github.com/prdlk/dotfiles) (`git@github.com:prdlk/dotfiles.git` over SSH). The [desktop layer](https://prad.codes/env/omarchy-desktop) has its own checkout and `chezmoi-desktop` wrapper.

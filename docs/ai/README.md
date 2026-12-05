@@ -2,7 +2,7 @@
 
 The shared agent skill library and the shell entry points for coding agents. The local free-tier LLM router (free-router) belongs to the Omarchy desktop layer.
 
-The repo manages the agent skill library only. Claude Code (`~/.claude`) and omp (`~/.omp`) configs are not in this repo. omp, opencode, and crush are global mise tools (`packages.shared.mise`, installed by [15-tools](../chezmoi/scripts.md#15-tools)) and are updated by topgrade's `mise upgrade`; no other agent CLI is installed by chezmoi.
+The repo manages the agent skill library only. Claude Code (`~/.claude`) and omp (`~/.omp`) configs are not in this repo. omp is a global mise tool (`packages.shared.mise`, installed by [15-tools](../chezmoi/scripts.md#15-tools)), updated by `mise upgrade`; no other agent CLI is installed by chezmoi.
 
 - [Skills](skills.md): Every agent skill in [prdlk/skills](https://github.com/prdlk/skills), installed into `~/.agents/skills` and `~/.claude/skills` by an apply script.
 - [free-router](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/free-router.md): The freellmapi router on `localhost:9876` as a systemd user service, with `FREE_ROUTER_API_KEY` exported to every shell. Part of the Omarchy desktop layer, so it is documented in [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop).

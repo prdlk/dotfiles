@@ -72,12 +72,12 @@ There are no machine roles. The OS decides, through the [`os-family` template](c
 | --- | --- | --- | --- |
 | System packages | pacman, plus AUR through `yay`/`paru` | Homebrew formulae and casks | apt |
 | Package source in `packages.tools` | `arch`, `aur` | `brew`, `cask` | `apt`, else `mise` |
-| Package manager bootstrap | `yay` if no AUR helper | Homebrew | mise (`mise.run`), the fish PPA and the tailscale repo |
+| Package manager bootstrap | `yay` if no AUR helper | Homebrew | mise (`mise.run`) and the fish PPA |
 | Victor Mono Nerd Font | `ttf-victor-mono-nerd` package | `font-victor-mono-nerd-font` cask | Downloaded into `~/.local/share/fonts/VictorMonoNerdFont` |
 | Font cache | `fc-cache` | n/a | `fc-cache` |
 | Omarchy desktop layer | Applied when `omarchy` is on `PATH` | Not applied | Not applied |
 
-Known gaps: no ghostty on Ubuntu 24.04; `sshfs` is not installed on macOS (it needs macFUSE); macOS gets the docker CLI only, no daemon; `mdcp` and the `cpy`/`pst` aliases use `wl-copy`/`wl-paste` (Wayland); lazygit's link opener is Omarchy-specific.
+Known gaps: no ghostty on Ubuntu 24.04; `mdcp` and the `cpy`/`pst` aliases use `wl-copy`/`wl-paste` (Wayland); lazygit's link opener is Omarchy-specific.
 
 ## First apply
 

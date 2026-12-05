@@ -8,7 +8,7 @@ On Omarchy it is the default terminal: the first entry of `~/.config/xdg-termina
 
 | | |
 | --- | --- |
-| Source | `dot_config/ghostty/`: `config`, `themes/` |
+| Source | `dot_config/ghostty/`: `config`, `goliath.conf`, `themes/` |
 | Target | `~/.config/ghostty/` |
 | Install | `ghostty` in `.chezmoidata/packages.yaml`: pacman on Arch, the `ghostty` cask on macOS. No Ubuntu 24.04 package, so Ubuntu has no ghostty (use kitty) |
 
@@ -50,6 +50,18 @@ Ghostty started from the desktop or the macOS Dock runs no shell init (on macOS 
 The window title is the tmux session name (`set-titles-string '#S'`), so the compositor's window groups list one entry per session. tmux's tab bar reads its colors from `@tab-*` options, which the active Omarchy theme sets (see [tmux](tmux.md#window-tabs)).
 
 Closing a window only detaches its session; the shells keep running in the tmux server. In tmux, `detach-on-destroy no-detached` means killing a session moves the window to a *detached* session, or closes the window if there is none, so it never lands on another window's session. Across reboots, tmux-continuum saves every 10 minutes. The first Ghostty window starts the server, and that triggers continuum's restore. See [tmux](tmux.md#persistence).
+
+## goliath window
+
+`SUPER + SHIFT + G` (the desktop layer's Hyprland and Umbriel binds) runs `ghostty --config-file=~/.config/ghostty/goliath.conf`. Ghostty reads `config` first and `goliath.conf` after it, so the window has the same font, theme, opacity and keys, and only these differ:
+
+| Option | Value |
+| --- | --- |
+| `command` | `shell:$HOME/.local/bin/goliath tmux new-session -A -s main`: plain ssh to goliath, attaching to its tmux session `main` or creating it. Closing the window detaches; the next one resumes it |
+| `class` | `com.mitchellh.ghostty.goliath`: the desktop's terminal window rules match it, and Ghostty's single instance keys on it, so the goliath window runs as an instance of its own and a second `SUPER + SHIFT + G` opens another goliath window |
+| `title` | `goliath` |
+
+goliath runs these dotfiles too, so its tmux has the same angled tabs, with an orange accent instead of blue ([tmux](tmux.md#window-tabs)).
 
 ## Keybindings
 
