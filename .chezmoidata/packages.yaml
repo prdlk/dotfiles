@@ -85,7 +85,6 @@ packages:
     - {name: starship, arch: starship, brew: starship, mise: starship}
     - {name: zsh-syntax-highlighting, arch: zsh-syntax-highlighting, brew: zsh-syntax-highlighting, apt: zsh-syntax-highlighting}
     - {name: topgrade, aur: topgrade, brew: topgrade, mise: topgrade}
-    - {name: portop, aur: portop, brew: portop, mise: "github:padovanl/portop"}
     # fonts (Ubuntu: nerd-fonts release download in 10-packages)
     - {name: victor-mono-nerd-font, arch: ttf-victor-mono-nerd, cask: font-victor-mono-nerd-font}
   # The lists below are offered in the same picker, each item under its crate
