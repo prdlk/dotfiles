@@ -13,7 +13,7 @@ Files in `.chezmoidata/` are merged into chezmoi's template data on every run. N
 
 ## packages.yaml
 
-`packages.tools` is one list with an entry per package saying how each OS gets it, plus a `shared` block that is the same on every OS. Everything in it is installed on every machine; `chezmoi init` has no software picker. The install scripts render their lists from the manifest, so a manifest edit re-runs them on the next `chezmoi apply`. Installs are idempotent (`pacman --needed`, only missing Homebrew formulae, `apt-get install`). Desktop-only packages (Wayland utilities, GUI apps) are not here; they belong to [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop).
+`packages.tools` is one list with an entry per package saying how each OS gets it, plus a `shared` block that is the same on every OS. Everything in it is installed, except that a `slim` install (`chezmoi init`'s Install choice) skips the cargo crates; there is no per-package picker. The install scripts render their lists from the manifest, so a manifest edit re-runs them on the next `chezmoi apply`. Installs are idempotent (`pacman --needed`, only missing Homebrew formulae, `apt-get install`). Desktop-only packages (Wayland utilities, GUI apps) are not here; they belong to [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop).
 
 The manifest is lean on purpose: only what tmux (tpm and its plugins, the palette, the bindings), Neovim, the shells around them, and the install scripts themselves need. When one of those starts calling a new binary, it is declared in the same change. Other configs (an alias, a `~/.local/bin` script, a television cable, the topgrade config) may call tools that are not in the manifest; those are installed by hand.
 

@@ -56,7 +56,7 @@ Moving one back in is the reverse: copy the tracked files into `dot_config/<app>
 
 ## Packages: only what tmux, Neovim and the shells need
 
-`.chezmoidata/packages.yaml` is the install manifest, kept lean on purpose: what tmux (tpm and its plugins, the palette, the bindings), Neovim, the shells around them, and the install scripts themselves need. Everything in it is installed on every `chezmoi apply`; `chezmoi init` has no software picker. When tmux, Neovim or an install script starts calling a new binary, declare it in the same change. Other configs (an alias, a fish function, a television cable) may call tools that are not in the manifest; those are installed by hand.
+`.chezmoidata/packages.yaml` is the install manifest, kept lean on purpose: what tmux (tpm and its plugins, the palette, the bindings), Neovim, the shells around them, and the install scripts themselves need. Everything in it is installed on every `chezmoi apply`, except that `chezmoi init`'s Install choice `slim` (servers) skips `packages.shared.cargo`; there is no per-package picker. When tmux, Neovim or an install script starts calling a new binary, declare it in the same change. Other configs (an alias, a fish function, a television cable) may call tools that are not in the manifest; those are installed by hand.
 
 `packages.tools` has one entry per package, saying how each OS gets it (`10-packages`).
 

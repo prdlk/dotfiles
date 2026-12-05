@@ -352,7 +352,7 @@ host-accent HOST     # prints "ACCENT PLATE GLASS", e.g. #ffbd5e #453928 #372f24
 host-accent --tmux   # in tmux.conf: set @tab-active-fg/@tab-active-bg when started over ssh
 ```
 
-The accent of a remote host, matched by short name (up to the first dot). The known hosts are pinned so no two look alike, each under its ssh alias and its own hostname (what its tmux reports): goliath orange, prad-codes (srv748236) cyan, rsshub (srv933705) green, srv669808 yellow, srv751718 purple, srv910053 red. Any other host gets one of cyberdream's non-blue accents (orange, red, green, yellow, purple, cyan, magenta) by `cksum` of the short name, the same color from every machine. Blue stays local. PLATE is the accent mixed 20% into `#16181a` (tmux's active tab), GLASS 14% (the [Ghostty ssh window](../terminal/ghostty.md#ssh-windows) background). `--tmux` does nothing unless `$SSH_CONNECTION` is set.
+The accent of a remote host, matched by short name (up to the first dot). The known hosts are pinned so no two look alike, each under its ssh alias and its own hostname (what its tmux reports): goliath orange, prad-codes (srv748236) cyan, rsshub (srv933705) green, srv669808 yellow, srv751718 purple, srv910053 red. Any other host gets one of cyberdream's non-blue accents (orange, red, green, yellow, purple, cyan, magenta) by `cksum` of the short name, the same color from every machine. Blue stays local. PLATE is the accent mixed 20% into `#16181a` (tmux's active tab), GLASS 14% (the [Ghostty ssh window](../terminal/ghostty.md#ssh-windows) background). `--tmux` does nothing unless `$SSH_CONNECTION` is set, and uses `$TMUX_HOST_ACCENT` ("ACCENT PLATE", passed by the connecting machine's [`ssh-tmux`](#ssh-tmux)) when that is set.
 
 **Needs:** `cksum`; `tmux` for `--tmux`.
 
@@ -555,7 +555,7 @@ The project root is the git toplevel, else the pane's directory.
 ssh-tmux HOST [SESSION]   # SESSION defaults to main
 ```
 
-`ssh -t HOST env LANG=$LANG tmux new-session -A -s SESSION` (`C.UTF-8` when `LANG` is unset): attach to the session or create it. Without `LANG` the remote tmux client is not UTF-8 and draws powerline glyphs as `_`. What [`ghostty-ssh`](#ghostty-ssh) windows run.
+`ssh -t HOST env LANG=$LANG TMUX_HOST_ACCENT=... tmux new-session -A -s SESSION \; set -g @tab-active-fg ... \; set -g @tab-active-bg ...` (`C.UTF-8` when `LANG` is unset): attach to the session or create it. Without `LANG` the remote tmux client is not UTF-8 and draws powerline glyphs as `_`. The accent and plate come from this machine's [`host-accent`](#host-accent), the colour [`ghostty-ssh`](#ghostty-ssh) tints the window with: a server this attach starts reads `TMUX_HOST_ACCENT` at config load, and the `set` commands recolour one already running, so tabs and glass match whatever the host runs. What `ghostty-ssh` windows run.
 
 **Needs:** `ssh`; `tmux` on the host.
 

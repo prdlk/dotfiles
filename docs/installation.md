@@ -83,7 +83,7 @@ Known gaps: no ghostty on Ubuntu 24.04; `mdcp` and the `cpy`/`pst` aliases use `
 
 1. **Prompts**
 
-   `.chezmoi.toml.tmpl` asks for the **master password** (while `~/.config/chezmoi/key.txt` is missing or is not the key for the configured recipient; three tries; enter skips the secrets). There is no software picker: everything in `.chezmoidata/packages.yaml` is installed. See [Configuration](chezmoi/config.md#prompts).
+   `.chezmoi.toml.tmpl` asks for the **master password** (while `~/.config/chezmoi/key.txt` is missing or is not the key for the configured recipient; three tries; enter skips the secrets), then **Install**: `full` (everything in `.chezmoidata/packages.yaml`) or `slim` (no cargo crates; the servers). Without a terminal pass `--promptChoice 'Install=slim'`. See [Configuration](chezmoi/config.md#prompts).
 
 2. **Packages**
 

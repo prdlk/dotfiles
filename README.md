@@ -9,7 +9,7 @@ gh auth login   # private config repos need GitHub access
 sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin init --apply prdlk/dotfiles
 ```
 
-It asks one thing: the **master password**, which decrypts secrets. Press enter to skip them.
+It asks two things: the **master password**, which decrypts secrets (press enter to skip them), and **Install**: `full`, or `slim` for servers (no cargo crates).
 
 ## Update
 

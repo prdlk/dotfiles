@@ -6,7 +6,18 @@ The .chezmoi.toml.tmpl config template, its master password prompt, the os-famil
 
 ## Prompts
 
-`chezmoi init` asks one thing: the master password. There is no software picker; everything in [`packages.yaml`](data.md#packagesyaml) is installed on every machine.
+`chezmoi init` asks two things: the master password, then **Install**, `full` or `slim`. There is no per-package picker.
+
+### Install
+
+Asked once per machine (`promptChoiceOnce`), stored as `data.install`, kept on later inits (`chezmoi init --prompt` asks again).
+
+| Choice | Installs |
+| --- | --- |
+| `full` | Everything in [`packages.yaml`](data.md#packagesyaml) |
+| `slim` | All but the `packages.shared.cargo` crates (`mandible`, `ytunnel`, `tmux-expose`: rustup plus three builds, palette items only). What the servers run |
+
+Without a terminal, pass it: `chezmoi init --apply --promptChoice 'Install=slim' https://github.com/prdlk/dotfiles.git`. Independently of the choice, a machine without GitHub HTTPS credentials leaves out the private externals (`.chezmoidata/externals.yaml`: kitty, television, yazi, omp), and one without the master password leaves out the encrypted files.
 
 ### Master password
 
@@ -14,7 +25,7 @@ Asked at `chezmoi init`, before anything else, whenever the source has `key.txt.
 
 Enter alone skips the secrets; so do three wrong tries and running without a terminal (a script, a container without `-it`). Without a working key, `.chezmoiignore.tmpl` lists every `encrypted_` source file's target, so `chezmoi apply` leaves them out instead of failing to decrypt them, and warns that the key does not match when one is there. A later `chezmoi init` asks for the password again.
 
-Encrypted today: `~/.ssh/id_ed25519` and `id_ed25519.pub`, `~/.config/fish/conf.d/secrets.fish`, and `~/.config/free-router/env` (also ignored off Omarchy). Edit one with `chezmoi edit <target>`; add one with `chezmoi add --encrypt <target>`.
+Encrypted today: `~/.ssh/config`, `~/.ssh/id_ed25519` and `id_ed25519.pub`, `~/.config/fish/conf.d/secrets.fish`, and `~/.config/free-router/env` (also ignored off Omarchy). Edit one with `chezmoi edit <target>`; add one with `chezmoi add --encrypt <target>`.
 
 `key.txt.age` is the age identity encrypted with the password (age's scrypt passphrase mode) and committed; `.chezmoiignore.tmpl` keeps it out of `$HOME`. The repo is public, so the password is the only protection of every secret in it: use a long one. To change it, re-encrypt the key on a machine that has it and commit the result:
 
