@@ -74,7 +74,17 @@
 	role = maintainer
 [advice]
 	addIgnoredFile = false
+# prad.codes (Gitea): git asks gt for the active account's token, as
+# `gt auth setup-git` writes it: gt's absolute path and its config dir pinned
+# (`gt config path`), so the helper works from any PATH (GUIs, cron). The
+# empty helper drops other helpers (a keychain) for this host. Without gt
+# (the servers) a bare `gt` is left for when it is installed.
 [credential "https://prad.codes"]
 	useHttpPath = true
 	helper = 
+{{- $gt := lookPath "gt" }}
+{{- if $gt }}
+	helper = !GITEA_CLI_CONFIG_DIR={{ output $gt "config" "path" | splitList "\n" | first | splitList "\t" | last | dir }} {{ $gt }} auth git-credential --host https://prad.codes
+{{- else }}
 	helper = !gt auth git-credential --host https://prad.codes
+{{- end }}

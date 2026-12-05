@@ -97,7 +97,7 @@ Each host block first sets an empty `helper =`, which clears any helper inherite
 | --- | --- | --- |
 | `https://github.com` | `!gh auth git-credential` | Uses the token from `gh auth login`. See [GitHub CLI](github-cli.md). |
 | `https://gist.github.com` | `!gh auth git-credential` | Same as above, for gists. |
-| `https://prad.codes` | `!gt auth git-credential --host https://prad.codes`, with `useHttpPath = true` | Self-hosted Gitea; uses the login stored by `gt` (gitea-cli, `gt auth login`). The same lines `gt auth setup-git` writes. |
+| `https://prad.codes` | `!GITEA_CLI_CONFIG_DIR=<dir> <path to gt> auth git-credential --host https://prad.codes` (an empty `helper =` first), with `useHttpPath = true` | Self-hosted Gitea; uses the login stored by `gt` (gitea-cli, `gt auth login`). The same lines `gt auth setup-git` writes: the template fills in `lookPath "gt"` and the directory of `gt config path`, so the helper works whatever the caller's `PATH`. Without `gt` installed (the servers) it is a bare `!gt …` |
 
 No credentials are stored in the file itself.
 
