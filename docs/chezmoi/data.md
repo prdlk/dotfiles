@@ -49,7 +49,7 @@ The groups below show what `packages.tools` covers. Deviations by OS:
 | Search and files | `fzf`, `fd`, `ripgrep`, `zoxide`, `eza`, `bat`, `jq`, `duf` | `fzf`, `fd`, `eza`, `bat` through mise on Ubuntu (apt's fzf predates `--fish`/`--tmux`; `fd` and `bat` install as `fdfind`/`batcat`) |
 | Media and preview | `ffmpeg`, `ffmpegthumbnailer`, `poppler`, `resvg`, `imagemagick`, `chafa`, `7zip`, `unzip` | `poppler` is `poppler-utils` on apt. `imagemagick` is `conda:imagemagick` on Ubuntu (apt has ImageMagick 6, no `magick`). `7zip` is `sevenzip` on Homebrew |
 | Remote | `mosh`, `sshfs`, `tailscale` | `sshfs` is not installed on macOS (it needs macFUSE). `tailscale` on Ubuntu comes from the pkgs.tailscale.com apt repo |
-| Misc CLI | `mise`, `gum`, `glow`, `atuin`, `starship`, `zsh-syntax-highlighting`, `topgrade`, `portop` | `mise` on Ubuntu is installed by [15-tools](scripts.md#15-tools) from `https://mise.run`. `topgrade` and `portop` are AUR packages on Arch |
+| Misc CLI | `mise`, `gum`, `glow`, `atuin`, `starship`, `zsh-syntax-highlighting`, `topgrade` | `mise` on Ubuntu is installed by [15-tools](scripts.md#15-tools) from `https://mise.run`. `topgrade` is an AUR package on Arch |
 | Fonts | Victor Mono Nerd Font | `ttf-victor-mono-nerd` (Arch), `font-victor-mono-nerd-font` cask (macOS), a nerd-fonts release download into `~/.local/share/fonts/VictorMonoNerdFont` (Ubuntu, in [10-packages](scripts.md#10-packages)) |
 
 Names some installed package already provides are skipped on Arch, and yay is bootstrapped when no helper exists ([10-packages](scripts.md#10-packages)).
