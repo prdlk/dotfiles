@@ -22,4 +22,4 @@
 
 ## goliath sessions
 
-On Omarchy, `SUPER + SHIFT + G` (the desktop layer's [Hyprland](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/hyprland.md) and Umbriel binds) opens the [goliath Ghostty window](../terminal/ghostty.md#goliath-window): [`goliath`](../shell/scripts.md#goliath) `tmux new-session -A -s main`, plain `ssh -t goliath` attaching to goliath's tmux session `main` or creating it. goliath runs the same dotfiles, so its tmux looks like the local one, with an orange accent ([tmux](../terminal/tmux.md#window-tabs)).
+On Omarchy, `SUPER + SHIFT + G` (the desktop layer's [Hyprland](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/hyprland.md) and Umbriel binds) opens the [goliath Ghostty window](../terminal/ghostty.md#goliath-window): [`goliath`](../shell/scripts.md#goliath) `tmux new-session -A -s main`, plain `ssh -t goliath` attaching to goliath's tmux session `main` or creating it. goliath runs the same dotfiles, so its tmux looks like the local one, with a red accent ([tmux](../terminal/tmux.md#window-tabs)).

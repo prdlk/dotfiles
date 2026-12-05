@@ -60,8 +60,9 @@ Closing a window only detaches its session; the shells keep running in the tmux 
 | `command` | `shell:$HOME/.local/bin/goliath tmux new-session -A -s main`: plain ssh to goliath, attaching to its tmux session `main` or creating it. Closing the window detaches; the next one resumes it |
 | `class` | `com.mitchellh.ghostty.goliath`: the desktop's terminal window rules match it, and Ghostty's single instance keys on it, so the goliath window runs as an instance of its own and a second `SUPER + SHIFT + G` opens another goliath window |
 | `title` | `goliath` |
+| `background` | `#3b2625`: cyberdream's red (`#ff6e5e`, goliath's tmux accent) mixed 16% into cyberdream's background, so the glass (same `background-opacity` and blur) carries a red tinge. It overrides the Omarchy theme's background, which the main config loads |
 
-goliath runs these dotfiles too, so its tmux has the same angled tabs, with an orange accent instead of blue ([tmux](tmux.md#window-tabs)).
+goliath runs these dotfiles too, so its tmux has the same angled tabs, with a red accent instead of blue ([tmux](tmux.md#window-tabs)).
 
 ## Keybindings
 
