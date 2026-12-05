@@ -75,7 +75,6 @@ fi
 # Flyline — enhanced Bash line editing (machine-optional, guarded)
 [ -f "$HOME/.local/lib/libflyline.so" ] && enable -f "$HOME/.local/lib/libflyline.so" flyline
 
-
 # Generated for envman. Do not edit.
 [ -s "$HOME/.config/envman/load.sh" ] && . "$HOME/.config/envman/load.sh"
 
@@ -97,11 +96,9 @@ command -v atuin >/dev/null 2>&1 && eval "$(atuin init bash)"
 case ":$PATH:" in *:'/home/prad/.local/bin':*) ;; *) export PATH='/home/prad/.local/bin':"$PATH" ;; esac
 # <<< termium <<<
 
-
 # Added by LM Studio CLI (lms)
 export PATH="$PATH:/home/prad/.lmstudio/bin"
 # End of LM Studio CLI section
-
 
 if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init bash)"; fi
 
@@ -112,7 +109,6 @@ if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init bash
 # <<< open-knowledge cli <<<
 
 eval "$(mise activate bash)"
-
 
 # Added by Antigravity CLI installer
 export PATH="/home/prad/.local/bin:$PATH"

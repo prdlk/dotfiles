@@ -138,11 +138,9 @@ command -v atuin >/dev/null 2>&1 && eval "$(atuin init zsh)"
 case ":$PATH:" in *:'/home/prad/.local/bin':*) ;; *) export PATH='/home/prad/.local/bin':"$PATH" ;; esac
 # <<< termium <<<
 
-
 # Added by LM Studio CLI (lms)
 export PATH="$PATH:/home/prad/.lmstudio/bin"
 # End of LM Studio CLI section
-
 
 if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
 
@@ -151,8 +149,6 @@ if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)
 # ! Delete this whole block to opt out — OpenKnowledge will not re-add it.
 [ -f "$HOME/.ok/env.sh" ] && . "$HOME/.ok/env.sh"
 # <<< open-knowledge cli <<<
-
-
 
 # Added by Antigravity CLI installer
 export PATH="/home/prad/.local/bin:$PATH"
