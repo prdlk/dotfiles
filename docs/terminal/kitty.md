@@ -188,7 +188,7 @@ Launched by `super+a`. Class `kitty-herdr`, `tab_bar_style hidden` (herdr draws 
 
 ### goliath.conf
 
-`goliath.conf` (in the kitty repo) is `include kitty.conf` plus launch aliases that run [`goliath`](../shell/scripts.md#goliath) for every new tab, split, window and overlay, and `exe_search_path +~/.local/bin`. Nothing launches it any more: `SUPER + SHIFT + G` opens the [goliath Ghostty window](ghostty.md#goliath-window) instead. Run it by hand with `kitty --class=kitty-goliath --title=goliath --session=none --config ~/.config/kitty/goliath.conf goliath`.
+`goliath.conf` (in the kitty repo) is `include kitty.conf` plus launch aliases that run [`goliath`](../shell/scripts.md#goliath) for every new tab, split, window and overlay, and `exe_search_path +~/.local/bin`. Nothing launches it any more: `SUPER + SHIFT + G` opens a [Ghostty ssh window](ghostty.md#ssh-windows) instead. Run it by hand with `kitty --class=kitty-goliath --title=goliath --session=none --config ~/.config/kitty/goliath.conf goliath`.
 
 ### ssh.conf
 

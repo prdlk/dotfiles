@@ -39,12 +39,14 @@ Only the helpers in the table above are shell functions; every other helper, inc
 | [`gh-wiki`](#gh-wiki) | bash | Clone a GitHub wiki and build one PDF from its pages |
 | [`ghg-clone`](#ghg-clone) | sh | `ghq get` and print the clone path |
 | [`ghn`](#ghn) | sh | Create a private repo, clone it, print the path |
+| [`ghostty-ssh`](#ghostty-ssh) | sh | Ghostty window on another host's tmux session, tinted with its accent |
 | [`ghqsync`](#ghqsync) | sh | Commit, rebase and push every ghq clone we can push to |
 | [`git-summary`](#git-summary) | sh | Aggregate a repo's `AGENTS.md` files with code2prompt |
 | [`goliath`](#goliath) | sh | Shell or command on goliath over plain ssh to its tailnet address |
 | [`gop`](#gop) | sh | Open the current repo's web page |
 | [`gtm`](#gtm) | bash | Migrate GitHub repos to a prad.codes (Gitea) org |
 | [`hermes`](#hermes) | sh | Run hermes on goliath; the desktop app runs locally against it |
+| [`host-accent`](#host-accent) | sh | A remote host's accent colors; `--tmux` sets tmux's tab accent over ssh |
 | [`launch_omp_livediff_overlay`](#launch_omp_livediff_overlay) | sh | omp overlay plus a livediff split in kitty |
 | [`lc-elir`](#lc-elir) | sh | Run `/leetcode-eli5` via omp on picked solutions |
 | [`mandible-pick`](#mandible-pick) | bash | fzf-pick a command, then open it in mandible |
@@ -55,6 +57,7 @@ Only the helpers in the table above are shell functions; every other helper, inc
 | [`omp-session`](#omp-session) | python3 | Resume or start omp for the current repo; backend of the `omp-sessions` cable |
 | [`pj`](#pj) | bash | Task runner across every project task source, on a tv cable |
 | [`pj-palette`](#pj-palette) | bash | pj's tasks plus quick actions as a tmux-palette source |
+| [`ssh-tmux`](#ssh-tmux) | sh | ssh to a host and attach to (or create) its tmux session |
 | [`tmux-sessions`](#tmux-sessions) | bash | Session/window/zoxide switcher as a tmux-palette source |
 | [`workmux-palette`](#workmux-palette) | bash | workmux agents and worktrees as a tmux-palette source |
 | [`yays`](#yays) | sh | `yay -S` with only the sudo prompt |
@@ -260,6 +263,16 @@ With `<org>/<repo-name>`, the host is the one that has `<org>`; if both have it,
 
 **Needs:** `gum`, `ghq`, `gt`, and `gh`.
 
+## ghostty-ssh
+
+```sh
+ghostty-ssh HOST [SESSION]   # SESSION defaults to main
+```
+
+Writes `~/.cache/ghostty-ssh/<host>.conf` (`command` [`ssh-tmux`](#ssh-tmux) `HOST SESSION`, `title` HOST, `background` the host's glass from [`host-accent`](#host-accent), `class` `com.mitchellh.ghostty.ssh_<host>`) and runs `ghostty --config-file=` it; on macOS `open -na Ghostty --args --config-file=…`. The per-host app id gives each host its own Ghostty instance, so running it again opens another window. `SUPER + SHIFT + G` is `ghostty-ssh goliath`. See [Ghostty](../terminal/ghostty.md#ssh-windows).
+
+**Needs:** `ghostty`, `ssh`, `ssh-tmux` and `host-accent` next to it.
+
 ## ghqsync
 
 ```sh
@@ -292,7 +305,7 @@ goliath <command…>    # run a remote command, with a terminal (ssh -t)
 
 Plain `ssh goliath` (host settings in `~/.ssh/config`: `HostName` is goliath's Tailscale address, the same at home and away). A remote command gets no login shell, so no locale; `goliath` runs it as `env LANG=$LANG <command…>` (`C.UTF-8` when `LANG` is unset), else a remote tmux client is not UTF-8 and draws powerline glyphs as `_`.
 
-The [goliath Ghostty window](../terminal/ghostty.md#goliath-window) (`SUPER + SHIFT + G`) runs `goliath tmux new-session -A -s main` ([SSH](../tools/ssh.md)).
+The goliath [Ghostty ssh window](../terminal/ghostty.md#ssh-windows) (`SUPER + SHIFT + G`) is [`ghostty-ssh goliath`](#ghostty-ssh) ([SSH](../tools/ssh.md)).
 
 **Needs:** `ssh`.
 
@@ -331,6 +344,17 @@ hermes desktop|gui    # local desktop app against goliath
 Proxies every subcommand to goliath over `ssh -t`, with goliath's `~/.local/bin` on `PATH` and each argument quoted for the remote shell. `hermes desktop` and `hermes gui` run the next `hermes` on `PATH` after this script with `HERMES_DESKTOP_REMOTE_URL` set to goliath's Tailscale URL. `.chezmoiignore.tmpl` keeps `~/.local/bin/hermes` off goliath, which has its real hermes there.
 
 **Needs:** `ssh` (host `goliath`); a local `hermes` for the desktop app.
+
+## host-accent
+
+```sh
+host-accent HOST     # prints "ACCENT PLATE GLASS", e.g. #ffbd5e #453928 #372f24 for goliath
+host-accent --tmux   # in tmux.conf: set @tab-active-fg/@tab-active-bg when started over ssh
+```
+
+The accent of a remote host, matched by short name (up to the first dot; keep ssh aliases equal to it). goliath is pinned to cyberdream's orange; other hosts get one of cyberdream's non-blue accents (orange, red, green, yellow, purple, cyan, magenta) by `cksum` of the short name, so a host has the same color from every machine. Blue stays local. PLATE is the accent mixed 20% into `#16181a` (tmux's active tab), GLASS 14% (the [Ghostty ssh window](../terminal/ghostty.md#ssh-windows) background). `--tmux` does nothing unless `$SSH_CONNECTION` is set.
+
+**Needs:** `cksum`; `tmux` for `--tmux`.
 
 ## launch_omp_livediff_overlay
 
@@ -524,6 +548,16 @@ The project root is the git toplevel, else the pane's directory.
 **omp palette.** `--omp` feeds `palettes/omp.json`, opened by the main palette's **omp** item. It lists every running `<session>:omp` across tmux sessions, with a green icon and `open`/`hidden` state: **This session** first (or a grey `not running · start in <cwd>` item that starts it), then **Running** for the other tmux sessions' agents, then a **Quit** item per session (`kill-session`).
 
 **Needs:** `pj` and its dependencies, `jq`, tmux.
+
+## ssh-tmux
+
+```sh
+ssh-tmux HOST [SESSION]   # SESSION defaults to main
+```
+
+`ssh -t HOST env LANG=$LANG tmux new-session -A -s SESSION` (`C.UTF-8` when `LANG` is unset): attach to the session or create it. Without `LANG` the remote tmux client is not UTF-8 and draws powerline glyphs as `_`. What [`ghostty-ssh`](#ghostty-ssh) windows run.
+
+**Needs:** `ssh`; `tmux` on the host.
 
 ## tmux-sessions
 

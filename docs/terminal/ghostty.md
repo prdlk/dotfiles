@@ -8,7 +8,7 @@ On Omarchy it is the default terminal: the first entry of `~/.config/xdg-termina
 
 | | |
 | --- | --- |
-| Source | `dot_config/ghostty/`: `config`, `goliath.conf`, `themes/` |
+| Source | `dot_config/ghostty/`: `config`, `themes/`; ssh windows: [`ghostty-ssh`](../shell/scripts.md#ghostty-ssh) in `dot_local/bin/` |
 | Target | `~/.config/ghostty/` |
 | Install | `ghostty` in `.chezmoidata/packages.yaml`: pacman on Arch, the `ghostty` cask on macOS. No Ubuntu 24.04 package, so Ubuntu has no ghostty (use kitty) |
 
@@ -51,18 +51,18 @@ The window title is the tmux session name (`set-titles-string '#S'`), so the com
 
 Closing a window only detaches its session; the shells keep running in the tmux server. In tmux, `detach-on-destroy no-detached` means killing a session moves the window to a *detached* session, or closes the window if there is none, so it never lands on another window's session. Across reboots, tmux-continuum saves every 10 minutes. The first Ghostty window starts the server, and that triggers continuum's restore. See [tmux](tmux.md#persistence).
 
-## goliath window
+## ssh windows
 
-`SUPER + SHIFT + G` (the desktop layer's Hyprland and Umbriel binds) runs `ghostty --config-file=~/.config/ghostty/goliath.conf`. Ghostty reads `config` first and `goliath.conf` after it, so the window has the same font, theme, opacity and keys, and only these differ:
+[`ghostty-ssh HOST [SESSION]`](../shell/scripts.md#ghostty-ssh) opens a Ghostty window on another machine. `SUPER + SHIFT + G` (the desktop layer's Hyprland and Umbriel binds) runs `ghostty-ssh goliath`. It writes `~/.cache/ghostty-ssh/<host>.conf` (rewritten on every launch) and runs `ghostty --config-file=` that file (`open -na Ghostty --args …` on macOS). Ghostty reads `config` first and the generated file after it, so the window has the same font, opacity and keys, and only these differ:
 
 | Option | Value |
 | --- | --- |
-| `command` | `shell:$HOME/.local/bin/goliath tmux new-session -A -s main`: plain ssh to goliath, attaching to its tmux session `main` or creating it. Closing the window detaches; the next one resumes it |
-| `class` | `com.mitchellh.ghostty.goliath`: the desktop's terminal window rules match it, and Ghostty's single instance keys on it, so the goliath window runs as an instance of its own and a second `SUPER + SHIFT + G` opens another goliath window |
-| `title` | `goliath` |
-| `background` | `#3b2625`: cyberdream's red (`#ff6e5e`, goliath's tmux accent) mixed 16% into cyberdream's background, so the glass (same `background-opacity` and blur) carries a red tinge. It overrides the Omarchy theme's background, which the main config loads |
+| `command` | `~/.local/bin/ssh-tmux HOST SESSION`: [`ssh-tmux`](../shell/scripts.md#ssh-tmux), attaching to the host's tmux session (default `main`) or creating it. Closing the window detaches; the next one resumes it |
+| `title` | the host |
+| `background` | the host's glass from [`host-accent`](../shell/scripts.md#host-accent): its accent mixed 14% into cyberdream's background, so the glass (same `background-opacity` and blur) carries the host's tint (goliath: `#372f24`, from orange `#ffbd5e`). It overrides the Omarchy theme's background, which the main config loads |
+| `class` | `com.mitchellh.ghostty.ssh_<host>`: the desktop's terminal window rules match it, and Ghostty's single instance keys on it, so each host runs as an instance of its own and opening the same host again gives another window on it |
 
-goliath runs these dotfiles too, so its tmux has the same angled tabs, with a red accent instead of blue ([tmux](tmux.md#window-tabs)).
+A tmux server started over ssh takes the same accent for its tabs ([tmux](tmux.md#window-tabs)), so a remote window never passes for a local one.
 
 ## Keybindings
 

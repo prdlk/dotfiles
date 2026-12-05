@@ -1,6 +1,6 @@
 # SSH
 
-`~/.ssh/config` with the goliath host, and the session behind `SUPER + SHIFT + G`: plain ssh to goliath's tailnet address.
+`~/.ssh/config` with the goliath host, and the scripts behind ssh windows such as `SUPER + SHIFT + G`: plain ssh to goliath's tailnet address.
 
 | | |
 | --- | --- |
@@ -20,6 +20,6 @@
 | `IdentityFile` / `IdentitiesOnly` | `~/.ssh/id_ed25519` / `yes` | Offers one key instead of trying every default |
 | `ControlMaster` / `ControlPath` / `ControlPersist` | `auto` / `~/.ssh/cm-%C` / `10m` | One shared connection: later ssh, scp and git runs skip the handshake, and it stays up 10 minutes after the last one exits |
 
-## goliath sessions
+## ssh windows
 
-On Omarchy, `SUPER + SHIFT + G` (the desktop layer's [Hyprland](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/hyprland.md) and Umbriel binds) opens the [goliath Ghostty window](../terminal/ghostty.md#goliath-window): [`goliath`](../shell/scripts.md#goliath) `tmux new-session -A -s main`, plain `ssh -t goliath` attaching to goliath's tmux session `main` or creating it. goliath runs the same dotfiles, so its tmux looks like the local one, with a red accent ([tmux](../terminal/tmux.md#window-tabs)).
+On Omarchy, `SUPER + SHIFT + G` (the desktop layer's [Hyprland](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/hyprland.md) and Umbriel binds) runs [`ghostty-ssh goliath`](../shell/scripts.md#ghostty-ssh), a [Ghostty ssh window](../terminal/ghostty.md#ssh-windows) whose command is [`ssh-tmux goliath main`](../shell/scripts.md#ssh-tmux): `ssh -t goliath` attaching to goliath's tmux session `main` or creating it. Any host works the same way (`ghostty-ssh HOST [SESSION]`). [`host-accent`](../shell/scripts.md#host-accent) gives each host its own accent (goliath orange, others hashed onto cyberdream's non-blue accents): the window's glass is tinted with it, and the host's tmux, started over ssh, uses it for its tabs ([tmux](../terminal/tmux.md#window-tabs)).
