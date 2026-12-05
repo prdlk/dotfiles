@@ -29,7 +29,6 @@ Config lives in two places. Check which one before editing.
 |`~/.config/kitty`|prdlk/kitty|`.chezmoiexternals/kitty.toml`|
 |`~/.config/television`|prdlk/television|`.chezmoiexternals/television.toml`|
 |`~/.config/yazi`|prdlk/yazi|`.chezmoiexternals/yazi.toml`|
-|`~/.config/herdr`|prdlk/herdr|`.chezmoiexternals/herdr.toml` (`plugins/github/` gitignored, runtime plugin checkouts)|
 |`~/.omp`|prdlk/omp|`.chezmoiexternals/omp.toml`|
 |`~/.config/nvim`|prdlk/nvim|`.chezmoiexternal.toml` (no refresh; local checkout wins)|
 |`~/.config/tmux/plugins/tpm`|tmux-plugins/tpm|`.chezmoiexternal.toml`|
@@ -53,11 +52,11 @@ Pulling a remote change before the refresh window: `chezmoi apply --refresh-exte
 
 Moving one back in is the reverse: copy the tracked files into `dot_config/<app>` (with `executable_` prefixes), `git rm` the `.toml`, move the checkout's `.git` aside, `chezmoi apply --force ~/.config/<app>`.
 
-## Packages: every referenced tool must be declared, for every OS
+## Packages: only what tmux, Neovim and the shells need
 
-`.chezmoidata/packages.yaml` is the install manifest; the goal is `chezmoi init --apply` on a fresh Arch, macOS or Ubuntu machine yields a working setup. When a config, script, tmux-palette item, television cable `requirements`, or alias starts calling a new binary, declare it in the same change.
+`.chezmoidata/packages.yaml` is the install manifest, kept lean on purpose: what tmux (tpm and its plugins, the palette, the bindings), Neovim, the shells around them, and the install scripts themselves need. Everything in it is installed on every `chezmoi apply`; `chezmoi init` has no software picker. When tmux, Neovim or an install script starts calling a new binary, declare it in the same change. Other configs (an alias, a fish function, a television cable) may call tools that are not in the manifest; those are installed by hand.
 
-`packages.tools` has one entry per tool, saying how each OS gets it (`10-packages`). Every entry needs a `name`: the choice in the `chezmoi init` software picker (`.chezmoitemplates/packages`; entries sharing a name are one choice, e.g. a tool and its build libraries). `core: true` marks what the install scripts themselves need (git, curl, build tools, jq, mise): always installed, never offered. Shared items are offered under the crate name, the mise spec's last path segment, or the gh extension's repo name.
+`packages.tools` has one entry per package, saying how each OS gets it (`10-packages`).
 
 |Key|Used on|Installed by|
 |---|---|---|
@@ -75,7 +74,7 @@ A key left out means the tool is not installed on that OS. Verify names before c
 |`shared.mise`|`15-tools`: `mise use -g` for tools absent from the global config|every OS|
 |`shared.gh_extensions`|`20-gh-extensions` (fish script, so fish config is sourced)|every OS|
 
-CLIs that mise can install (omp, opencode, …) go in `shared.mise`, not a curl installer; `15-tools` curl-installs only rustup and, on Ubuntu, mise itself (`https://mise.run`). `shared.mise` mirrors the global `~/.config/mise/config.toml`: a tool added there with `mise use -g` belongs in the list too. Desktop-only packages (Wayland utilities, GUI apps) belong in env/omarchy-desktop.
+CLIs that mise can install go in `shared.mise`, not a curl installer; `15-tools` curl-installs only rustup and, on Ubuntu, mise itself (`https://mise.run`). Desktop-only packages (Wayland utilities, GUI apps) belong in env/omarchy-desktop.
 
 ## Verify
 
