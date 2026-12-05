@@ -65,7 +65,7 @@ Names some installed package already provides are skipped on Arch, and yay is bo
 | `dlvhdr/gh-dash` | `gh dash`: PR and issue dashboard |
 | `meiji163/gh-notify` | `gh notify`: notifications in the terminal |
 
-`packages.shared.cargo` lists `suvadu`, `mandible` (the tmux-palette "mandible" item runs `~/.local/bin/mandible-pick`), and `worktrunk` (`wt`, git worktree management for parallel agent work). [`run_onchange_after_15-tools.sh.tmpl`](scripts.md#15-tools) installs rustup when `cargo` is missing, then any crate `cargo install --list` lacks.
+`packages.shared.cargo` lists `suvadu`, `mandible` (the tmux-palette "mandible" item runs `~/.local/bin/mandible-pick`), and `tmux-expose`. [`run_onchange_after_15-tools.sh.tmpl`](scripts.md#15-tools) installs rustup when `cargo` is missing, then any crate `cargo install --list` lacks.
 
 `packages.shared.mise` lists the global mise tools on every OS: `ghq`, `bun`, `node`, `uv`, `opencode`, `crush`, and omp as `github:can1357/oh-my-pi` (omp is not in the mise registry, so it uses the GitHub-releases backend, which installs the release binary as `omp`). The same script runs `mise use -g` for each one not yet in the global config (`~/.config/mise/config.toml`, local per machine), then `mise install` on the list. On Ubuntu the `mise` specs of `packages.tools` entries without an `apt` key are added to the list. A tool already there keeps its pinned version. topgrade's mise step (`mise upgrade`) updates them.
 

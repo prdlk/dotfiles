@@ -18,7 +18,7 @@ workmux global config: one git worktree and one tmux session per agent, driven f
 | `nerdfont` | `true` | Nerd Font icons in workmux's own UI. |
 | `mode` | `session` | Each worktree is a tmux session, so the session pill, Ghostty's window title, and the [Sessions palette](../shell/scripts.md#tmux-sessions) list it like any other session. |
 | `window_prefix` | `"{project}/"` | Session names read `<repo>/<handle>`. |
-| `worktree_dir` | `~/Work/{project}` | Worktrees land in `~/Work/<repo>/<handle>`, next to worktrunk's `~/Work/<repo>-<branch>`. |
+| `worktree_dir` | `~/Work/{project}` | Worktrees land in `~/Work/<repo>/<handle>`. |
 | `base_branch` | `auto` | New branches start from the repo's main branch, not the branch the pane is on. |
 | `agent` | `omp` | `<agent>` runs omp; it receives `-p`/`-P`/`-e` prompts and names branches for `add -A`. |
 | `auto_name.system_prompt` | rules below | Keeps `add -A` branch names short (see [Branch names](#branch-names)). |

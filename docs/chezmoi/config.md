@@ -10,9 +10,9 @@ The .chezmoi.toml.tmpl config template, its master password and software picker,
 
 ### Master password
 
-Asked once per machine, before anything else: when `~/.config/chezmoi/key.txt` does not exist and the source has `key.txt.age`. The template reads the password from the terminal (`/dev/tty`, not echoed) and pipes it to `chezmoi --no-tty age decrypt --passphrase --output ~/.config/chezmoi/key.txt key.txt.age`, then makes the key mode 600. A wrong password asks again, up to three times.
+Asked at `chezmoi init`, before anything else, whenever the source has `key.txt.age` and `~/.config/chezmoi/key.txt` is not a working key: missing, or a key whose public key (`chezmoi age-keygen -y`) is not the configured `age.recipient`. A key left from another setup would otherwise make `chezmoi apply` fail with `incorrect identity for recipient block`; init moves it to `key.txt.stale` and asks. The template reads the password from the terminal (`/dev/tty`, not echoed) and pipes it to `chezmoi --no-tty age decrypt --passphrase --output ~/.config/chezmoi/key.txt key.txt.age`, then makes the key mode 600. A wrong password asks again: three tries in all, two retries, each miss saying how many are left. If the password is right but the decrypted key is not the recipient's (`key.txt.age` out of date), it is moved to `key.txt.stale` too.
 
-Enter alone skips the secrets; so do three wrong tries and running without a terminal (a script, a container without `-it`). Without the key, `.chezmoiignore.tmpl` lists every `encrypted_` source file's target, so `chezmoi apply` leaves them out instead of failing to decrypt them. A later `chezmoi init` asks for the password again.
+Enter alone skips the secrets; so do three wrong tries and running without a terminal (a script, a container without `-it`). Without a working key, `.chezmoiignore.tmpl` lists every `encrypted_` source file's target, so `chezmoi apply` leaves them out instead of failing to decrypt them, and warns that the key does not match when one is there. A later `chezmoi init` asks for the password again.
 
 Encrypted today: `~/.ssh/id_ed25519` and `id_ed25519.pub`, `~/.config/fish/conf.d/secrets.fish`, and `~/.config/free-router/env` (also ignored off Omarchy). Edit one with `chezmoi edit <target>`; add one with `chezmoi add --encrypt <target>`.
 

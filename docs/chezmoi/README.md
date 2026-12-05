@@ -63,7 +63,6 @@ dot_config/
   tmux-palette/
   topgrade.toml
   workmux/
-  worktrunk/
   yazi.toml.tmpl
   zsh/
 dot_local/

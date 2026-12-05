@@ -82,9 +82,11 @@ Nine scripts run during `chezmoi apply`. Seven live in `.chezmoiscripts/`, a dir
 
 `.chezmoiscripts/run_onchange_before_10-packages.sh.tmpl` installs the chosen `packages.tools` entries of [`packages.yaml`](data.md#packagesyaml) (every entry not in `data.skip`, plus the `core` ones) with the OS package manager, chosen by the [os-family template](config.md#os-family). It runs before files are applied so the tools exist when configs land. For any other OS it prints a warning and installs nothing. The script uses `sudo` unless it runs as root.
 
+On every OS it installs only what is not on the system yet: besides each package manager's own check below, a name that is already a command on `PATH` (mise's shims aside) is skipped, since a copy installed some other way, a source build or a vendor installer, brings files the package would collide with (ghostty's `xterm-ghostty` terminfo, an app in `/Applications`). Each list is installed in one transaction; when that fails, the packages are installed one at a time, and the ones that still fail (a file already on the system) are listed in `warning: not installed (files already on the system?): …` instead of stopping the apply.
+
 ### Arch (`arch`)
 
-1. `pacman -T` filters the `arch` names down to those no installed package provides (so `mise-bin` satisfies `mise`, `yazi-git` satisfies `yazi`), then `pacman -S --needed --noconfirm` installs the rest.
+1. `pacman -T` filters the `arch` names down to those no installed package provides (so `mise-bin` satisfies `mise`, `yazi-git` satisfies `yazi`), then `pacman -S --needed --noconfirm` installs the rest that are not already on `PATH`.
 2. Builds the AUR list from the `aur` keys and drops every name `pacman -T` says is already provided, so packages already installed from a sync repo (`[omarchy]`) are neither rebuilt nor replaced.
 3. If anything is left and neither `yay` nor `paru` is installed, bootstraps `yay`: from a sync repo when `pacman -Si yay` finds one, otherwise by building `yay-bin` from the AUR with `makepkg -si` (installs `git` and `base-devel` first; skipped as root, since makepkg refuses root). Omarchy ships `yay`, so this is normally a no-op.
 4. Runs `yay -S --needed --noconfirm` on the remaining names, falling back to `paru`. If no helper could be bootstrapped it prints `warning: no yay/paru and none could be bootstrapped — skipping AUR packages: …` and continues.
@@ -93,7 +95,7 @@ Nine scripts run during `chezmoi apply`. Seven live in `.chezmoiscripts/`, a dir
 
 1. Looks for Homebrew at `/opt/homebrew/bin/brew` or `/usr/local/bin/brew`. If missing, runs Homebrew's official non-interactive installer (`NONINTERACTIVE=1`), which also installs the Xcode command line tools. That is why macOS needs nothing but `curl`.
 2. Evaluates `brew shellenv` so `brew` is on `PATH` for the rest of the script.
-3. Installs the `brew` formulae not yet in `brew list --formula`, then the `cask` entries not yet in `brew list --cask`. Nothing already installed is upgraded.
+3. Installs the `brew` formulae not yet in `brew list --formula` and not already on `PATH`, then the `cask` entries not yet in `brew list --cask`. Nothing already installed is upgraded.
 
 ### Ubuntu (`debian`)
 

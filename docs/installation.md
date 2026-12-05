@@ -83,7 +83,7 @@ Known gaps: no ghostty on Ubuntu 24.04; `sshfs` is not installed on macOS (it ne
 
 1. **Prompts**
 
-   `.chezmoi.toml.tmpl` asks for the **master password** (once per machine, while `~/.config/chezmoi/key.txt` is missing; enter skips the secrets), then shows a multi-select of the **software to install**, everything ticked. Unticked choices are stored in `~/.config/chezmoi/chezmoi.toml` as `skip`; `chezmoi init` asks again later. See [Configuration](chezmoi/config.md#prompts).
+   `.chezmoi.toml.tmpl` asks for the **master password** (while `~/.config/chezmoi/key.txt` is missing or is not the key for the configured recipient; three tries; enter skips the secrets), then shows a multi-select of the **software to install**, everything ticked. Unticked choices are stored in `~/.config/chezmoi/chezmoi.toml` as `skip`; `chezmoi init` asks again later. See [Configuration](chezmoi/config.md#prompts).
 
 2. **Packages**
 
