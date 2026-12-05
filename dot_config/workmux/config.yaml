@@ -12,7 +12,7 @@ nerdfont: true
 mode: session
 window_prefix: "{project}/"
 
-# Next to worktrunk's ~/Work/<repo>-<branch>: ~/Work/<repo>/<handle>.
+# Worktrees in ~/Work/<repo>/<handle>; clones stay under ghq's ~/Code.
 worktree_dir: ~/Work/{project}
 
 # New work branches off the main branch, not whatever branch the pane is on.
