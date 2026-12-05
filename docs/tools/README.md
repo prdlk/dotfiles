@@ -22,7 +22,7 @@ Packages come from `.chezmoidata/packages.yaml` and are installed by `run_onchan
 | [television](television.md) | tv fuzzy picker, custom cables | external repo via `.chezmoiexternals/television.toml` | `cyberdream-transparent` |
 | [workmux](workmux.md) | worktree + tmux session per agent | `dot_config/workmux/config.yaml` | n/a (palette: cyberdream) |
 | [LeetCode](leetcode.md) | leetcode CLI, `lc-elir` | `dot_local/bin/executable_lc-elir` (`~/.leetcode` is local, untracked) | n/a |
-| [SSH](ssh.md) | ssh | `private_dot_ssh/config` | n/a |
+| [SSH](ssh.md) | ssh | `private_dot_ssh/encrypted_private_config.age` | n/a |
 
 - [Git](git.md): Identity from chezmoi data, diff pagers, gh credential helper.
 - [Yazi](yazi.md): Keymap, plugins, bookmarks, and the Neovim bridge.

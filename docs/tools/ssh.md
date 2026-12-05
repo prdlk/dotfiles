@@ -4,17 +4,17 @@
 
 | | |
 | --- | --- |
-| Source | `private_dot_ssh/config` |
-| Target | `~/.ssh/config` (symlink; `private_` keeps `~/.ssh` at `0700`) |
+| Source | `private_dot_ssh/encrypted_private_config.age` (age-encrypted: the host addresses stay out of the public repo) |
+| Target | `~/.ssh/config` (a decrypted copy, mode 0600; edit with `chezmoi edit ~/.ssh/config`) |
 | Packages | none: `ssh` comes with the OS; `tailscale` is not installed by this repo |
 
-`config` is a plain file; the key pair `id_ed25519` / `id_ed25519.pub` is age-encrypted in the repo (`private_dot_ssh/encrypted_*`) and written only on machines that got the [master password](../chezmoi/config.md#master-password) at `chezmoi init`. `known_hosts` and the agent socket are not managed. The agent comes from fish's [`30-ssh-agent.fish`](../shell/fish.md#30-ssh-agentfish). On Omarchy, keepalives come from `/etc/ssh/ssh_config.d/20-omarchy-keepalive.conf` (`ServerAliveInterval 15`, `ServerAliveCountMax 3`, `ConnectTimeout 10`).
+`config` and the key pair `id_ed25519` / `id_ed25519.pub` are age-encrypted in the repo (`private_dot_ssh/encrypted_*`) and written only on machines that got the [master password](../chezmoi/config.md#master-password) at `chezmoi init`; elsewhere (the servers) they are left out. The addresses below are therefore only in the encrypted file. `known_hosts` and the agent socket are not managed. The agent comes from fish's [`30-ssh-agent.fish`](../shell/fish.md#30-ssh-agentfish). On Omarchy, keepalives come from `/etc/ssh/ssh_config.d/20-omarchy-keepalive.conf` (`ServerAliveInterval 15`, `ServerAliveCountMax 3`, `ConnectTimeout 10`).
 
 ## Host goliath
 
 | Option | Value | Why |
 | --- | --- | --- |
-| `HostName` | `100.115.218.84` | goliath's Tailscale IPv4 address: the same address at home and away, with no DNS lookup. The LAN's DNS answers `goliath` with an IPv6 address only. Changes only if goliath is re-added to the tailnet (`tailscale ip -4` on goliath) |
+| `HostName` | goliath's Tailscale IPv4 address | The same address at home and away, with no DNS lookup. The LAN's DNS answers `goliath` with an IPv6 address only. Changes only if goliath is re-added to the tailnet (`tailscale ip -4` on goliath) |
 | `HostKeyAlias` | `goliath` | Host keys stay filed under the short name already in `known_hosts` |
 | `User` | `prad` | |
 | `IdentityFile` / `IdentitiesOnly` | `~/.ssh/id_ed25519` / `yes` | Offers one key instead of trying every default |
@@ -24,13 +24,13 @@
 
 The servers in [hPanel](https://hpanel.hostinger.com), as `root` over their public IPv4, with the same key, `IdentitiesOnly` and shared-connection settings as goliath. Each has tmux, so `ghostty-ssh <host>` (or the Sessions palette's SSH group) opens a window on it.
 
-| Host | HostName | hPanel |
+| Host | hPanel | Accent |
 | --- | --- | --- |
-| `prad-codes` | `72.62.130.249` | prad.codes (srv748236, KVM 2). Not `prad.codes`: that alias would also catch git's ssh to the Gitea host |
-| `rsshub` | `72.62.80.124` | rsshub (srv933705, KVM 4) |
-| `srv669808` | `179.236.236.103` | srv669808.hstgr.cloud (KVM 8) |
-| `srv751718` | `72.60.126.68` | srv751718.hstgr.cloud (KVM 4) |
-| `srv910053` | `72.60.121.60` | srv910053.hstgr.cloud (KVM 8) |
+| `prad-codes` | prad.codes (srv748236, KVM 2). Not `prad.codes`: that alias would also catch git's ssh to the Gitea host | cyan |
+| `rsshub` | rsshub (srv933705, KVM 4) | green |
+| `srv669808` | srv669808.hstgr.cloud (KVM 8) | yellow |
+| `srv751718` | srv751718.hstgr.cloud (KVM 4) | purple |
+| `srv910053` | srv910053.hstgr.cloud (KVM 8) | red |
 
 ## Every host
 
