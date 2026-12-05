@@ -1,0 +1,173 @@
+#!/usr/bin/env bash
+# Migrate GitHub repo(s) to a prad.codes (Gitea) org via gt, Gitea's CLI.
+# Usage: gtm [<owner>/<repo> | <github-url>]  — no arg: multi-select via fzf
+#
+# Picks the target org and migration options with gum, hands gt the GitHub
+# token on stdin (never on the command line), then offers to clone the
+# migrated repos locally via ghg-clone.
+# A child process can't change the caller's cwd: when exactly one repo is
+# cloned, its path is printed on stdout (`cd "$(gtm …)"` works).
+set -euo pipefail
+
+usage() { echo "usage: gtm [<owner>/<repo> | <github-url>]" >&2; }
+
+case "${1:-}" in
+    -h | --help) usage; exit 0 ;;
+esac
+
+# -- Preflight ------------------------------------------------------------
+for bin in gh gt gum jq; do
+    if ! command -v "$bin" >/dev/null; then
+        echo "gtm: missing dependency: $bin" >&2
+        exit 1
+    fi
+done
+
+gh_token=$(gh auth token 2>/dev/null || true)
+if [[ -z $gh_token ]]; then
+    echo "gtm: gh not authenticated (run: gh auth login)" >&2
+    exit 1
+fi
+
+# -- Resolve source repos -------------------------------------------------
+# Each entry: nameWithOwner \t isPrivate
+repos=()
+
+if (($# >= 1)); then
+    # Direct mode: accepts owner/repo, https://…, ssh://…, git@host:…
+    # Same normalization as ghg-clone: strip scheme, user@, scp colon, .git
+    rel=$(printf '%s\n' "$1" |
+        sed -E 's#^[[:alnum:]]+://##; s#^[^@/]+@##; s#:#/#; s#\.git$##; s#/+$##')
+    parts=()
+    IFS=/ read -ra raw <<<"$rel"
+    for p in "${raw[@]}"; do [[ -n $p ]] && parts+=("$p"); done
+    n=${#parts[@]}
+    if ((n < 2)); then
+        usage
+        exit 1
+    fi
+    # If a host segment is present, it must be github.com — that's the
+    # only source this migrator pulls from (clone-url is hardcoded to it)
+    if ((n > 2)) && [[ ${parts[n - 3]} != github.com ]]; then
+        echo "gtm: source must be a github.com repo, got host: ${parts[n - 3]}" >&2
+        exit 1
+    fi
+    nwo="${parts[n - 2]}/${parts[n - 1]}"
+    if ! [[ $nwo =~ ^[[:alnum:]_.-]+/[[:alnum:]_.-]+$ ]]; then
+        echo "gtm: could not parse owner/repo from: $1" >&2
+        exit 1
+    fi
+    meta=$(gh repo view "$nwo" \
+        --json nameWithOwner,isPrivate \
+        --jq '[.nameWithOwner, (.isPrivate|tostring)] | @tsv' 2>/dev/null || true)
+    if [[ -z $meta ]]; then
+        echo "gtm: repo not found or inaccessible: $nwo" >&2
+        exit 1
+    fi
+    repos=("$meta")
+else
+    # Interactive mode: fzf multi-select
+    if ! command -v fzf >/dev/null; then
+        echo "gtm: missing dependency: fzf" >&2
+        exit 1
+    fi
+    mapfile -t repos < <(
+        gh repo list --limit 200 \
+            --json nameWithOwner,isPrivate,description \
+            --jq '.[] | [.nameWithOwner, (.isPrivate|tostring), .description // ""] | @tsv' |
+            fzf --multi \
+                --delimiter '\t' \
+                --with-nth 1,3 \
+                --prompt 'migrate> ' \
+                --header 'TAB: multi-select · ENTER: confirm' \
+                --preview 'gh repo view {1}' \
+                --preview-window 'right:50%:wrap' || true
+    )
+    if ((${#repos[@]} == 0)); then
+        echo "gtm: nothing selected" >&2
+        exit 1
+    fi
+fi
+
+# -- Select target org on prad.codes --------------------------------------
+owner=$(gt --host https://prad.codes org list -L 100 --jq '.[].name' |
+    gum choose --header "Target org on prad.codes" || true)
+if [[ -z $owner ]]; then
+    echo "gtm: no target org selected" >&2
+    exit 1
+fi
+
+# -- Options --------------------------------------------------------------
+mapfile -t extras < <(
+    gum choose --no-limit \
+        --header "Migration options (space to toggle)" \
+        "wiki" "issues" "labels" "pull-requests" "releases" "milestones" "lfs" "mirror" || true
+)
+# Issues, labels, pull requests, releases and milestones come through
+# GitHub's API, which gt asks for by naming the source service; a plain
+# Git migration carries the code, the wiki and LFS only. A mirror cannot
+# copy them at all.
+extra_flags=()
+service=git
+mirror=false
+for opt in "${extras[@]}"; do
+    [[ -z $opt ]] && continue
+    extra_flags+=("--$opt")
+    case $opt in
+        issues | labels | pull-requests | releases | milestones) service=github ;;
+        mirror) mirror=true ;;
+    esac
+done
+if [[ $service == github && $mirror == true ]]; then
+    echo "gtm: a mirror cannot copy issues, labels, pull requests, releases or milestones; drop one or the other" >&2
+    exit 1
+fi
+
+# -- Migrate --------------------------------------------------------------
+failed=()
+migrated=() # repo names successfully landed on prad.codes/$owner
+for line in "${repos[@]}"; do
+    IFS=$'\t' read -r nwo is_private _ <<<"$line"
+    name=${nwo#*/}
+
+    flags=(--name "$name" --owner "$owner" --service "$service" "${extra_flags[@]}")
+    [[ $is_private == true ]] && flags+=(--private)
+
+    echo "→ migrating $nwo → prad.codes/$owner/$name" >&2
+    # The GitHub token goes in on stdin, not on the command line.
+    if printf %s "$gh_token" |
+        gt --host https://prad.codes repo migrate "https://github.com/$nwo.git" "${flags[@]}" --auth-token-file - >&2; then
+        migrated+=("$name")
+    else
+        failed+=("$nwo")
+        echo "✗ failed: $nwo" >&2
+    fi
+done
+
+# -- Optional local clone -------------------------------------------------
+last_dir=
+if ((${#migrated[@]} > 0)) &&
+    gum confirm "Clone ${#migrated[@]} migrated repo(s) locally via ghg-clone?"; then
+    for name in "${migrated[@]}"; do
+        dir=$(ghg-clone "https://prad.codes/$owner/$name" || true)
+        if [[ -n $dir ]]; then
+            last_dir=$dir
+        else
+            echo "✗ clone failed: $owner/$name" >&2
+        fi
+    done
+fi
+
+# -- Summary --------------------------------------------------------------
+if ((${#failed[@]} > 0)); then
+    echo >&2
+    echo "gtm: ${#failed[@]} migration(s) failed:" >&2
+    printf '  %s\n' "${failed[@]}" >&2
+    exit 1
+fi
+echo >&2
+echo "✓ done — ${#repos[@]} repo(s) migrated to $owner" >&2
+# Single repo cloned → print its path so the caller can cd into it
+if ((${#migrated[@]} == 1)) && [[ -n $last_dir ]]; then
+    printf '%s\n' "$last_dir"
+fi

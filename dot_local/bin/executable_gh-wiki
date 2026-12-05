@@ -1,0 +1,175 @@
+#!/usr/bin/env bash
+# Clone a GitHub wiki and build one PDF from its Markdown pages.
+#   gh-wiki <WIKI URL> [-o OUTPUT.pdf] [-t TEMPLATE] [-d] [-k]
+# Home.md comes first, then the other pages alphabetically; each page is a
+# chapter. Renders with the local pandoc (xelatex or tectonic) or, with -d,
+# the pandoc/extra Docker image. A plain repo URL is turned into its wiki URL.
+set -euo pipefail
+
+usage() {
+    echo "Usage: gh-wiki <WIKI URL> [-o OUTPUT.pdf] [-t TEMPLATE] [-d] [-k]"
+    echo "  -o  Output PDF path (default: <repo>-wiki.pdf in the current directory)"
+    echo "  -t  Pandoc template (default: eisvogel, from ~/.local/share/pandoc/templates)"
+    echo "  -d  Use the pandoc/extra Docker image instead of the local pandoc"
+    echo "  -k  Keep the clone in /tmp"
+}
+
+out='' template=eisvogel docker='' keep=''
+args=()
+while (($#)); do
+    case $1 in
+    -h | --help) usage; exit 0 ;;
+    -o | --output) [[ $# -ge 2 ]] || { echo "gh-wiki: $1: option requires an argument" >&2; exit 1; }; out=$2; shift ;;
+    --output=*) out=${1#*=} ;;
+    -o?*) out=${1#-o} ;;
+    -t | --template) [[ $# -ge 2 ]] || { echo "gh-wiki: $1: option requires an argument" >&2; exit 1; }; template=$2; shift ;;
+    --template=*) template=${1#*=} ;;
+    -t?*) template=${1#-t} ;;
+    -d | --docker) docker=1 ;;
+    -k | --keep) keep=1 ;;
+    --) shift; args+=("$@"); break ;;
+    -?*) echo "gh-wiki: $1: unknown option" >&2; exit 1 ;;
+    *) args+=("$1") ;;
+    esac
+    shift
+done
+
+if ((${#args[@]} == 0)); then
+    usage
+    exit 0
+fi
+
+# --- Check dependencies ---------------------------------------------
+deps=(git gum)
+engine=
+if [[ -n $docker ]]; then
+    deps+=(docker)
+else
+    deps+=(pandoc)
+    # Eisvogel needs a XeTeX engine; tectonic is a self-contained one.
+    for e in xelatex tectonic; do
+        if command -v "$e" >/dev/null; then engine=$e; break; fi
+    done
+    if [[ -z $engine ]]; then
+        echo "gh-wiki: install xelatex or tectonic, or pass -d to use Docker" >&2
+        exit 1
+    fi
+fi
+for bin in "${deps[@]}"; do
+    if ! command -v "$bin" >/dev/null; then
+        echo "gh-wiki: '$bin' is not installed" >&2
+        exit 1
+    fi
+done
+
+url=${args[0]}
+
+# Accept a plain repo URL and turn it into the wiki URL.
+if [[ $url != *.wiki.git ]]; then
+    url=$(sed -E 's#(\.git)?/?$#.wiki.git#' <<<"$url")
+fi
+
+# Repo name: https://github.com/user/repo.wiki.git -> repo
+repo=$(basename "$url")
+repo=${repo%.wiki.git}
+clone_dir=$(mktemp -d "/tmp/gh-wiki-$repo-XXXXXX")
+[[ -n $out ]] || out="$repo-wiki.pdf"
+
+# --- Clone ----------------------------------------------------------
+if ! gum spin --show-error --spinner dot --title "Cloning $url" -- \
+    git clone --quiet --depth 1 "$url" "$clone_dir"; then
+    gum log --level error "Clone failed: $url"
+    rm -rf "$clone_dir"
+    exit 1
+fi
+
+# --- Collect pages --------------------------------------------------
+# Home first, then the rest in alphabetical order. Skip wiki chrome.
+pages=()
+[[ -f $clone_dir/Home.md ]] && pages+=("$clone_dir/Home.md")
+while IFS= read -r f; do
+    name=$(basename "$f")
+    [[ $name == Home.md || $name == _* ]] && continue
+    pages+=("$f")
+done < <(find "$clone_dir" -maxdepth 1 -name '*.md' | sort)
+
+if ((${#pages[@]} == 0)); then
+    gum log --level error "No Markdown pages found in $url"
+    rm -rf "$clone_dir"
+    exit 1
+fi
+gum log --level info "Found ${#pages[@]} pages"
+
+# --- Build one Markdown source --------------------------------------
+# Each page becomes a chapter. Its own headings move one level down.
+src_name=_combined.md
+src=$clone_dir/$src_name
+for f in "${pages[@]}"; do
+    title=$(basename "$f" .md)
+    title=${title//-/ }
+    {
+        printf '\n# %s\n\n' "$title"
+        cat "$f"
+        printf '\n\n'
+    } >>"$src"
+done
+
+# --- Shared pandoc options ------------------------------------------
+common_args=(
+    --from gfm
+    --shift-heading-level-by=1
+    --toc --toc-depth=2
+    --number-sections
+    -M "title=$repo Wiki"
+    -M "date=$(date +%Y-%m-%d)"
+    -V titlepage=true
+    -V toc-own-page=true
+)
+
+# --- Render ---------------------------------------------------------
+status_code=0
+if [[ -n $docker ]]; then
+    # pandoc/extra ships pandoc, LaTeX and Eisvogel. Mount the clone as
+    # /data, write the PDF there, then move it to the requested path.
+    tmp_pdf=_out.pdf
+    gum spin --show-error --spinner line --title "Rendering $out" -- \
+        docker run --rm \
+        --volume "$clone_dir:/data" \
+        --user "$(id -u):$(id -g)" \
+        pandoc/extra "$src_name" -o "$tmp_pdf" \
+        --resource-path /data \
+        --template "$template" --pdf-engine xelatex \
+        "${common_args[@]}" || status_code=$?
+    if ((status_code == 0)); then mv "$clone_dir/$tmp_pdf" "$out"; fi
+else
+    pandoc_args=(--pdf-engine "$engine")
+    # Tectonic's bundle lacks Eisvogel's default sourcesans/sourcecodepro
+    # packages; naming system fonts makes the template skip them.
+    if [[ $engine == tectonic ]]; then
+        pandoc_args+=(-V "mainfont=Noto Sans" -V "monofont=JetBrains Mono")
+    fi
+    data_dir=$(pandoc --version | sed -n 's/^User data directory: //p' | tail -n1)
+    if [[ -f $data_dir/templates/$template.latex || -f $template ]]; then
+        pandoc_args+=(--template "$template")
+    else
+        gum log --level warn "Template '$template' not found; using the pandoc default"
+    fi
+    gum spin --show-error --spinner line --title "Rendering $out" -- \
+        pandoc "$src" -o "$out" \
+        --resource-path "$clone_dir" \
+        "${pandoc_args[@]}" \
+        "${common_args[@]}" || status_code=$?
+fi
+
+# --- Clean up -------------------------------------------------------
+if [[ -n $keep ]]; then
+    gum log --level info "Clone kept at $clone_dir"
+else
+    rm -rf "$clone_dir"
+fi
+
+if ((status_code != 0)); then
+    gum log --level error "pandoc failed"
+    exit "$status_code"
+fi
+gum log --level info "Wrote $out"

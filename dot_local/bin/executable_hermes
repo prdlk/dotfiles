@@ -1,0 +1,33 @@
+#!/bin/sh
+# hermes, proxied to goliath: every subcommand runs there (`ssh -t goliath
+# hermes …`, with goliath's ~/.local/bin on PATH), except the desktop app
+# (`hermes desktop` / `hermes gui`), which runs here against goliath's
+# Tailscale URL. The local binary is the next `hermes` on PATH after this
+# script.
+#
+# Usage: hermes [args...]
+set -eu
+
+self=$(command -v "$0" 2>/dev/null || printf '%s' "$0")
+
+case ${1:-} in
+desktop | gui)
+    # The real hermes: the first one on PATH that is not this script.
+    IFS=:
+    for dir in $PATH; do
+        if [ -x "$dir/hermes" ] && [ "$dir/hermes" != "$self" ]; then
+            HERMES_DESKTOP_REMOTE_URL="https://goliath.tail62ced9.ts.net" exec "$dir/hermes" "$@"
+        fi
+    done
+    echo "hermes: no local hermes besides $self" >&2
+    exit 127
+    ;;
+esac
+
+# Quote each argument for the remote shell; $HOME and $PATH expand there.
+# shellcheck disable=SC2016
+remote='export PATH="$HOME/.local/bin:$PATH"; hermes'
+for arg in "$@"; do
+    remote="$remote '$(printf '%s' "$arg" | sed "s/'/'\\\\''/g")'"
+done
+exec ssh -t goliath "$remote"

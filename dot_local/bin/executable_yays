@@ -1,0 +1,17 @@
+#!/bin/sh
+# yay -S with the sudo password up front and nothing to answer after it: the
+# clean-build, diff and PKGBUILD-edit menus get "None", --noconfirm takes
+# pacman's default for the rest (proceed: yes; conflicting-package removal:
+# no, which aborts rather than removes), and --sudoloop keeps sudo alive
+# through long AUR builds so it never asks again.
+#
+# Usage: yays <pkg>...
+set -eu
+
+if [ $# -eq 0 ]; then
+    echo "usage: yays <pkg>..." >&2
+    exit 2
+fi
+
+sudo -v
+exec yay -S --answerclean None --answerdiff None --answeredit None --noconfirm --sudoloop "$@"
