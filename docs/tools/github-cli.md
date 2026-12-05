@@ -147,10 +147,10 @@ Launched with `gh dash`, or <kbd>Ctrl</kbd>+<kbd>d</kbd> in lazygit's files pane
 
 ```yaml
 pager:
-  diff: "hunk pager"
+  diff: "delta"
 ```
 
-PR diffs open in [Hunk](hunk.md).
+PR diffs are paged through [delta](git.md).
 
 ## Other integrations
 

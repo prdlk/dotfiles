@@ -8,7 +8,7 @@ Topgrade config for Omarchy (Arch) machines, with yay as the package manager, ch
 | --- | --- |
 | Source | `dot_config/topgrade.toml` |
 | Target | `~/.config/topgrade.toml` |
-| Packages | `topgrade` (AUR via yay on Arch, `topgrade` formula on macOS, mise on Ubuntu) |
+| Packages | none: topgrade is not installed by this repo (install it by hand); only its config ships |
 
 > [!NOTE]
 > The file's comments say topgrade on the owner's machine is cargo-installed, and that `cargo install-update` keeps it current. That is why self-update is off.
@@ -64,9 +64,8 @@ Post-commands run after everything else:
 | Name | Command |
 | --- | --- |
 | Hermes Update | `hermes update --backup --yes` |
-| Herdr Update | `herdr update` |
 
-The post-commands assume the owner's own CLIs (`hermes`, `herdr`); on machines without them those steps fail. omp has no post-command: it is a global mise tool, so topgrade's built-in mise step (`mise upgrade`) updates it, and `omp update` would overwrite the binary inside mise's install directory.
+The post-command assumes the owner's own `hermes` CLI; on machines without it that step fails. omp has no post-command: it is a global mise tool, so topgrade's built-in mise step (`mise upgrade`) updates it, and `omp update` would overwrite the binary inside mise's install directory.
 
 > [!NOTE]
 > `chezmoi re-add` does not overwrite templates, so edits made directly to rendered files such as `~/.gitconfig` are not captured; change the `.tmpl` source instead.

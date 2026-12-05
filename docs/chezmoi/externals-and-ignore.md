@@ -66,7 +66,6 @@ Per-app config repos, one file each in `.chezmoiexternals/<app>.toml`. Each is a
 | `television.toml` | `~/.config/television` | [prdlk/television](https://github.com/prdlk/television) |
 | `yazi.toml` | `~/.config/yazi` | [prdlk/yazi](https://github.com/prdlk/yazi) |
 | `kitty.toml` | `~/.config/kitty` | [prdlk/kitty](https://github.com/prdlk/kitty) |
-| `herdr.toml` | `~/.config/herdr` | [prdlk/herdr](https://github.com/prdlk/herdr) — `plugins/github/` (runtime plugin checkouts) is gitignored there |
 | `omp.toml` | `~/.omp` | [prdlk/omp](https://github.com/prdlk/omp) — omp agent config and the global agent instructions |
 
 Edit these in place under `~/.config/<app>`, then commit and push from that checkout.

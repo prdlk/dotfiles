@@ -25,7 +25,6 @@ The repo is a [chezmoi](https://chezmoi.io) source directory at `~/.local/share/
   skills.yaml
 .chezmoiexternal.toml
 .chezmoiexternals/
-  herdr.toml
   kitty.toml
   omp.toml
   television.toml
@@ -53,8 +52,6 @@ dot_config/
   gh/
   gh-dash/
   go/
-  herdr-nvim/
-  hunk/
   lazydocker/
   lazygit/
   shell/
@@ -78,7 +75,7 @@ README.md
 | `.chezmoitemplates/os-family` | — | Renders `arch`, `debian` or `darwin`; scripts use it to pick the package manager. See [os-family](config.md#os-family). |
 | `.chezmoidata/` | — | YAML merged into template data (`.packages`, `.aliases`, `.skills`). See [Packages and aliases](data.md) and [Skills](../ai/skills.md). |
 | `.chezmoiexternal.toml` | — | Git repos cloned into `$HOME` (nvim config, a bat syntax, tpm). |
-| `.chezmoiexternals/` | — | One external per app or tool: herdr, kitty, omp, television, yazi. Plain config repos cloned into `~/.config/<app>`. See [Externals and ignore rules](externals-and-ignore.md#chezmoiexternals). |
+| `.chezmoiexternals/` | — | One external per app or tool: kitty, omp, television, yazi. Plain config repos cloned into `~/.config/<app>`. See [Externals and ignore rules](externals-and-ignore.md#chezmoiexternals). |
 | `.chezmoiignore.tmpl` | — | Target paths chezmoi skips: repo docs, runtime state, mise config. The same on every OS. |
 | `.chezmoiscripts/`, root `run_*` | — | Install and housekeeping scripts. See [Apply scripts](scripts.md). |
 | `dot_config/` | `~/.config/` | Per-tool config, including Ghostty, tmux and tmux-palette as local files. Documented under [Shell](../shell/README.md), [Terminal](../terminal/README.md), [Tools](../tools/README.md). |
@@ -96,7 +93,7 @@ chezmoi encodes target names and attributes in source file names. These are the 
 | Source form | Meaning | Examples here |
 | --- | --- | --- |
 | `dot_` | Target name starts with `.` | `dot_config` → `~/.config`, `dot_zshrc` → `~/.zshrc` |
-| `private_` | Target has group/world permissions cleared (`0600`/`0700`) | `dot_config/atuin/private_config.toml`, `dot_config/gh/private_config.yml`, `dot_config/hunk/private_state.json` |
+| `private_` | Target has group/world permissions cleared (`0600`/`0700`) | `dot_config/atuin/private_config.toml`, `dot_config/gh/private_config.yml` |
 | `executable_` | Target gets the executable bit | Every script in `dot_local/bin/` |
 | `empty_` | File is kept even when empty | None currently |
 | `symlink_` | Target is a symlink; file content is the link destination | None currently |

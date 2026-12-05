@@ -2,7 +2,7 @@
 
 kitty configuration, host variants, custom kittens and the Python tab bar.
 
-GPU terminal emulator and the primary terminal on every OS.
+GPU terminal emulator and the primary terminal on every OS. This repo manages its config but does not install kitty; install it by hand.
 
 | | |
 | --- | --- |
@@ -43,7 +43,7 @@ Every config ends with:
 include ~/.local/state/omarchy/current/theme/kitty.conf
 ```
 
-Colors come from the active Omarchy theme; it is included last so it wins. kitty ignores the include where the file does not exist (macOS, Ubuntu), so those machines keep `kitty.conf`'s own colors. `current-theme.conf` is a symlink committed in the repo, pointing at `themes/cyberdream.conf`. Only the legacy `~/.config/herdr/kitty.conf` ([prdlk/herdr](https://github.com/prdlk/herdr)) includes `current-theme.conf`; the main config does not. `themes/` holds `cyberdream`, `koda-dark`, and `koda-light` color files.
+Colors come from the active Omarchy theme; it is included last so it wins. kitty ignores the include where the file does not exist (macOS, Ubuntu), so those machines keep `kitty.conf`'s own colors. `current-theme.conf` is a symlink committed in the repo, pointing at `themes/cyberdream.conf`. The main config does not include `current-theme.conf`. `themes/` holds `cyberdream`, `koda-dark`, and `koda-light` color files.
 
 ## kitty.conf
 
@@ -161,7 +161,7 @@ Launched by `super+t`. kitty stays a dumb terminal; tmux owns panes, windows and
 
 ### herdr.conf — kitty as a herdr host
 
-Launched by `super+a`. Class `kitty-herdr`, `tab_bar_style hidden` (herdr draws its own sidebar and tab strip), `shell herdr` (launches or attaches the persistent session; closing the window detaches). Base appearance matches `kitty.conf`, without a `listen_on`. An uppercase letter after `\x02` is the shift variant. See [herdr](herdr.md).
+Launched by `super+a`. Class `kitty-herdr`, `tab_bar_style hidden` (herdr draws its own sidebar and tab strip), `shell herdr` (launches or attaches the persistent session; closing the window detaches). Base appearance matches `kitty.conf`, without a `listen_on`. An uppercase letter after `\x02` is the shift variant. herdr is not installed or configured by this repo; install it by hand.
 
 | Key | Sends / does |
 | --- | --- |

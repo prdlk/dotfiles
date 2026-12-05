@@ -174,8 +174,7 @@ The header comment says the file should stay empty, but it holds the following:
 4. Sources `~/.config/envman/load.fish` if it is non-empty.
 5. **atuin.** Interactive shells run `atuin init fish | source`. See [atuin](atuin.md).
 6. `fish_add_path ~/.cmux/bin` and `~/.cache/.bun/bin`.
-7. Sources the first readable `~/.config/herdr/plugins/github/herdr-automatic-rename-*/shell/hook.fish`. This is herdr's automatic pane-rename hook ([herdr](../terminal/herdr.md)).
-8. A copy of the `_atuin_ai_question_mark` function that `atuin ai init fish` used to emit (atuin 18.21 removed that command), followed by `bind "?" _atuin_ai_question_mark`.
+7. A copy of the `_atuin_ai_question_mark` function that `atuin ai init fish` used to emit (atuin 18.21 removed that command), followed by `bind "?" _atuin_ai_question_mark`.
 
 ## Key bindings
 
