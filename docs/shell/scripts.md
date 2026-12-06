@@ -426,7 +426,7 @@ Reads lines on stdin and prints them newest-first by the mtime of each line's la
 omp-continue
 ```
 
-Runs `nvim +OmpContinue`: nvim restores this worktree/branch session, omp resumes this directory's latest session (`omp --continue`) in a pane below nvim (33% of its height) and takes the focus, and the treemux file tree opens at the window's right edge. The layout is nvim's `:OmpContinue` (`~/.config/nvim/lua/config/omp_term.lua`) and needs tmux; outside tmux it starts a new tmux session for it.
+Runs `nvim +OmpContinue!`: nvim restores this worktree/branch session, omp resumes this directory's latest session (`omp --continue`) in a pane below nvim (33% of its height) and takes the focus, and the treemux file tree opens at the window's right edge; as the last step the omp pane is zoomed (`prefix z` unzooms it). The layout is nvim's `:OmpContinue` (`~/.config/nvim/lua/config/omp_term.lua`; the bang adds the zoom, so workmux's `nvim +OmpContinue` stays unzoomed) and needs tmux; outside tmux it starts a new tmux session for it.
 
 **Launched by:** <kbd>ctrl-a</kbd> in fish.
 

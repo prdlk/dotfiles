@@ -190,7 +190,7 @@ The header comment says the file should stay empty, but it holds the following:
 | <kbd>ctrl-y</kbd> | `clip-last`: re-run the last command and copy its output |
 | <kbd>ctrl-o</kbd> | `_gho_bind`: `gho` (pick a ghq repo or Obsidian vault from the `ghq-repos` cable and cd into it), then repaint |
 | <kbd>ctrl-p</kbd> | `_pj_bind`: `pj`, the task runner on the `pj` cable ([Scripts](scripts.md#pj)), then repaint |
-| <kbd>ctrl-a</kbd> | `omp-continue`, then repaint: nvim restores this worktree's session with `omp --continue` in a pane below it and the treemux file tree on the right, in tmux ([Scripts](scripts.md#omp-continue)). zsh's <kbd>ctrl-a</kbd> runs [`omp-session`](scripts.md#omp-session) instead |
+| <kbd>ctrl-a</kbd> | `omp-continue`, then repaint: nvim restores this worktree's session with `omp --continue` in a pane below it and the treemux file tree on the right, in tmux, then zooms the omp pane ([Scripts](scripts.md#omp-continue)). zsh's <kbd>ctrl-a</kbd> runs [`omp-session`](scripts.md#omp-session) instead |
 | <kbd>ctrl-n</kbd> | `omp`, then repaint: always a new omp session |
 | <kbd>ctrl-w</kbd> | `atuin ai inline`: natural-language command overlay |
 | <kbd>ctrl-z</kbd> | `_jobs_bind`: with one background job, `fg` it; with several, pick one from the `jobs` cable ([television](../tools/television.md#jobs)) and `fg` that; with none, nothing. While a job holds the terminal, ctrl-z is still the tty's suspend, so the key toggles suspend and resume |
