@@ -17,6 +17,8 @@ The package half of `chezmoi update` and [`update`](../shell/scripts.md#update):
 
 `[misc]` keeps the run unattended: `assume_yes = true` answers yes to every package manager prompt (`pacman --noconfirm`, `omarchy update -y`), and `ask_retry = false` goes on after a failed step instead of asking; its summary lists every step's result. Only the sudo password is asked, at the start: switch to the `topgrade` window to type it (and, on the first run of a new major version, to confirm you read its breaking changes). The window ends with `topgrade: every step OK` or `topgrade: failed steps (exit N); see the summary above`, also as a tmux message and topgrade's own desktop notification, and stays open until Enter. A failed step no longer fails `chezmoi update`: its status is in the window.
 
+**Cooldown.** After a run where every step passed, `topgrade-window` records the time in `${XDG_STATE_HOME:-~/.local/state}/topgrade/last-ok` and skips any start within the next 6 hours (`TOPGRADE_COOLDOWN_HOURS`), printing `topgrade: skipped, every step passed N min ago`. A run with a failed step records nothing, so the next one always runs. `update --force`, `topgrade-window --force` or `TOPGRADE_FORCE=1 chezmoi update` run it anyway. topgrade itself has no such setting (checked against v18's config and changelog), so the cooldown lives in the launcher.
+
 To upgrade packages without pulling the dotfiles, run `topgrade` (or `topgrade-window`) directly; `chezmoi update --exclude=scripts` updates the dotfiles without it.
 
 The `cargo` step runs `cargo install-update -a` (from `cargo-update`, which uses `cargo-binstall`, both in `packages.shared.cargo`), so the crates update from prebuilt binaries where available.
@@ -42,7 +44,7 @@ The `cargo` step runs `cargo install-update -a` (from `cargo-update`, which uses
 | `yazi` | `ya pkg upgrade` rewrites `dot_config/yazi/package.toml`; bump plugin revisions there instead |
 | `mise` (Omarchy) | `omarchy update` already runs `mise up` |
 | `hyprpm` | no Hyprland plugins are installed; `hyprpm update` only failed |
-| `hermes_agent` (every host but goliath) | `~/.local/bin/hermes` there is the proxy to goliath's Hermes gateway; the real Hermes is updated on goliath |
+| `hermes_agent` | `hermes update` stays manual on every host: goliath runs the Hermes gateway, and elsewhere `~/.local/bin/hermes` only proxies to it |
 | `system` (macOS) | see above |
 
 Everything else is topgrade's default.

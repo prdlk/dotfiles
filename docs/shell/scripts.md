@@ -413,7 +413,8 @@ pj-palette's background task sessions (`@pj_task`) are left out. Sessions are ta
 ## topgrade-window
 
 ```sh
-topgrade-window   # start topgrade as below and return
+topgrade-window           # start topgrade as below and return
+topgrade-window --force   # the same, even within the cooldown
 ```
 
 Runs [topgrade](../tools/topgrade.md) in a tmux window of its own, so the shell that started it (`chezmoi update`, [`update`](#update)) is free again at once:
@@ -424,6 +425,8 @@ Runs [topgrade](../tools/topgrade.md) in a tmux window of its own, so the shell 
 | Outside tmux | A detached tmux session `topgrade` (`tmux attach -t topgrade`) |
 | No tmux | Inline on the terminal; without a terminal it warns and skips |
 
+**Cooldown.** After a run where every step passed it writes the time to `${XDG_STATE_HOME:-~/.local/state}/topgrade/last-ok`; a start within the next 6 hours (`TOPGRADE_COOLDOWN_HOURS`) is skipped with `topgrade: skipped, every step passed N min ago`. A failed run writes nothing. `--force` or `TOPGRADE_FORCE=1` runs it anyway.
+
 A `topgrade` window or session that is already there is left to finish. The window runs `topgrade`, then prints `topgrade: every step OK` or `topgrade: failed steps (exit N); see the summary above` (also as a tmux message; topgrade's own desktop notification fires too) and stays open until Enter. topgrade asks for the sudo password at its start: switch to the window to type it. Without topgrade installed it warns and exits 0.
 
 **Needs:** `topgrade`; `tmux` for the window.
@@ -433,7 +436,8 @@ A `topgrade` window or session that is already there is left to finish. The wind
 ## update
 
 ```sh
-update           # every layer, then topgrade, then reload
+update           # every layer, then topgrade (unless within its cooldown), then reload
+update --force   # the same, topgrade even within the cooldown
 update --apply   # apply every layer without pulling or upgrading, then reload
 update --list    # print "<command><TAB><source dir>" per layer
 ```
@@ -441,7 +445,7 @@ update --list    # print "<command><TAB><source dir>" per layer
 The one command for every update on this machine:
 
 1. **Every chezmoi layer**, in order: the dotfiles (`chezmoi`), then every `~/.local/bin/chezmoi-*` wrapper that runs `exec chezmoi` on a source of its own: `chezmoi-umbriel` (`~/.local/share/umbriel-desktop`) before `chezmoi-desktop` (the Omarchy [desktop layer](https://prad.codes/env/omarchy-desktop), `~/.local/share/omarchy-desktop`), since every desktop apply applies the Umbriel checkout as it is, then any other in name order. Per layer it runs `update --init --refresh-externals` when the source has a `.chezmoi.*.tmpl` (so the config is re-rendered from its template), else `update --refresh-externals`. It exports `UPDATE_DEFER_TOPGRADE=1`, so the dotfiles' [90-topgrade](../chezmoi/scripts.md#90-topgrade) does not start topgrade mid-way.
-2. **topgrade**, once every layer is applied, through [`topgrade-window`](#topgrade-window), so `update` returns without waiting for it.
+2. **topgrade**, once every layer is applied, through [`topgrade-window`](#topgrade-window), so `update` returns without waiting for it. It is skipped within 6 hours of a run where every step passed; `--force` exports `TOPGRADE_FORCE=1` to run it anyway.
 3. **Reload**: `tmux source-file ~/.config/tmux/tmux.conf` when a tmux server runs, and `pkill -USR2 -x ghostty` (Ghostty reloads its config on SIGUSR2, on Linux and macOS).
 
 With `--apply` it runs `init --apply` (or `apply` without a template) per layer instead, without pulling or upgrading, then reloads. A layer that fails is reported; the rest still run and the exit status is 1. The old `dotup` is removed by `.chezmoiremove`.
