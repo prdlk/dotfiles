@@ -33,11 +33,6 @@ key.txt.age
 {{-   end }}
 {{- end }}
 
-# free-router (the local freellmapi proxy) runs only on the Omarchy desktop.
-{{- if not (lookPath "omarchy") }}
-.config/free-router
-{{- end }}
-
 # ~/.local/bin/hermes proxies hermes to goliath; goliath runs the real one in
 # that same path, which the proxy must not replace.
 {{- if eq .chezmoi.hostname "goliath" }}

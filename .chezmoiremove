@@ -18,3 +18,9 @@
 .local/bin/yays
 .config/yazi.toml
 .config/bat/syntaxes/sublime-purescript-syntax
+{{- /* The Ghostty scripts moved to the Omarchy desktop layer, which writes them
+on Omarchy machines; elsewhere they are left over. */}}
+{{- if not (lookPath "omarchy") }}
+.local/bin/ghostty-ssh
+.local/bin/ghostty-tmux
+{{- end }}
