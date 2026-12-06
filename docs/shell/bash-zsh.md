@@ -18,7 +18,7 @@ bash and zsh are set up so a shell other than fish feels the same: the same alia
 
 ## Installation
 
-bash is part of the base system. zsh is in `.chezmoidata/packages.yaml` for Arch and Ubuntu (macOS ships it), alongside `starship`, `atuin`, and `zoxide`. `zsh-syntax-highlighting`, `eza` and `suvadu` (the `suv` history tool) are used when present but not installed by this repo.
+bash is part of the base system. zsh is in `.chezmoidata/packages.yaml` for Arch and Ubuntu (macOS ships it), alongside `zsh-syntax-highlighting`, `starship`, `atuin`, `zoxide` and `eza`. `suvadu` (the `suv` history tool) is used when present but not installed by this repo.
 
 ## ~/.bashrc
 

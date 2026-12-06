@@ -225,6 +225,8 @@ host-accent --tmux   # in tmux.conf: set @tab-active-fg/@tab-active-bg when star
 
 The accent of a remote host, matched by short name (up to the first dot). The known hosts are pinned so no two look alike, each under its ssh alias and its own hostname (what its tmux reports): goliath orange, prad-codes (srv748236) cyan, rsshub (srv933705) green, srv669808 yellow, srv751718 purple, srv910053 red. Any other host gets one of cyberdream's non-blue accents (orange, red, green, yellow, purple, cyan, magenta) by `cksum` of the short name, the same color from every machine. Blue stays local. PLATE is the accent mixed 20% into `#16181a` (tmux's active tab), GLASS 14% (the [Ghostty ssh window](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/ghostty.md#ssh-windows) background). `--tmux` does nothing unless `$SSH_CONNECTION` is set, and uses `$TMUX_HOST_ACCENT` ("ACCENT PLATE", passed by the connecting machine's [`ssh-tmux`](#ssh-tmux)) when that is set.
 
+The pinned hosts are not hardcoded: `dot_local/bin/executable_host-accent.tmpl` renders its case arms from `hosts` in `.chezmoidata/user.yaml`, and `.chezmoitemplates/host-accent` applies the same rule at apply time, which colours starship's user@host with this machine's accent ([user.yaml](../chezmoi/data.md#useryaml), [Starship](starship.md)). Add a host there, not in the script. Being a template, `~/.local/bin/host-accent` is a rendered copy.
+
 **Needs:** `cksum`; `tmux` for `--tmux`.
 
 ## mandible-pick

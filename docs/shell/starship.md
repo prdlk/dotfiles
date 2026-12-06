@@ -6,9 +6,9 @@ The cross-shell prompt: a minimal left prompt, a clock on the right, and ANSI co
 
 | Source (repo) | Target |
 | --- | --- |
-| `dot_config/starship.toml` | `~/.config/starship.toml` |
+| `dot_config/starship.toml.tmpl` | `~/.config/starship.toml` |
 
-The file is not a template and applies on every OS. `starship` is in `.chezmoidata/packages.yaml` (pacman, Homebrew, and mise on Ubuntu) and is installed by `.chezmoiscripts/run_onchange_before_10-packages.sh.tmpl` (or `15-tools` on Ubuntu).
+The file is a template, so `~/.config/starship.toml` is a rendered real file, not a symlink: edit the source, then `chezmoi apply`. It renders one value, this machine's accent from [`.chezmoitemplates/host-accent`](../chezmoi/data.md#useryaml), and applies on every OS. `starship` is in `.chezmoidata/packages.yaml` (pacman, Homebrew, and mise on Ubuntu) and is installed by `.chezmoiscripts/run_onchange_before_10-packages.sh.tmpl` (or `15-tools` on Ubuntu).
 
 ## Shell integration
 
@@ -43,12 +43,13 @@ $character"""
 right_format = """$time"""
 ```
 
-The left prompt is a single line with no line break before `$character`. Only the nine listed modules can appear; every other starship module is left out of `format`. `$username` and `$hostname` keep their defaults, so they appear only over SSH or as root.
+The left prompt is a single line with no line break before `$character`. Only the nine listed modules can appear; every other starship module is left out of `format`. `$username` and `$hostname` appear only over SSH or as root, in `bold <accent>`: `[username] style_user` and `[hostname] style` are this machine's host accent, so user@host over ssh has the colour of that host's Ghostty ssh window and remote tmux tabs ([`host-accent`](scripts.md#host-accent)).
 
 ## Modules
 
 | Module | Format | Style | Notes |
 | --- | --- | --- | --- |
+| `username`, `hostname` | default | `bold <this machine's accent>` | Rendered from `.chezmoidata/user.yaml` `hosts` |
 | `directory` | default | `blue` | |
 | `git_branch` | `[$branch]($style)` | `bright-black` | Branch name only, no symbol or "on" |
 | `git_state` | `\([$state( $progress_current/$progress_total)]($style)\) ` | `bright-black` | For example `(REBASING 2/5)` |
@@ -74,7 +75,7 @@ fish runs in vi mode ([key bindings](fish.md#key-bindings)), so `vimcmd_symbol` 
 
 ## Colors
 
-There is no `palette`. Every module style is an ANSI color name, so the prompt draws with the terminal's 16 colors (`purple` is ANSI 5, `bright-black` ANSI 8). On Omarchy those colors come from the active theme's `colors.toml`: Ghostty includes the generated `ghostty.conf` ([Ghostty](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/ghostty.md)), and Omarchy sends the same palette into running tmux panes. A theme switch therefore recolors the prompt with no edit here. Elsewhere, Ghostty's `cyberdream` theme supplies them.
+There is no `palette`. Every module style but `username`/`hostname` (the host accent, a fixed hex) is an ANSI color name, so the prompt draws with the terminal's 16 colors (`purple` is ANSI 5, `bright-black` ANSI 8). On Omarchy those colors come from the active theme's `colors.toml`: Ghostty includes the generated `ghostty.conf` ([Ghostty](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/ghostty.md)), and Omarchy sends the same palette into running tmux panes. A theme switch therefore recolors the prompt with no edit here. Elsewhere, the terminal's own theme supplies them.
 
 | Name | cyberdream | Hazy Peak | Used by |
 | --- | --- | --- | --- |

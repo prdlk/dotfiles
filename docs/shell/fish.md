@@ -54,7 +54,7 @@ Runs for every shell, including non-interactive ones, so scripts get the same `P
 | Variable | Value |
 | --- | --- |
 | `fish_greeting` | empty (no greeting) |
-| `FISH_BOTTOM_PROMPT` | `0` unless inherited. `1` pins the prompt to the bottom row |
+| `FISH_BOTTOM_PROMPT` | `1` (`set -g`, not exported, so it never leaks into programs or the session) unless inherited: `FISH_BOTTOM_PROMPT=0 fish` opts out. `1` pins the prompt to the bottom row |
 | `HSA_OVERRIDE_GFX_VERSION` | `11.5.0` (ROCm) |
 | `ROCR_VISIBLE_DEVICES`, `HIP_VISIBLE_DEVICES` | `0` |
 | `__EGL_VENDOR_LIBRARY_FILENAMES`, `VK_DRIVER_FILES` | Mesa's `50_mesa.json` and RADV's `radeon_icd.json`, only when `/dev/dri/by-path/pci-0000:c4:00.0-render` (the Strix Halo iGPU) exists. Keeps the session off the compute-only eGPU |
@@ -66,7 +66,7 @@ Runs for every shell, including non-interactive ones, so scripts get the same `P
 | `GITEA_LOGIN` | `prad.codes` |
 | `GITLAB_HOST` | `git.sonr.org` |
 | `GITHUB_TOKEN` | `gh auth token`, unless already set and only if `gh` is logged in. The token is kept in `$XDG_RUNTIME_DIR/fish-gh-token` (tmpfs, mode 600, cleared at logout) with the mtime of gh's `hosts.yml`, so later shells skip the 20-40 ms `gh` call until a `gh auth` login, logout or switch rewrites that file |
-| `FREE_ROUTER_PORT`, `FREE_ROUTER_API_KEY` | each `KEY=VALUE` line of `~/.config/free-router/env`, if it exists. The file comes from the [desktop layer](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/free-router.md), so it only exists on Omarchy machines |
+| `FREE_ROUTER_PORT`, `FREE_ROUTER_API_KEY` | each `KEY=VALUE` line of `~/.config/free-router/env`, if it exists. The file is age-encrypted in the [desktop layer](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/free-router.md), not here, so it only exists on Omarchy machines |
 | `EDITOR`, `VISUAL` | `nvim` |
 | `BROWSER` | `/usr/bin/brave-origin` if that binary exists |
 | `CHROME_EXECUTABLE` | `/usr/bin/chromium` if it exists |
@@ -152,7 +152,7 @@ Interactive shells only (scripts return at the top). It holds the prompt and his
 
 1. **Vi mode.** `set -g fish_key_bindings fish_vi_key_bindings`, before the first prompt, so fish loads the vi bindings once and then runs `fish_user_key_bindings` on top.
 2. **Starship with transient prompt.** `starship_transient_prompt_func` renders `starship module character` and `starship_transient_rprompt_func` renders `starship module time`. Then `starship init fish --print-full-init` is sourced through the [init cache](#startup-speed) and `enable_transience` runs, so past prompts collapse to `❯` with the time on the right. See [Starship](starship.md).
-3. **Bottom-pinned prompt.** With `FISH_BOTTOM_PROMPT=1`, `printf '\e[%d;1H' $LINES` moves the cursor to the last row. `10-env.fish` sets `0`, so the prompt stays at the top unless you export `FISH_BOTTOM_PROMPT=1`.
+3. **Bottom-pinned prompt.** With `FISH_BOTTOM_PROMPT=1`, `printf '\e[%d;1H' $LINES` moves the cursor to the last row. `10-env.fish` sets `1` by default, so the prompt sits at the bottom; start fish with `FISH_BOTTOM_PROMPT=0` to keep it at the top.
 4. **atuin.** `ATUIN_SESSION` is set first by `_atuin_uuid` (under the same condition atuin's init uses), then `atuin init fish` is sourced through the init cache. See [atuin](atuin.md).
 5. `bind "?" _atuin_ai_question_mark`: the binding `atuin ai init fish` used to emit (atuin 18.21 removed that command); the function is `functions/_atuin_ai_question_mark.fish`.
 
@@ -270,7 +270,7 @@ Every file in `functions/` is autoloaded by name. Only helpers that must change 
 | `_tv_inline` | `tv $argv --inline`, then moves the cursor up one line on `/dev/tty` |
 | `c` | `clear` with no argument, `cd <dir>` with one |
 | `cd` | `builtin cd`. If that fails, `zoxide query` the argument. Every successful cd is recorded with `zoxide add` |
-| `clear` | Prints `ESC[2J ESC[3J ESC[1;1H` to clear the screen and kitty scrollback, then re-pins the prompt if `FISH_BOTTOM_PROMPT=1`. Falls back to `command clear` when not interactive |
+| `clear` | Prints `ESC[2J ESC[3J ESC[1;1H` to clear the screen and kitty scrollback, then re-pins the prompt with `printf` (not `tput`) if `FISH_BOTTOM_PROMPT=1`. Falls back to `command clear` when not interactive |
 | `clip-last` | Re-runs `$history[1]`, pipes the output to `cpy`, and sends a `notify-send` notification |
 | `fish_title` | Terminal title: `prompt_pwd`, or `<host (10 chars)>:<pwd>` over SSH |
 | `fish_user_key_bindings` | The custom binds above, on top of vi mode |

@@ -26,7 +26,7 @@ See [Updating](#updating) and [Scripts](chezmoi/scripts.md).
 
 2. **Master password**
 
-   Secrets (SSH keys, `secrets.fish`, free-router's env) are age-encrypted in the repo. Their key, `key.txt.age`, is committed encrypted with the master password, and `chezmoi init` asks for that password first (three tries), writing the key to `~/.config/chezmoi/key.txt`. Press enter instead to skip the secrets: they are then left out of the apply. Nothing needs copying between machines. See [Master password](chezmoi/config.md#master-password).
+   Secrets (SSH keys, `secrets.fish`) are age-encrypted in the repo. Their key, `key.txt.age`, is committed encrypted with the master password, and `chezmoi init` asks for that password first (three tries), writing the key to `~/.config/chezmoi/key.txt`. Press enter instead to skip the secrets: they are then left out of the apply. Nothing needs copying between machines; the desktop layer encrypts free-router's env to the same key. See [Master password](chezmoi/config.md#master-password).
 
 3. **GitHub credentials (all OSes)**
 

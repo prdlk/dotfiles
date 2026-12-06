@@ -15,7 +15,7 @@ The package half of `chezmoi update`: after the pulled dotfiles are applied, top
 
 `chezmoi update` pulls the source, applies it, and then `.chezmoiscripts/run_after_90-topgrade.sh` runs `topgrade`. The script checks `CHEZMOI_COMMAND`, so a plain `chezmoi apply` (and `dotup --apply`, `dotsync`) never upgrades packages. [`dotup`](../shell/scripts.md#dotup) runs `chezmoi update` for the dotfiles layer, so it upgrades packages once, before it updates the desktop layers.
 
-topgrade asks things (sudo, what to do after a failed step, and on the first run of a new major version whether you have read its breaking changes), so the script runs it on the terminal. Without a terminal, or without topgrade installed, it prints a warning and the update still succeeds. A failed topgrade fails `chezmoi update`.
+topgrade asks for sudo, and on the first run of a new major version whether you have read its breaking changes, so the script runs it on the terminal. `ask_retry = false` (`[misc]`) keeps it from asking after a failed step: it goes on to the end and its summary lists every step's result. The script then prints `chezmoi update: topgrade finished, every step OK` or `chezmoi update: topgrade finished with failed steps (exit N); see its summary above` and exits with topgrade's status, so a failed step makes `chezmoi update` exit 1 after everything else has run. Without a terminal, or without topgrade installed, it prints a warning and the update still succeeds.
 
 To upgrade packages without pulling the dotfiles, run `topgrade` directly; `chezmoi update --exclude=scripts` updates the dotfiles without it.
 
@@ -33,7 +33,7 @@ To upgrade packages without pulling the dotfiles, run `topgrade` directly; `chez
 | Step | Why |
 | --- | --- |
 | `chezmoi` | `chezmoi update` is what runs topgrade |
-| `git_repos` | the git checkouts in `$HOME` are chezmoi externals, refreshed by chezmoi |
+| `git_repos` | the git checkouts in `$HOME` are chezmoi externals, synced by `chezmoi update`'s [05-externals](../chezmoi/scripts.md#05-externals) |
 | `containers` | would pull `:latest` for every local image |
 | `self_update` | topgrade comes from the package manager |
 | `uv`, `typst` | their self-update would overwrite mise's installs; mise upgrades them (this also skips `uv tool upgrade`) |

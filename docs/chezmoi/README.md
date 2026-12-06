@@ -18,6 +18,8 @@ The repo is a [chezmoi](https://chezmoi.io) source directory at `~/.local/share/
 ```text
 .chezmoi.toml.tmpl
 .chezmoitemplates/
+  github-access
+  host-accent
   os-family
 .chezmoidata/
   aliases.yaml
@@ -55,7 +57,7 @@ dot_config/
   lazydocker/
   lazygit/
   shell/
-  starship.toml
+  starship.toml.tmpl
   television/
   tmux/
   tmux-palette/

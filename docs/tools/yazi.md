@@ -10,7 +10,7 @@ Yazi file manager config — layout, openers, bat previews, keymap, plugins, fla
 | Target | `~/.config/yazi/` |
 | Files | `yazi.toml`, `keymap.toml`, `init.lua`, `package.toml`, `theme.toml`, `vfs.toml`, `flavors/{cyberdream,cherry-blossom,ii-auto}.yazi/`, `plugins/bunny.yazi/` (vendored) |
 | Helper | `dot_local/bin/executable_yazi-nvim-open` → `~/.local/bin/yazi-nvim-open` |
-| Packages | `yazi` and `unzip`; the preview backends (`ffmpeg`, `ffmpegthumbnailer`, `poppler`, `resvg`, `imagemagick`, `7zip`) are not installed by this repo |
+| Packages | `yazi` and `unzip`, plus the preview backends `ffmpeg`, `7zip`, `poppler`, `resvg`, `imagemagick` (not on Ubuntu: noble ships ImageMagick 6, yazi calls `magick`) and the `play` opener `mpv`, all in `.chezmoidata/packages.yaml`. `ffmpegthumbnailer` and the `leaf` opener are not installed by this repo |
 | Plugins | `.chezmoiscripts/run_onchange_after_35-yazi-plugins.sh.tmpl` → `ya pkg install` |
 
 Every file is a symlink into the source tree, so edits apply without `chezmoi apply`. The directory itself is real: plugins installed by `ya pkg install` live beside the links, unmanaged.
@@ -118,7 +118,7 @@ All bindings in `keymap.toml` are `[[mgr.prepend_keymap]]` entries, so they take
 | <kbd>Ctrl</kbd>+<kbd>v</kbd> | `yazi-nvim-open vsplit` on the selection (inside an nvim terminal only) |
 | <kbd>Ctrl</kbd>+<kbd>x</kbd> | `yazi-nvim-open split` on the selection (inside an nvim terminal only) |
 
-The `tv` plugin shells out to [television](https://github.com/alexpasmantier/television), which is not in `packages.yaml`.
+The `tv` plugin shells out to [television](television.md), which `packages.yaml` installs.
 
 ### Files and session
 
