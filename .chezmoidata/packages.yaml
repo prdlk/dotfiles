@@ -76,12 +76,18 @@ packages:
       - davidraviv/gh-clean-branches
       - prdlk/gh-commit
       - dlvhdr/gh-dash
-    # cargo installs (run_onchange_after_15-tools, after rustup), every OS:
-    # the palette's mandible and ytunnel items, tmux's prefix E
+    # cargo installs (run_onchange_after_15-tools, after rustup, through
+    # cargo-binstall), every OS except the slim install
     cargo:
+      # topgrade's cargo step: `cargo install-update -a`, which uses binstall
+      - cargo-binstall
+      - cargo-update
+      # the palette's mandible and ytunnel items, tmux's prefix E
       - mandible
       - ytunnel
       - tmux-expose
+      # lazygit's livediff custom command
+      - livediff
     # global mise tools on every OS: `mise use -g <tool>`
     # (run_onchange_after_15-tools). Registry short names where mise has one
     # (`mise registry <tool>`), else a backend spec; written to
