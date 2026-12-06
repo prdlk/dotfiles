@@ -38,9 +38,15 @@ if ! command -v cargo >/dev/null 2>&1; then
     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path
 fi
 
+# cargo-binstall first, from its release binary: the crates below then come as
+# prebuilt binaries where one exists (falling back to a source build), and
+# cargo-update (topgrade's cargo step) uses it for upgrades too.
+if ! command -v cargo-binstall >/dev/null 2>&1; then
+    curl -L --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/cargo-bins/cargo-binstall/main/install-from-binstall-release.sh | bash
+fi
 installed=$(cargo install --list | awk '/^[^ ]/{print $1}')
 {{ range .packages.shared.cargo -}}
-echo "$installed" | grep -qx {{ . | quote }} || cargo install --locked {{ . | quote }}
+echo "$installed" | grep -qx {{ . | quote }} || cargo binstall --no-confirm --locked --disable-telemetry {{ . | quote }}
 {{ end }}
 {{- end }}
 {{- if $mise }}
