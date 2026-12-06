@@ -2,7 +2,4 @@
 # credentials (.chezmoitemplates/github-access); elsewhere (the servers)
 # .chezmoiignore.tmpl leaves them out and 05-externals skips them.
 privateExternals:
-  - .config/kitty
-  - .config/television
-  - .config/yazi
   - .omp

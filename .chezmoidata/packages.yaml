@@ -1,9 +1,10 @@
 packages:
-  # Only what tmux (tpm and its plugins, the palette and the bindings), Neovim
-  # and the shell setup around them need, plus what the install scripts
-  # themselves use. Everything here is installed; there is no picker. Configs
-  # may still mention other tools (an alias, a fish function): those are left
-  # to install by hand.
+  # Every tool this repo configures (tmux and its palette, Neovim, the
+  # shells, yazi, television, atuin, lazygit, …), everything those configs
+  # call from aliases, key bindings, palette items and openers, plus what the
+  # install scripts themselves use. Everything here is installed by
+  # `chezmoi apply`; there is no picker. Optional extras a config only offers
+  # (television channels for docker, cargo, brew, …) are not listed.
   #
   # One entry per package: how each OS installs it
   # (.chezmoiscripts/run_onchange_before_10-packages.sh.tmpl, and
@@ -26,14 +27,16 @@ packages:
     # shells tmux starts (the login shell) and their prompt and history
     - {arch: fish, brew: fish, apt: fish} # Ubuntu: ppa:fish-shell/release-4 (noble's archive has 3.7)
     - {arch: zsh, apt: zsh} # macOS ships zsh
+    - {arch: zsh-syntax-highlighting, brew: zsh-syntax-highlighting, apt: zsh-syntax-highlighting} # sourced last in ~/.zshrc
     - {arch: starship, brew: starship, mise: starship}
     - {arch: atuin, brew: atuin, mise: atuin} # also the palette's Shell History
     - {arch: zoxide, brew: zoxide, apt: zoxide} # the shells' cd
+    - {arch: eza, brew: eza, apt: eza} # the interactive `ls` alias; ghq-repos channel preview
+    - {arch: micro, brew: micro, apt: micro} # the `sm` alias
+    - {arch: helix} # the `hx` alias calls `helix`, Arch's name for it (Homebrew and mise install `hx`)
     # the editor and the multiplexer
     - {arch: neovim, brew: neovim, mise: "aqua:neovim/neovim"}
     - {arch: tmux, brew: tmux, mise: tmux} # noble's 3.4 rejects tmux.conf's extended-keys-format (3.5+); mise: static tmux/tmux-builds
-    - {arch: ghostty, cask: ghostty} # the tmux host terminal (ghostty-tmux); no Ubuntu 24.04 package
-    - {arch: sound-theme-freedesktop} # bell.oga: Ghostty's bell-audio-path
     - {arch: ttf-victor-mono-nerd, cask: font-victor-mono-nerd-font} # glyphs in tmux and nvim; Ubuntu: nerd-fonts release in 10-packages
     # Neovim's pickers, Mason and its TUI terminals; tmux's bindings and palette
     - {arch: ripgrep, brew: ripgrep, apt: ripgrep}
@@ -44,6 +47,13 @@ packages:
     - {arch: lazygit, brew: lazygit, mise: lazygit}
     - {arch: lazydocker, brew: lazydocker, mise: lazydocker}
     - {arch: yazi, brew: yazi, mise: yazi}
+    # yazi's previewers (video, archives, PDF, SVG, fonts and HEIC) and its `play` opener
+    - {arch: ffmpeg, brew: ffmpeg, apt: ffmpeg}
+    - {arch: 7zip, brew: sevenzip, apt: 7zip}
+    - {arch: poppler, brew: poppler, apt: poppler-utils}
+    - {arch: resvg, brew: resvg, mise: "aqua:linebender/resvg"} # not in noble
+    - {arch: imagemagick, brew: imagemagick} # yazi calls `magick` (ImageMagick 7); noble ships 6
+    - {arch: mpv, brew: mpv, apt: mpv}
     - {arch: btop, brew: btop, apt: btop}
     - {arch: television, brew: television, mise: television}
     - {arch: serie, brew: serie, mise: "aqua:lusingander/serie"} # television's ghq-repos channel
@@ -58,6 +68,8 @@ packages:
     - {arch: git-delta, brew: git-delta, apt: git-delta}
     - {arch: diffnav, brew: diffnav, mise: "aqua:dlvhdr/diffnav"}
     - {arch: gitea-cli, brew: gitea-cli} # `gt`; no apt package or mise spec, on Ubuntu use upstream's install script
+    # chezmoi update's package upgrade (.chezmoiscripts/run_after_90-topgrade.sh)
+    - {aur: topgrade, brew: topgrade, mise: topgrade}
   shared:
     # lazygit's keys: gh commit, gh dash, gh clean-branches
     gh_extensions:

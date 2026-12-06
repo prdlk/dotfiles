@@ -1,6 +1,8 @@
+# omp agent config and the global agent instructions. Private: cloned only with
+# GitHub HTTPS credentials (.chezmoidata/externals.yaml). Synced by every
+# `chezmoi update`, like the externals in .chezmoiexternal.toml.
 [".omp"]
     type = "git-repo"
     url = "https://github.com/prdlk/omp.git"
-    refreshPeriod = "168h"
     [".omp".pull]
         args = ["--ff-only", "--no-rebase"]

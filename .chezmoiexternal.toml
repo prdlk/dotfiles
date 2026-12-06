@@ -1,13 +1,16 @@
 # External content — cloned/downloaded by chezmoi, not stored in this repo.
+#
+# No refreshPeriod anywhere: `chezmoi apply` clones a missing external and
+# never pulls; `chezmoi update` pulls every one (.chezmoiscripts/
+# run_before_05-externals.sh.tmpl), so all machines sync at the same moment.
+# --ff-only leaves a diverged local checkout where it is (commit and push
+# there first).
 
 # Neovim config lives in its own repo (the omp pane's 33% split, buffer
-# bindings, …). refreshPeriod: every machine fast-forwards it at most 8h
-# apart, so goliath and the laptops run the same config; --ff-only leaves a
-# diverged local checkout where it is (commit and push there first).
+# bindings, …).
 [".config/nvim"]
     type = "git-repo"
     url = "https://github.com/prdlk/nvim.git"
-    refreshPeriod = "8h"
     [".config/nvim".pull]
         args = ["--ff-only", "--no-rebase"]
 
@@ -22,19 +25,16 @@
 
 # The prdlk forks among the tmux plugins carry behavior tmux.conf relies on
 # (treemux: the full-height sidebar and its '15%' width; tmux-palette: the
-# custom palettes' query item), so they are externals too, refreshed like nvim
-# to keep every machine on the same commit. tpm finds them where it would have
-# cloned them.
+# custom palettes' query item), so they are externals too, to keep every
+# machine on the same commit. tpm finds them where it would have cloned them.
 [".config/tmux/plugins/treemux"]
     type = "git-repo"
     url = "https://github.com/prdlk/treemux.git"
-    refreshPeriod = "8h"
     [".config/tmux/plugins/treemux".pull]
         args = ["--ff-only", "--no-rebase"]
 
 [".config/tmux/plugins/tmux-palette-plugin"]
     type = "git-repo"
     url = "https://github.com/prdlk/tmux-palette-plugin.git"
-    refreshPeriod = "8h"
     [".config/tmux/plugins/tmux-palette-plugin".pull]
         args = ["--ff-only", "--no-rebase"]
