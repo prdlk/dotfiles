@@ -21,12 +21,13 @@ ask_retry = false
 #   self_update  topgrade comes from the package manager
 #   uv, typst    self-updates that would overwrite mise's installs (mise upgrades them)
 #   yazi         `ya pkg upgrade` rewrites dot_config/yazi/package.toml; bump plugins there
+#   hyprpm       no Hyprland plugins are installed, so `hyprpm update` only fails
 {{- if $omarchy }}
 #   mise         `omarchy update` already runs `mise up`
 {{- else if eq $family "darwin" }}
 #   system       macOS updates (softwareupdate) stay manual; brew upgrades packages
 {{- end }}
-disable = ["chezmoi", "git_repos", "containers", "self_update", "uv", "typst", "yazi"{{ if $omarchy }}, "mise"{{ else if eq $family "darwin" }}, "system"{{ end }}]
+disable = ["chezmoi", "git_repos", "containers", "self_update", "uv", "typst", "yazi", "hyprpm"{{ if $omarchy }}, "mise"{{ else if eq $family "darwin" }}, "system"{{ end }}]
 {{- if $omarchy }}
 
 # `omarchy update` goes last: it ends by offering a reboot when the kernel
