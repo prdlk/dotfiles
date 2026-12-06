@@ -1,11 +1,10 @@
 # Environment — non-secret. Secrets live in conf.d/secrets.fish (age-encrypted in the dotfiles).
 set -g fish_greeting
 
-# Bottom-pinned prompt (config.fish + functions/clear.fish): 1, the default,
-# pins the prompt to the bottom row of the terminal; 0 keeps it at the top.
-# An inherited value wins, so `FISH_BOTTOM_PROMPT=0 fish` opts out; not
-# exported, so the default never leaks into the session or child shells.
-set -q FISH_BOTTOM_PROMPT; or set -g FISH_BOTTOM_PROMPT 1
+# Bottom-pinned prompt toggle (config.fish + functions/clear.fish).
+# 1 = pin prompt to the bottom of the terminal, 0 = default top prompt.
+# Respects an inherited value, so `FISH_BOTTOM_PROMPT=1 fish` opts in.
+set -q FISH_BOTTOM_PROMPT; or set -gx FISH_BOTTOM_PROMPT 0
 
 # GPU (ROCm / HIP) — used by ML scripts, so set unconditionally.
 set -gx HSA_OVERRIDE_GFX_VERSION 11.5.0
