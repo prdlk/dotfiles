@@ -11,8 +11,11 @@
 
 [misc]
 # Keep going after a failed step instead of asking what to do; the summary at
-# the end lists every step's result.
+# the end lists every step's result. Answer yes to every package manager's
+# prompt (pacman --noconfirm, `omarchy update -y`, …): the run needs no input
+# but the sudo password at its start.
 ask_retry = false
+assume_yes = true
 
 # Steps that are not topgrade's job here:
 #   chezmoi      `chezmoi update` is what runs topgrade
