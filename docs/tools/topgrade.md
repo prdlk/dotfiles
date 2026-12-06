@@ -42,6 +42,7 @@ The `cargo` step runs `cargo install-update -a` (from `cargo-update`, which uses
 | `yazi` | `ya pkg upgrade` rewrites `dot_config/yazi/package.toml`; bump plugin revisions there instead |
 | `mise` (Omarchy) | `omarchy update` already runs `mise up` |
 | `hyprpm` | no Hyprland plugins are installed; `hyprpm update` only failed |
+| `hermes_agent` (every host but goliath) | `~/.local/bin/hermes` there is the proxy to goliath's Hermes gateway; the real Hermes is updated on goliath |
 | `system` (macOS) | see above |
 
 Everything else is topgrade's default.
