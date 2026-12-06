@@ -6,19 +6,23 @@
 #                                workmux tracks in this tmux server (waiting,
 #                                then done, then working), the worktrees of the
 #                                active pane's repo with Close/Merge/Remove
-#                                items, New from a prompt, and the dashboard,
-#                                sidebar and last-done tools
+#                                items, New from a branch name, and the
+#                                dashboard, sidebar and last-done tools
 #   workmux-palette --add BRANCH the palette's query item (what was typed):
-#                                `workmux add BRANCH` in the active pane's repo
-#   workmux-palette --prompt     the New item's popup body: `gum write` the
-#                                task (enter submits, ctrl+j newline, esc
-#                                cancels), then `workmux add -A -p TASK`
+#                                `workmux add -l shell BRANCH` in the active
+#                                pane's repo
+#   workmux-palette --new        the New item's popup body: `gum input` the
+#                                branch name (enter creates, esc cancels),
+#                                then `workmux add -l shell BRANCH`
 #   workmux-palette --popup DIR CMD…
 #                                run CMD… in DIR in a popup that closes when it
 #                                succeeds and waits for a key when it fails
 #   workmux-palette --do DIR CMD…
 #                                run CMD… in DIR; a failure shows its last
 #                                output line as a tmux message
+#
+# Both adds use the `shell` layout from workmux's config.yaml: the session
+# opens on a plain fish shell, without the nvim/omp/treemux layout.
 #
 # Lifecycle commands (add, merge, remove) run in a popup: they print hook
 # output and may ask y/n (remove with unmerged commits). Open and close are
@@ -55,16 +59,14 @@ case ${1-} in
     ;;
 --add)
     cwd=$(tmux display -p '#{pane_current_path}')
-    exec "$self" --popup "$cwd" workmux add "$2"
+    exec "$self" --popup "$cwd" workmux add -l shell "$2"
     ;;
---prompt)
-    # The branch name comes from omp under auto_name in workmux's config.yaml.
-    task=$(gum write --width 0 --height 8 \
-        --header "New worktree in ${PWD##*/}: describe the task (enter submits, ctrl+j newline, esc cancels)" \
-        --placeholder "What should the agent do?") || exit 0
-    [ -n "${task//[[:space:]]/}" ] || exit 0
-    printf '→ naming the branch…\n'
-    exec workmux add -A -p "$task"
+--new)
+    branch=$(gum input --header "New worktree in ${PWD##*/}: branch name (enter creates, esc cancels)" \
+        --placeholder "branch-name") || exit 0
+    read -r branch <<<"$branch"
+    [ -n "$branch" ] || exit 0
+    exec workmux add -l shell "$branch"
     ;;
 esac
 
@@ -103,9 +105,9 @@ workmux status --all --json 2>/dev/null | jq --arg self "$self" --arg home "$HOM
           action: run("--do"; ["workmux", "open", .handle])}
          + (if .is_open then {iconColor: "#5eff6c"} else {} end)),
       (if $root == "" then empty else
-        {category: "New", icon: "\uf067", title: "New worktree from a prompt",
-         description: "type the task (gum write); omp names the branch · \($repo)",
-         aliases: ["add", "prompt"], action: run("--popup"; [$self, "--prompt"])}
+        {category: "New", icon: "\uf067", title: "New worktree",
+         description: "type a branch name; opens a plain fish session · \($repo)",
+         aliases: ["add", "branch"], action: run("--popup"; [$self, "--new"])}
        end),
       {category: "Workmux", icon: "\uf0e4", title: "Dashboard", description: "agents and worktrees TUI in a new tab",
        shortcut: "Ctrl+Shift+A", aliases: ["dash"],
