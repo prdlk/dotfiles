@@ -1,10 +1,10 @@
 #!/bin/sh
 # The accent colour of a remote host, so a tmux or a Ghostty window on another
 # machine never passes for a local one. Blue (#5ea1ff) stays the local
-# accent; every other host gets one of cyberdream's other accents. The hosts
-# below are pinned so no two look alike (each under its ssh alias and its own
-# hostname, which its tmux reports); any other host is hashed onto the list
-# by its short name, the same colour from every machine.
+# accent; every other host gets one of cyberdream's other accents. The pinned
+# hosts come from .chezmoidata/user.yaml (`hosts`, rendered below), the same
+# data starship colours its user@host segment with; any other host is hashed
+# onto the list by its short name, the same colour from every machine.
 #
 #   host-accent HOST     print "ACCENT PLATE GLASS" for HOST: the accent, the
 #                        tmux tab plate (accent mixed 20% into cyberdream's
@@ -40,12 +40,9 @@ esac
 host=${host%%.*}
 
 case $host in
-goliath) accent=ffbd5e ;;                # orange
-prad-codes | srv748236) accent=5ef1ff ;; # cyan
-rsshub | srv933705) accent=5eff6c ;;     # green
-srv669808) accent=f1ff5e ;;              # yellow
-srv751718) accent=bd5eff ;;              # purple
-srv910053) accent=ff6e5e ;;              # red
+{{- range $host, $accent := .hosts }}
+{{ $host }}) accent={{ trimPrefix "#" $accent }} ;;
+{{- end }}
 *)
     # cyberdream's accents but blue: orange, red, green, yellow, purple, cyan, magenta
     set -- ffbd5e ff6e5e 5eff6c f1ff5e bd5eff 5ef1ff ff5ef1
