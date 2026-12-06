@@ -7,7 +7,7 @@
     "icon": "",
     "category": "New",
     "title": "{}",
-    "description": "new worktree and session for branch {} in this repo",
+    "description": "new worktree and plain shell session for branch {} in this repo",
     "action": { "shell": "~/.local/bin/workmux-palette --add {}" }
   }
 }
