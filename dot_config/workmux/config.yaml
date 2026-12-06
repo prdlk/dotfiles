@@ -1,9 +1,10 @@
 # workmux global config (https://workmux.dev). One tmux session per worktree,
 # laid out like fish's omp-continue: nvim with omp (focused) below it and
 # the treemux file tree at the window's right edge; the agent sidebar
-# (prefix W) opens on the left. Start work from the Workmux palette (prefix
-# w, or ctrl+space → Workmux; ~/.local/bin/workmux-palette) or `workmux add
-# <branch>` in a repo. A .workmux.yaml in a repo overrides any of this.
+# (prefix W) opens on the left. Start work with `workmux add <branch>` in a
+# repo; the Workmux palette (prefix w, or ctrl+space → Workmux;
+# ~/.local/bin/workmux-palette) adds with the plain `shell` layout below.
+# A .workmux.yaml in a repo overrides any of this.
 
 nerdfont: true
 
@@ -21,9 +22,9 @@ base_branch: auto
 # omp gets the prompt (-p/-P/-e) and names branches for `add -A`.
 agent: omp
 
-# `add -A` (the palette's New item) asks omp for the branch name. The name is
-# the worktree dir, the session <repo>/<name> in the 30-column status-left
-# pill, and the tab label (cut at 27), so keep it to ~16 characters.
+# `workmux add -A` asks omp for the branch name. The name is the worktree
+# dir, the session <repo>/<name> in the 30-column status-left pill, and the
+# tab label (cut at 27), so keep it to ~16 characters.
 auto_name:
   system_prompt: |
     Generate a git branch name for the task below. It is shown in narrow
@@ -73,6 +74,14 @@ windows:
       - command: <agent>
         split: vertical
         percentage: 33
+
+# `workmux add -l shell` (the palette's New item and typed branch): one
+# pane, tmux's default-command (the login shell, fish), so no nvim, omp or
+# treemux. A layout's panes replace the windows above for that worktree.
+layouts:
+  shell:
+    panes:
+      - focus: true
 
 # The agent sidebar (prefix W, on the left): 15% of the window, as wide as
 # the treemux tree at the right edge.
