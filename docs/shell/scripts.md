@@ -459,7 +459,7 @@ With `--apply` it runs `init --apply` (or `apply` without a template) per layer 
 ```sh
 workmux-palette
 workmux-palette --add BRANCH
-workmux-palette --prompt
+workmux-palette --new
 workmux-palette --popup DIR CMD…
 workmux-palette --do DIR CMD…
 ```
@@ -472,15 +472,17 @@ With no arguments it prints palette items as JSON, grouped by category:
 | --- | --- | --- |
 | Agents | Every agent `workmux status --all --json` tracks in this tmux server: waiting (yellow), done (green), working (blue), then idle, most recent first. Title `<repo>/<handle>`, description status, time since the change, and the pane title | `switch-client` to the agent's pane |
 | Worktrees: `<repo>` | The active pane's repo's worktrees (`workmux list --json`, main checkout left out): branch, open/closed, dirty, path. Open ones are green | `workmux open` (starts the session if closed) |
-| New | **New worktree from a prompt**, when the pane is in a repo | `--prompt` in a popup: `gum write` for the task, then `workmux add -A -p TASK` (omp names the branch, see [workmux](../tools/workmux.md#branch-names)) |
+| New | **New worktree**, when the pane is in a repo | `--new` in a popup: `gum input` for the branch name, then `workmux add -l shell BRANCH` |
 | Workmux | **Dashboard** (new tab; also tmux `prefix S`, Ghostty <kbd>ctrl+shift+a</kbd>), **Sidebar** (toggle, on the left; also tmux `prefix W`, Ghostty <kbd>ctrl+shift+s</kbd>), **Last done** (`workmux last-done`) | |
 | Close | One per open worktree | `workmux close`: ends the session, keeps worktree and branch |
 | Merge | One per worktree | `workmux merge` in a popup |
 | Remove | One per worktree | `workmux remove` in a popup (asks before deleting unmerged commits) |
 
-**`--add BRANCH`** is the palette's `query` item: the typed text, listed after the matches, becomes `workmux add BRANCH` in the active pane's directory, so a branch name that matches nothing creates its worktree and session and switches to it.
+**`--add BRANCH`** is the palette's `query` item: the typed text, listed after the matches, becomes `workmux add -l shell BRANCH` in the active pane's directory, so a branch name that matches nothing creates its worktree and session and switches to it.
 
-**`--prompt`** is the New item's popup body. `gum write` takes the task: <kbd>enter</kbd> submits, <kbd>ctrl+j</kbd> inserts a newline, <kbd>ctrl+e</kbd> opens `$EDITOR`, <kbd>esc</kbd> cancels (the popup closes, nothing is created). An empty task does nothing.
+**`--new`** is the New item's popup body. `gum input` takes the branch name: <kbd>enter</kbd> creates it, <kbd>esc</kbd> cancels (the popup closes, nothing is created). An empty name does nothing.
+
+Both adds use the `shell` [layout](../tools/workmux.md#configyaml): the session opens on a plain fish shell, without the nvim, omp and treemux of `workmux add`'s default layout.
 
 **`--popup DIR CMD…`** runs CMD in DIR in a full-width popup below the tab bar ([`popup-full.sh`](../terminal/tmux.md#popups); argv form, so nothing is re-parsed by a shell or by tmux formats). The popup closes when CMD succeeds; on failure it shows `[exit N]` and waits for a key. **`--do DIR CMD…`** runs CMD in place and shows the last output line as a tmux message when it fails.
 
