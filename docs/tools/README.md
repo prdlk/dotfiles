@@ -35,12 +35,12 @@ These packages are declared in `.chezmoidata/packages.yaml` but have no config f
 | Tool | Role | Wired in |
 | --- | --- | --- |
 | `fzf` | Fuzzy finder | `FZF_DEFAULT_OPTS` in `dot_config/fish/conf.d/10-env.fish` (rounded border, cyberdream colors: highlight `#5ef1ff`, pointer `#ffaecf`, marker `#5eff6c`). Used by `~/.local/bin` scripts (`gtm`, `mandible-pick`), the desktop layer's `cp-appid`, and as `fuzzy_cmd` of the yazi bunny plugin. The shell pickers (`gho`, `pj`, <kbd>ctrl-e</kbd>) use [television](television.md). |
-| `fd` | File finder | `cp-appid` (desktop layer), `conf.d/pnpm-filter.fish`. |
+| `fd` | File finder | `cp-appid` (desktop layer). |
 | `ripgrep` | Content search | `cp-appid` (desktop layer), Neovim. |
 | `zoxide` | Frecency `cd` | `zoxide init fish` in `conf.d/40-tools.fish`; the `cd` function in fish/bash/zsh falls back to `zoxide query` when the argument is not a directory, and `ghg-clone` registers new clones. |
-| `jq` | JSON processor | `gtm`, `pnpm-filter`, the tmux-palette scripts. |
+| `jq` | JSON processor | `gtm`, fish's pnpm helpers, the tmux-palette scripts. |
 | `btop` | Resource monitor | On Omarchy, the desktop layer's Waybar modules launch it on click (`omarchy-launch-or-focus-tui btop`); kitty tab bar shows an icon for it. |
-| `gum` | Shell prompts and pickers | `ghn` (host and org pickers), `gtm`, `ai`, `pnpm-filter`. |
+| `gum` | Shell prompts and pickers | `ghn` (host and org pickers), `gtm`, `ai`, fish's pnpm helpers. |
 | `unzip` | Archive extraction | Mason (Neovim) unpacks language servers with it. |
 | `ttf-victor-mono-nerd` / `font-victor-mono-nerd-font` | Nerd Font | Terminal font. See [Terminal](../terminal/README.md). |
 | `mandible`, `tmux-expose` | Declared under `packages.shared.cargo` | Installed by [`15-tools`](../chezmoi/scripts.md#15-tools), which installs rustup first when `cargo` is missing. `mandible` backs the tmux-palette "mandible" item via `~/.local/bin/mandible-pick`; `tmux-expose` is the session exposé on tmux `prefix E`. |

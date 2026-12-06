@@ -143,7 +143,7 @@ See [bash and zsh](../shell/README.md) for the rest of those files.
 
 ### fish
 
-`dot_config/fish/conf.d/20-aliases.fish.tmpl` renders the same YAML into `~/.config/fish/conf.d/20-aliases.fish` (fish syntax: `alias name 'cmd'`), so fish and bash/zsh define the same aliases. Being a template it is written as a real file; edit the YAML, not the rendered file.
+`dot_config/fish/conf.d/20-aliases.fish.tmpl` renders the same YAML into `~/.config/fish/conf.d/20-aliases.fish`, so fish and bash/zsh define the same aliases. Each alias is written as the function fish's `alias` would define (`function name --wraps 'cmd' --description 'alias name cmd'; cmd $argv; end`), which skips `alias` itself at startup. Being a template it is written as a real file; edit the YAML, not the rendered file.
 
 After the generated block come the fish-only aliases:
 

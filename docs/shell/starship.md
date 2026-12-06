@@ -14,7 +14,7 @@ The file is not a template and applies on every OS. `starship` is in `.chezmoida
 
 | Shell | Init |
 | --- | --- |
-| fish | `conf.d/40-tools.fish` runs `starship init fish`, then `config.fish` runs it again and calls `enable_transience` |
+| fish | `config.fish` sources `starship init fish --print-full-init` through the [init cache](fish.md#startup-speed) and calls `enable_transience` |
 | bash | `eval "$(starship init bash)"` in `~/.bashrc` |
 | zsh | `eval "$(starship init zsh)"` in `~/.zshrc`, plus a transient-prompt hook |
 

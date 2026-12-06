@@ -98,11 +98,11 @@ All three shells define these outside the YAML: in `20-aliases.fish.tmpl` for fi
 
 | Name | Kind | Definition |
 | --- | --- | --- |
-| `cpy` | alias | `wl-copy` if available (Wayland; not defined on macOS, or on Ubuntu without wl-clipboard) |
-| `pst` | alias | `wl-paste` if available (same) |
+| `cpy` | alias (fish: function) | `wl-copy` if available (Wayland; not defined on macOS, or on Ubuntu without wl-clipboard) |
+| `pst` | alias (fish: function) | `wl-paste` if available (same) |
 | `q` | function | `exit`. Runs `ya emit quit` first when `$YAZI_ID` is set, so the parent yazi also quits |
-| `celar`, `claer` | alias | `clear` (interactive only) |
-| `ls` | alias | `eza --icons` when eza is installed (interactive only) |
+| `celar`, `claer` | alias (fish: function) | `clear` (interactive only) |
+| `ls` | alias (fish: function) | `eza --icons` when eza is installed (interactive only) |
 
 ## Abbreviations
 
@@ -113,5 +113,5 @@ No fish `abbr` definitions are committed. Abbreviations live in `fish_variables`
 The following are functions or scripts, not aliases, and are documented elsewhere:
 
 - `c`, `cd`, `y`/`yy`, `clip-last`, `ghg`, `ghn`, `gho`: per-shell functions ([fish](fish.md#functions), [bash and zsh](bash-zsh.md#per-shell-functions)).
-- `pnpmf`, `pnpmfd`, `pnpmfr`, `pnpmfw`, `pnpmfx`: fish workspace helpers ([fish](fish.md#pnpm-filterfish)).
+- `pnpmf`, `pnpmfd`, `pnpmfr`, `pnpmfw`, `pnpmfx`: fish workspace helpers ([fish](fish.md#pnpm-helpers)).
 - `ai`, `pj`, `gop`, `dotup`, and the other `~/.local/bin` tools: [Scripts](scripts.md).

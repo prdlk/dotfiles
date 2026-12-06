@@ -26,12 +26,11 @@ fish sources `conf.d/*.fish` in name order and then `config.fish`. The numbered 
 | --- | --- |
 | `00-path.fish` | `PATH` entries and `PNPM_HOME` |
 | `10-env.fish` | Non-secret environment, greeting, fzf colors |
-| `20-aliases.fish` | Aliases (rendered from `aliases.yaml`), clipboard aliases, `q`, typo guards |
+| `20-aliases.fish` | Aliases (rendered from `aliases.yaml` as plain functions), clipboard aliases, `q`, typo guards |
 | `30-ssh-agent.fish` | One ssh-agent shared across shells, with `id_ed25519` loaded |
-| `40-tools.fish` | mise, television, starship, zoxide |
+| `40-tools.fish` | mise, television, zoxide |
 | `50-terminal-title.fish` | tmux/screen window name from `$PWD` |
 | `opencode-background-subagents.fish` | `OPENCODE_EXPERIMENTAL_BACKGROUND_SUBAGENTS=true`, `OPENCODE_ENABLE_EXA=1` |
-| `pnpm-filter.fish` | `pnpmf*` workspace helpers |
 | `rustup.fish` | Sources `~/.cargo/env.fish` |
 | `secrets.fish` | API credentials (names below) |
 
@@ -48,7 +47,7 @@ Runs for every shell, including non-interactive ones, so scripts get the same `P
 | `$PNPM_HOME/bin` | prepended; `PNPM_HOME=~/.local/share/pnpm` |
 | `~/.lmstudio/bin` | appended (LM Studio CLI) |
 
-`~/.cargo/bin` comes from `rustup.fish`. `40-tools.fish` runs `mise activate fish` only when `mise` is on `PATH`.
+`~/.cargo/bin` comes from `rustup.fish`. `40-tools.fish` activates mise only when `mise` is on `PATH`.
 
 ### 10-env.fish
 
@@ -66,7 +65,7 @@ Runs for every shell, including non-interactive ones, so scripts get the same `P
 | `PI_BASH_NO_CI` | `1`: omp's bash tool stops exporting `CI=true` into agent shells (CI mode turns off Metro's file watching) |
 | `GITEA_LOGIN` | `prad.codes` |
 | `GITLAB_HOST` | `git.sonr.org` |
-| `GITHUB_TOKEN` | `gh auth token`, unless already set and only if `gh` is logged in |
+| `GITHUB_TOKEN` | `gh auth token`, unless already set and only if `gh` is logged in. The token is kept in `$XDG_RUNTIME_DIR/fish-gh-token` (tmpfs, mode 600, cleared at logout) with the mtime of gh's `hosts.yml`, so later shells skip the 20-40 ms `gh` call until a `gh auth` login, logout or switch rewrites that file |
 | `FREE_ROUTER_PORT`, `FREE_ROUTER_API_KEY` | each `KEY=VALUE` line of `~/.config/free-router/env`, if it exists. The file comes from the [desktop layer](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/free-router.md), so it only exists on Omarchy machines |
 | `EDITOR`, `VISUAL` | `nvim` |
 | `BROWSER` | `/usr/bin/brave-origin` if that binary exists |
@@ -99,7 +98,7 @@ set -gx FZF_DEFAULT_OPTS "
 
 ### 20-aliases.fish
 
-Rendered from `20-aliases.fish.tmpl`: the `.chezmoidata/aliases.yaml` aliases, then the fish-only ones (`vim`, `e.h`, `,,`, `..`, Bun), followed by:
+Rendered from `20-aliases.fish.tmpl`: the `.chezmoidata/aliases.yaml` aliases, then the fish-only ones (`vim`, `e.h`, `,,`, `..`, Bun). Each is written as the function `alias` would define (`function e --wraps 'nvim' --description 'alias e nvim'; nvim $argv; end`), without calling `alias`, which costs about 0.2 ms per alias at every start. Then:
 
 - `cpy`/`pst`: `wl-copy`/`wl-paste` when `wl-copy` exists (Wayland; not defined on macOS).
 - `q`: exits the shell. If `$YAZI_ID` is set and `ya` exists, it first runs `ya emit quit` so the yazi that spawned the shell quits too.
@@ -109,27 +108,29 @@ The full list is on the [Aliases](aliases.md) page. Edit the YAML (or the templa
 
 ### 30-ssh-agent.fish
 
-Interactive shells without `SSH_AUTH_SOCK` source `~/.ssh/agent.env.fish` and probe with `ssh-add -l`. Exit code 2 means no agent is reachable. In that case it starts `ssh-agent -c`, rewrites its csh `setenv` lines into `set -gx`, saves them to `~/.ssh/agent.env.fish`, and sources the file. An `SSH_AUTH_SOCK` provided from outside (systemd unit, forwarding, keyring) is left alone.
+Interactive shells only. Without `SSH_AUTH_SOCK`, it sources `~/.ssh/agent.env.fish` and checks that the recorded agent is alive: its socket exists and `/proc/$SSH_AGENT_PID/comm` reads `ssh-agent` (no process is started for this; without `/proc`, as on macOS, it runs `ssh-add -l`, where exit 2 means no agent). Otherwise it starts `ssh-agent -c`, rewrites its csh `setenv` lines into `set -gx`, saves them to `~/.ssh/agent.env.fish`, and sources the file. An `SSH_AUTH_SOCK` provided from outside (systemd unit, forwarding, keyring) is left alone.
 
-Then, in any interactive shell with an agent, an agent holding no identities (`ssh-add -l` exit 1) gets `~/.ssh/id_ed25519` (`ssh-add -q`; the key has no passphrase, so nothing is asked).
+Then, with any agent, a background `sh` adds `~/.ssh/id_ed25519` (`ssh-add -q`; no passphrase, so nothing is asked) when the agent holds no identities (`ssh-add -l` exit 1). The prompt does not wait for it; `AddKeysToAgent` in `~/.ssh/config` covers a connection made before it finishes.
 
 ### 40-tools.fish
 
-- `mise activate fish` runs for every shell, so scripts see mise shims too.
+- mise, every shell. `MISE_FISH_AUTO_ACTIVATE` is set to `0` first, so Arch's `vendor_conf.d/mise-activate.fish` does not activate it a second time.
+  - Interactive shell under an already activated environment (`__MISE_SESSION` and `__MISE_ORIG_PATH` inherited, as from the desktop session's login shell): sources a cached `mise activate fish` (made in a clean environment, minus its `PATH` lines and its forced hook-env), then runs `__mise_env_eval`, so `mise hook-env` can keep the inherited state when nothing changed.
+  - Any other interactive or login shell: `mise activate fish | source`.
+  - Scripts (neither): nothing under an activated environment, whose `PATH` already has the tools; otherwise the shims directory is prepended (what `mise activate fish --shims` prints), with no hook-env run.
 - Interactive only, in order:
   1. Print `~/.local/state/quickshell/user/generated/terminal/sequences.txt` if present. These are escape sequences that apply wallpaper-generated Material You terminal colors from quickshell.
-  2. `tv init fish` (television), if installed.
-  3. `starship init fish` and `zoxide init fish`, each only if installed.
+  2. `tv init fish` (television) and `zoxide init fish`, through the [init cache](#startup-speed), each only if installed.
 
-atuin is initialized later, in `config.fish`, and binds <kbd>ctrl-r</kbd> itself.
+starship and atuin are initialized later, in `config.fish`; atuin comes after tv so it keeps <kbd>ctrl-r</kbd>.
 
 ### 50-terminal-title.fish
 
-Defines `terminal_title`, which runs on every `PWD` change and prints `ESC k <prompt_pwd> ESC \`. That sequence sets the tmux or screen window name. `functions/fish_title.fish` sets the regular terminal title.
+Interactive shells inside tmux or screen (`TMUX` or `STY` set) only. Defines `terminal_title`, which runs on every `PWD` change and prints `ESC k <prompt_pwd> ESC \`. That sequence sets the tmux or screen window name. `functions/fish_title.fish` sets the regular terminal title.
 
-### pnpm-filter.fish
+### pnpm helpers
 
-pnpm workspace helpers. `__pnpm_pick_pkg` lists workspace packages with `pnpm m ls --depth -1 --json | jq`, and you pick one with `gum filter`.
+pnpm workspace helpers, one autoloaded file each in `functions/`. `__pnpm_pick_pkg` lists workspace packages with `pnpm m ls --depth -1 --json | jq`, and you pick one with `gum filter`.
 
 | Function | Does |
 | --- | --- |
@@ -147,16 +148,33 @@ Set: `INCEPTION_API_KEY`, `OPENCODE_GO_API_KEY`, `OPENROUTER_API_KEY` (Neovim co
 
 ## config.fish
 
-The header comment says the file should stay empty, but it holds the following:
+Interactive shells only (scripts return at the top). It holds the prompt and history setup:
 
-1. **Starship with transient prompt.** `starship_transient_prompt_func` renders `starship module character` and `starship_transient_rprompt_func` renders `starship module time`. Then `starship init fish | source` and `enable_transience` run, so past prompts collapse to `❯` with the time on the right. See [Starship](starship.md).
-2. **Bottom-pinned prompt.** In interactive shells with `FISH_BOTTOM_PROMPT=1`, `tput cup $LINES 0` moves the cursor to the last row. The comment calls `1` the default, but `10-env.fish` sets `0`, so the prompt stays at the top unless you export `FISH_BOTTOM_PROMPT=1`.
-3. **atuin.** Interactive shells run `atuin init fish | source`. See [atuin](atuin.md).
-4. A copy of the `_atuin_ai_question_mark` function that `atuin ai init fish` used to emit (atuin 18.21 removed that command), followed by `bind "?" _atuin_ai_question_mark`.
+1. **Vi mode.** `set -g fish_key_bindings fish_vi_key_bindings`, before the first prompt, so fish loads the vi bindings once and then runs `fish_user_key_bindings` on top.
+2. **Starship with transient prompt.** `starship_transient_prompt_func` renders `starship module character` and `starship_transient_rprompt_func` renders `starship module time`. Then `starship init fish --print-full-init` is sourced through the [init cache](#startup-speed) and `enable_transience` runs, so past prompts collapse to `❯` with the time on the right. See [Starship](starship.md).
+3. **Bottom-pinned prompt.** With `FISH_BOTTOM_PROMPT=1`, `printf '\e[%d;1H' $LINES` moves the cursor to the last row. `10-env.fish` sets `0`, so the prompt stays at the top unless you export `FISH_BOTTOM_PROMPT=1`.
+4. **atuin.** `ATUIN_SESSION` is set first by `_atuin_uuid` (under the same condition atuin's init uses), then `atuin init fish` is sourced through the init cache. See [atuin](atuin.md).
+5. `bind "?" _atuin_ai_question_mark`: the binding `atuin ai init fish` used to emit (atuin 18.21 removed that command); the function is `functions/_atuin_ai_question_mark.fish`.
+
+## Startup speed
+
+A new shell should not wait on other programs. What startup still runs, and what it avoids:
+
+| Avoided | How |
+| --- | --- |
+| `starship`, `atuin`, `tv`, `zoxide` printing their init scripts | `functions/_cached_source.fish` keeps each output in `~/.cache/fish/init/` and sources the file. The first line of each file is its key: the command line, the binary's path and mtime, and the mtimes of the `-d` files (atuin's and television's `config.toml`, mise's config files). Any change regenerates it; `rm -r ~/.cache/fish/init` forces it |
+| `atuin uuid` | `functions/_atuin_uuid.fish` builds the UUIDv7 in fish, its time the shell's start from `/proc`; it runs `atuin uuid` where there is no `/proc` |
+| `gh auth token` | the runtime-dir token cache in [10-env.fish](#10-envfish) |
+| `ssh-add -l` | the `/proc` agent check and the background key load in [30-ssh-agent.fish](#30-ssh-agentfish) |
+| `mise activate` (and a second activation from the Arch package) | [40-tools.fish](#40-toolsfish) |
+| `alias` | plain function definitions in [20-aliases.fish](#20-aliasesfish) |
+| loading every function | the `pnpm*` helpers and `_atuin_ai_question_mark` are autoloaded on first use |
+
+Still run at every interactive start: `mise hook-env` (about 8 ms when mise sees changed state, 2 ms otherwise), the theme fish itself loads (`fish_config theme choose default --no-override`, 3 ms), and starship for the first prompt. A new terminal reaches its first prompt in about 25 ms; `fish -c true` takes about 7 ms.
 
 ## Key bindings
 
-`functions/fish_user_key_bindings.fish` turns on **vi mode** (`fish_vi_key_bindings`) first, then adds custom binds in both `insert` and `default` (normal) modes, so they work in either mode. Visual mode is off: the preset `v` bind in normal mode (the only way into it) is erased, so `v` does nothing.
+fish runs in **vi mode** (`fish_key_bindings` is `fish_vi_key_bindings`, set in `config.fish`). fish loads the vi bindings, then `functions/fish_user_key_bindings.fish` adds custom binds in both `insert` and `default` (normal) modes, so they work in either mode. Visual mode is off: the preset `v` bind in normal mode (the only way into it) is erased, so `v` does nothing.
 
 | Key | Action |
 | --- | --- |
@@ -255,11 +273,11 @@ Every file in `functions/` is autoloaded by name. Only helpers that must change 
 | `clear` | Prints `ESC[2J ESC[3J ESC[1;1H` to clear the screen and kitty scrollback, then re-pins the prompt if `FISH_BOTTOM_PROMPT=1`. Falls back to `command clear` when not interactive |
 | `clip-last` | Re-runs `$history[1]`, pipes the output to `cpy`, and sends a `notify-send` notification |
 | `fish_title` | Terminal title: `prompt_pwd`, or `<host (10 chars)>:<pwd>` over SSH |
-| `fish_user_key_bindings` | Vi mode plus the custom binds above |
+| `fish_user_key_bindings` | The custom binds above, on top of vi mode |
 | `ghg <repo>` | `ghg-clone <repo>` (ghq get), cd into the clone, `clear`, `onefetch` |
 | `ghn <org>/<name>` | Runs `~/.local/bin/ghn` to create and clone a private repo, then cds into it. <kbd>Tab</kbd> completes the org |
 | `gho` | `tv ghq-repos --inline` (repo/vault picker); returns if nothing was picked, else cds into the result, `clear`, and `onefetch` inside git repos |
 | `y` | yazi with `--cwd-file`, then cd to the directory yazi exited in |
 | `yy` | Same as `y`. Used by the <kbd>ctrl-f</kbd> bind |
 
-Functions defined inside `conf.d/` and `config.fish` rather than `functions/`: `q` (20-aliases), `terminal_title` (50-terminal-title), the `pnpmf*` helpers and `__pnpm_pick_pkg` (pnpm-filter), and `starship_transient_prompt_func`, `starship_transient_rprompt_func`, and `_atuin_ai_question_mark` (config.fish).
+Other functions: `_cached_source` and `_atuin_uuid` ([Startup speed](#startup-speed)), `_atuin_ai_question_mark` (the <kbd>?</kbd> bind), and the [pnpm helpers](#pnpm-helpers). Defined inside `conf.d/` and `config.fish` rather than `functions/`: the aliases and `q` (20-aliases), `terminal_title` (50-terminal-title), and `starship_transient_prompt_func` and `starship_transient_rprompt_func` (config.fish).

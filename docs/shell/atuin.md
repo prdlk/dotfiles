@@ -24,7 +24,7 @@ chezmoi runs in symlink mode, but `private_` files are written as real files, so
 
 | Shell | Where | What |
 | --- | --- | --- |
-| fish | `config.fish`, interactive only | `atuin init fish \| source`, and a copy of the `?` binding (atuin 18.21 removed the `atuin ai init` command that used to emit it) |
+| fish | `config.fish`, interactive only | `atuin init fish`, sourced through the [init cache](fish.md#startup-speed) after `ATUIN_SESSION` is set without running atuin, and the `?` binding (atuin 18.21 removed the `atuin ai init` command that used to emit it) |
 | fish | `functions/fish_user_key_bindings.fish` | <kbd>ctrl-w</kbd> runs `atuin ai inline` |
 | bash | end of `~/.bashrc` | `eval "$(atuin init bash)"` |
 | zsh | end of `~/.zshrc` | `eval "$(atuin init zsh)"` |
