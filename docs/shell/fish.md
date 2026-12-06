@@ -54,7 +54,7 @@ Runs for every shell, including non-interactive ones, so scripts get the same `P
 | Variable | Value |
 | --- | --- |
 | `fish_greeting` | empty (no greeting) |
-| `FISH_BOTTOM_PROMPT` | `1` (`set -g`, not exported, so it never leaks into programs or the session) unless inherited: `FISH_BOTTOM_PROMPT=0 fish` opts out. `1` pins the prompt to the bottom row |
+| `FISH_BOTTOM_PROMPT` | `0` unless inherited. `1` pins the prompt to the bottom row |
 | `HSA_OVERRIDE_GFX_VERSION` | `11.5.0` (ROCm) |
 | `ROCR_VISIBLE_DEVICES`, `HIP_VISIBLE_DEVICES` | `0` |
 | `__EGL_VENDOR_LIBRARY_FILENAMES`, `VK_DRIVER_FILES` | Mesa's `50_mesa.json` and RADV's `radeon_icd.json`, only when `/dev/dri/by-path/pci-0000:c4:00.0-render` (the Strix Halo iGPU) exists. Keeps the session off the compute-only eGPU |
@@ -152,7 +152,7 @@ Interactive shells only (scripts return at the top). It holds the prompt and his
 
 1. **Vi mode.** `set -g fish_key_bindings fish_vi_key_bindings`, before the first prompt, so fish loads the vi bindings once and then runs `fish_user_key_bindings` on top.
 2. **Starship with transient prompt.** `starship_transient_prompt_func` renders `starship module character` and `starship_transient_rprompt_func` renders `starship module time`. Then `starship init fish --print-full-init` is sourced through the [init cache](#startup-speed) and `enable_transience` runs, so past prompts collapse to `❯` with the time on the right. See [Starship](starship.md).
-3. **Bottom-pinned prompt.** With `FISH_BOTTOM_PROMPT=1`, `printf '\e[%d;1H' $LINES` moves the cursor to the last row. `10-env.fish` sets `1` by default, so the prompt sits at the bottom; start fish with `FISH_BOTTOM_PROMPT=0` to keep it at the top.
+3. **Bottom-pinned prompt.** With `FISH_BOTTOM_PROMPT=1`, `printf '\e[%d;1H' $LINES` moves the cursor to the last row. `10-env.fish` sets `0`, so the prompt stays at the top unless you export `FISH_BOTTOM_PROMPT=1`.
 4. **atuin.** `ATUIN_SESSION` is set first by `_atuin_uuid` (under the same condition atuin's init uses), then `atuin init fish` is sourced through the init cache. See [atuin](atuin.md).
 5. `bind "?" _atuin_ai_question_mark`: the binding `atuin ai init fish` used to emit (atuin 18.21 removed that command); the function is `functions/_atuin_ai_question_mark.fish`.
 
