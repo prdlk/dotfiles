@@ -25,10 +25,7 @@ The repo is a [chezmoi](https://chezmoi.io) source directory at `~/.local/share/
   skills.yaml
 .chezmoiexternal.toml
 .chezmoiexternals/
-  kitty.toml
   omp.toml
-  television.toml
-  yazi.toml
 .chezmoiignore.tmpl
 .chezmoiremove
 .chezmoiscripts/
@@ -40,8 +37,9 @@ The repo is a [chezmoi](https://chezmoi.io) source directory at `~/.local/share/
   run_onchange_after_25-skills.sh.tmpl
   run_after_45-tmux-plugins.sh
   run_after_50-stale-links.sh.tmpl
-run_onchange_after_build-bat-cache.sh.tmpl
-run_onchange_after_install-yazi-plugins.sh.tmpl
+  run_onchange_after_30-bat-cache.sh.tmpl
+  run_onchange_after_35-yazi-plugins.sh.tmpl
+  run_after_90-topgrade.sh
 dot_bashrc
 dot_zshrc
 dot_gitconfig.tmpl
@@ -58,10 +56,12 @@ dot_config/
   lazygit/
   shell/
   starship.toml
+  television/
   tmux/
   tmux-palette/
-  topgrade.toml
+  topgrade.toml.tmpl
   workmux/
+  yazi/
   zsh/
 dot_local/
   bin/
@@ -75,13 +75,13 @@ README.md
 | `.chezmoi.toml.tmpl` | `~/.config/chezmoi/chezmoi.toml` | Config template rendered by `chezmoi init`. See [Config and OS family](config.md). |
 | `.chezmoitemplates/os-family` | — | Renders `arch`, `debian` or `darwin`; scripts use it to pick the package manager. See [os-family](config.md#os-family). |
 | `.chezmoidata/` | — | YAML merged into template data (`.packages`, `.aliases`, `.skills`). See [Packages and aliases](data.md) and [Skills](../ai/skills.md). |
-| `.chezmoiexternal.toml` | — | Git repos cloned into `$HOME`: the nvim config, tpm, the treemux and tmux-palette-plugin forks (nvim and the forks refreshed every 8h). See [Externals and ignore rules](externals-and-ignore.md). |
-| `.chezmoiexternals/` | — | One external per app or tool: kitty, omp, television, yazi. Plain config repos cloned into `~/.config/<app>`. See [Externals and ignore rules](externals-and-ignore.md#chezmoiexternals). |
+| `.chezmoiexternal.toml` | — | Git repos cloned into `$HOME`: the nvim config, tpm, the treemux and tmux-palette-plugin forks. See [Externals and ignore rules](externals-and-ignore.md). |
+| `.chezmoiexternals/` | — | One file per external: `omp.toml` (`~/.omp`, private). See [Externals and ignore rules](externals-and-ignore.md#chezmoiexternals). |
 | `.chezmoiignore.tmpl` | — | Target paths chezmoi skips: repo docs, runtime state, mise config. The same on every OS. |
 | `.chezmoiremove` | — | Retired targets chezmoi removes on apply. See [Apply scripts](scripts.md#retired-targets). |
-| `.chezmoiscripts/`, root `run_*` | — | Install and housekeeping scripts. See [Apply scripts](scripts.md). |
-| `dot_config/` | `~/.config/` | Per-tool config, including Ghostty, tmux and tmux-palette as local files. Documented under [Shell](../shell/README.md), [Terminal](../terminal/README.md), [Tools](../tools/README.md). |
-| `dot_local/bin/` | `~/.local/bin/` | 25 standalone scripts shared by every shell, including `dotup`, `dotsync` and `ghqsync`. |
+| `.chezmoiscripts/` | — | Every install and housekeeping script (11; none at the repo root). See [Apply scripts](scripts.md). |
+| `dot_config/` | `~/.config/` | Per-tool config, including tmux, tmux-palette and television as local files. Documented under [Shell](../shell/README.md), [Terminal](../terminal/README.md), [Tools](../tools/README.md). The terminals (Ghostty, kitty) are in the desktop layer. |
+| `dot_local/bin/` | `~/.local/bin/` | 23 standalone scripts shared by every shell, including `dotup`, `dotsync` and `ghqsync`. |
 | `docs/`, `AGENTS.md`, `README.md` | — | These docs, the repo agent rules, and the repo README. Listed in `.chezmoiignore.tmpl`, never applied. |
 
 The Omarchy desktop layer (Hyprland, Waybar, uwsm, vicinae, fontconfig, default apps, systemd user units, `omarchy-*` scripts, `chezmoi-desktop`) is not in this tree, and nothing here applies it. It is the separate chezmoi source [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop); see [Omarchy desktop layer](../installation.md#omarchy-desktop-layer).
@@ -122,8 +122,8 @@ What that means in practice:
 
 | Command | What it does here |
 | --- | --- |
-| `chezmoi apply` | Runs `before_` scripts (package install), writes symlinks/files/templates into `$HOME`, clones missing externals, then runs `after_` scripts. |
-| `chezmoi update` | `git pull` in the source directory, then `apply`. `dotup` does this for every layer on the machine ([Updating](../installation.md#updating)). |
+| `chezmoi apply` | Runs `before_` scripts (package install), writes symlinks/files/templates into `$HOME`, clones missing externals (never pulls them), then runs `after_` scripts. |
+| `chezmoi update` | `git pull` in the source directory, then `apply`, during which [05-externals](scripts.md#05-externals) pulls every external, then [topgrade](../tools/topgrade.md) upgrades the machine's packages ([90-topgrade](scripts.md#90-topgrade)). `dotup` does this for every layer on the machine ([Updating](../installation.md#updating)). |
 | `chezmoi diff` | Shows what `apply` would change, including rendered templates and scripts that would run. |
 | `chezmoi add <path>` | Moves a new file into the source tree under the right name. In symlink mode the target becomes a symlink on the next apply. Use `--template` or `--encrypt` for templated or secret files. |
 | `chezmoi re-add <path>` | Copies edits made to non-symlinked targets (private, executable) back into the source. |

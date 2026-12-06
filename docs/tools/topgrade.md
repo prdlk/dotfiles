@@ -1,71 +1,44 @@
 # Topgrade
 
-Topgrade config for Omarchy (Arch) machines, with yay as the package manager, chezmoi re-add before upgrades, and post-upgrade hooks.
+The package half of `chezmoi update`: after the pulled dotfiles are applied, topgrade upgrades the machine, with system packages going through the native package manager.
 
-[Topgrade](https://github.com/topgrade-rs/topgrade) runs every updater on the machine in one pass: system packages, cargo, firmware, git repos, flatpak, and custom commands. The config is written for an Omarchy (Arch) box running fish, with the `[linux]` keys specific to Arch; most keys are left at topgrade's defaults.
+[Topgrade](https://github.com/topgrade-rs/topgrade) runs every updater it finds in one pass: the system packages, then language toolchains and tools (rustup, npm and bun globals, gh extensions, tmux plugins, Neovim plugins, flatpak, and others).
 
 | | |
 | --- | --- |
-| Source | `dot_config/topgrade.toml` |
+| Source | `dot_config/topgrade.toml.tmpl` (rendered per OS; edit the template) |
 | Target | `~/.config/topgrade.toml` |
-| Packages | none: topgrade is not installed by this repo (install it by hand); only its config ships |
+| Packages | `topgrade`: AUR on Arch, Homebrew on macOS, mise on Ubuntu ([packages.yaml](../chezmoi/data.md#packagesyaml)) |
+| Runs from | [`90-topgrade`](../chezmoi/scripts.md#90-topgrade), during `chezmoi update` only |
 
-> [!NOTE]
-> The file's comments say topgrade on the owner's machine is cargo-installed, and that `cargo install-update` keeps it current. That is why self-update is off.
+## When it runs
 
-## [misc]
+`chezmoi update` pulls the source, applies it, and then `.chezmoiscripts/run_after_90-topgrade.sh` runs `topgrade`. The script checks `CHEZMOI_COMMAND`, so a plain `chezmoi apply` (and `dotup --apply`, `dotsync`) never upgrades packages. [`dotup`](../shell/scripts.md#dotup) runs `chezmoi update` for the dotfiles layer, so it upgrades packages once, before it updates the desktop layers.
 
-| Key | Value | Why |
+topgrade asks things (sudo, what to do after a failed step, and on the first run of a new major version whether you have read its breaking changes), so the script runs it on the terminal. Without a terminal, or without topgrade installed, it prints a warning and the update still succeeds. A failed topgrade fails `chezmoi update`.
+
+To upgrade packages without pulling the dotfiles, run `topgrade` directly; `chezmoi update --exclude=scripts` updates the dotfiles without it.
+
+## System packages
+
+| Machine | Package manager | How |
 | --- | --- | --- |
-| `pre_sudo` | `true` | Caches sudo credentials up front so an unattended run does not stop at a password prompt partway through. |
-| `no_self_update` | `true` | The `[cargo]` step already updates the topgrade binary; two updaters would fight over it. |
-| `cleanup` | `true` | Runs distro cleanup afterwards (paccache needs `pacman-contrib`; skipped if absent). |
-| `show_distribution_summary` | `true` | Surfaces `*.pacnew` / `*.pacsave` files to merge. |
-| `disable` | `["containers", "config_update"]` | Skips pulling `:latest` for every local container image, and skips topgrade's config-update step. |
-| `ignore_failures` | `["uv", "containers"]` | Failures in these steps do not fail the run. |
+| Omarchy | `omarchy update` | topgrade detects Omarchy (`/usr/share/omarchy`) and runs `omarchy update` as its `system` step. That upgrades pacman and AUR packages and mise's tools, so topgrade's `mise` step is off. `last = ["system"]` puts it after every other step, because it ends by offering a reboot when the kernel changed. |
+| Arch | pacman | `arch_package_manager = "pacman"`; `pre_sudo` asks for sudo once at the start. |
+| Ubuntu | apt | topgrade's `system` step; `pre_sudo` as on Arch. |
+| macOS | Homebrew | topgrade's `brew_formula` and `brew_cask` steps. The `system` step (`softwareupdate`) is off: macOS updates stay manual. |
 
-The Python pip/conda steps stay off (topgrade's default), which protects a pinned ROCm build of torch from blind upgrades. A `remote_topgrades` entry for another host is present but commented out.
+## Disabled steps
 
-## [linux]
-
-| Key | Value | Why |
-| --- | --- | --- |
-| `arch_package_manager` | `"yay"` | Pins Omarchy's AUR helper so topgrade does not fall back to bare `pacman`, which would skip the AUR. Ignored on macOS and Ubuntu. |
-| `show_arch_news` | `true` | Prints archlinux.org news before upgrading; Omarchy tracks Arch, so manual-intervention notices still apply. Arch only. |
-
-## Other steps
-
-| Section | Key | Value | Effect |
-| --- | --- | --- | --- |
-| `[cargo]` | `git` | `true` | Also updates git-sourced cargo installs, not only crates.io ones. Needs `cargo-update`. |
-| `[firmware]` | `upgrade` | `false` | fwupd updates are listed, not flashed, so firmware is reviewed before applying. |
-| `[git]` | (none active) | | Predefined repos are still pulled; custom `repos` and `arguments` are commented out to avoid tripping over dirty working trees. |
-| `[flatpak]` | (none active) | | User-scope flatpaks update without sudo; `use_sudo` is commented out. |
-
-## Pre- and post-commands
-
-Pre-commands run before any upgrade step:
-
-| Name | Command | Purpose |
-| --- | --- | --- |
-| Chezmoi Re-Add | `chezmoi re-add` | Pulls local edits to managed dotfiles back into the chezmoi source repo before anything changes them. Only re-adds files chezmoi already manages; review and commit in `~/.local/share/chezmoi` afterwards. |
-| GHQ Update | see below | Updates every ghq-managed repo. |
-
-**~/.config/topgrade.toml**
-
-```toml
-[pre_commands]
-"Chezmoi Re-Add" = "chezmoi re-add"
-"GHQ Update" = "ghq list | ghq get -u -s"
-```
-
-Post-commands run after everything else:
-
-| Name | Command |
+| Step | Why |
 | --- | --- |
-| Hermes Update | `hermes update --backup --yes` |
+| `chezmoi` | `chezmoi update` is what runs topgrade |
+| `git_repos` | the git checkouts in `$HOME` are chezmoi externals, refreshed by chezmoi |
+| `containers` | would pull `:latest` for every local image |
+| `self_update` | topgrade comes from the package manager |
+| `uv`, `typst` | their self-update would overwrite mise's installs; mise upgrades them (this also skips `uv tool upgrade`) |
+| `yazi` | `ya pkg upgrade` rewrites `dot_config/yazi/package.toml`; bump plugin revisions there instead |
+| `mise` (Omarchy) | `omarchy update` already runs `mise up` |
+| `system` (macOS) | see above |
 
-The post-command assumes the owner's own `hermes` CLI; on machines without it that step fails. omp has no post-command: it is a global mise tool, so topgrade's built-in mise step (`mise upgrade`) updates it, and `omp update` would overwrite the binary inside mise's install directory.
-
-> [!NOTE]
-> `chezmoi re-add` does not overwrite templates, so edits made directly to rendered files such as `~/.gitconfig` are not captured; change the `.tmpl` source instead.
+Everything else is topgrade's default.

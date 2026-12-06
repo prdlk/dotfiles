@@ -2,6 +2,16 @@
 
 Install chezmoi and apply these dotfiles with one command on Arch, macOS or Ubuntu.
 
+## init, apply, update
+
+| Command | Does | Never |
+| --- | --- | --- |
+| `chezmoi init` | Sets up a new machine: clones this repo and asks every question up front ([Prompts](#first-apply)), writing `~/.config/chezmoi/chezmoi.toml`. `chezmoi init --apply` also applies | — |
+| `chezmoi apply` | Installs the tools (`10-packages`, `15-tools`, `20-gh-extensions`, `25-skills`, `35-yazi-plugins`, …), places the configs as symlinks, clones missing externals | Pulls externals, upgrades packages |
+| `chezmoi update` | Pulls this repo, applies, syncs every external (`05-externals`: `git pull --ff-only` in each checkout), then runs topgrade last (`90-topgrade`) | — |
+
+See [Updating](#updating) and [Scripts](chezmoi/scripts.md).
+
 ## Before you run it
 
 1. **Prerequisites per OS**
@@ -20,7 +30,7 @@ Install chezmoi and apply these dotfiles with one command on Arch, macOS or Ubun
 
 3. **GitHub credentials (all OSes)**
 
-   Several GitHub repos this setup pulls are private: the prdlk/kitty, television, yazi and omp externals (cloned on the first apply). On Omarchy the desktop layer adds prdlk/hypr (submodule) and prdlk/omarchy. prdlk/nvim is public. An unauthenticated clone fails with `could not read Username for https://github.com`. Before the one-liner, install `gh` and run `gh auth login` (it sets up git's HTTPS credential helper), or configure another credential helper or a token.
+   Several GitHub repos this setup pulls are private: the prdlk/omp external (cloned on the first apply). On Omarchy the desktop layer adds prdlk/hypr (submodule), prdlk/omarchy and prdlk/kitty. prdlk/nvim is public. An unauthenticated clone fails with `could not read Username for https://github.com`. Before the one-liner, install `gh` and run `gh auth login` (it sets up git's HTTPS credential helper), or configure another credential helper or a token.
 
 4. **Repository access**
 
@@ -77,7 +87,7 @@ There are no machine roles. The OS decides, through the [`os-family` template](c
 | Font cache | pacman's fontconfig hook | n/a | `fc-cache` after the download |
 | Omarchy desktop layer | Applied when `omarchy` is on `PATH` | Not applied | Not applied |
 
-Known gaps: no ghostty on Ubuntu 24.04; the `cpy`/`pst` aliases use `wl-copy`/`wl-paste` (Wayland); lazygit's link opener is Omarchy-specific.
+Known gaps: the `cpy`/`pst` aliases use `wl-copy`/`wl-paste` (Wayland); lazygit's link opener is Omarchy-specific; `helix` is installed on Arch only. The terminals (Ghostty, kitty) come with the [desktop layer](#omarchy-desktop-layer), not these dotfiles.
 
 ## First apply
 
@@ -91,11 +101,11 @@ Known gaps: no ghostty on Ubuntu 24.04; the `cpy`/`pst` aliases use `wl-copy`/`w
 
 3. **Files and externals**
 
-   Configs are linked into `$HOME` (symlink mode). The neovim config and the kitty, television, yazi and omp configs are cloned as externals. Where something already sits at one of those paths (Omarchy ships its own `~/.config/kitty`, for example), `run_before_05-externals` acts on the init answer: replace moves it to `<dir>.bak-<time>` and clones, keep skips that external. A local file sitting where a managed link belongs is moved to `<file>.bak-<time>` and re-linked, and links to files removed from the repo are cleaned up. See [Externals and ignore rules](chezmoi/externals-and-ignore.md).
+   Configs are linked into `$HOME` (symlink mode), television's included. The neovim config, the tmux plugins tpm, treemux and tmux-palette-plugin, and the omp config are cloned as externals; apply clones a missing one and never pulls. Where something already sits at one of those paths, `run_before_05-externals` acts on the init answer: replace moves it to `<dir>.bak-<time>` and clones, keep skips that external. A local file sitting where a managed link belongs is moved to `<file>.bak-<time>` and re-linked, and links to files removed from the repo are cleaned up. See [Externals and ignore rules](chezmoi/externals-and-ignore.md).
 
 4. **Post-apply scripts**
 
-   rustup and cargo crates, mise itself on Ubuntu, the global mise tools (`ghq`, `bun`, `node`, `uv`, omp, `workmux`), then gh extensions (from a fish session), skills, the tmux plugins and the bat cache; last, links left behind by files deleted from the repo are removed. tpm arrives earlier as an external. The desktop layer is applied by its own `chezmoi-desktop` (or `dotup`), never by this apply.
+   rustup and cargo crates, mise itself on Ubuntu, the global mise tools (`ghq`, `bun`, `node`, `uv`, omp, `workmux`), then gh extensions (from a fish session), skills, the bat cache, the yazi plugins and the tmux plugins; then links left behind by files deleted from the repo are removed. tpm arrives earlier as an external. `90-topgrade` runs last but does nothing outside `chezmoi update`. The desktop layer is applied by its own `chezmoi-desktop` (or `dotup`), never by this apply.
 
 > [!NOTE]
 > The gh extension script skips with a warning until `gh auth login` has run. A skipped run still exits 0, so a plain `chezmoi apply` does not retry it. See [Scripts](chezmoi/scripts.md#20-gh-extensions) for how to re-run it.
@@ -113,9 +123,12 @@ That clones the layer and applies it. The layer installs `~/.local/bin/chezmoi-d
 ## Updating
 
 ```sh
-dotup            # pull, re-render the config, refresh externals, apply: every layer
+chezmoi update   # these dotfiles: pull, apply, sync every external, topgrade
+dotup            # every layer on the machine
 chezmoi diff     # what apply would change
 ```
 
-[`dotup`](shell/scripts.md#dotup) updates these dotfiles, then the Umbriel and Omarchy desktop layers where installed, each with `update --init --refresh-externals`. `chezmoi update` alone touches only these dotfiles.
+`chezmoi update` runs, in order: `git pull` in `~/.local/share/chezmoi`; the apply, with [05-externals](chezmoi/scripts.md#05-externals) first running `git pull --ff-only --no-rebase` in every external checkout (one that cannot fast-forward is left as it is, with a warning; one that moved prints `<target>: <old>..<new>`); then [90-topgrade](chezmoi/scripts.md#90-topgrade), which upgrades the machine's packages with [topgrade](tools/topgrade.md) (`omarchy update` on Omarchy, pacman on Arch, apt on Ubuntu, Homebrew on macOS, then the tool updaters; config `dot_config/topgrade.toml.tmpl`). `chezmoi apply` never pulls externals or upgrades packages; `chezmoi apply --refresh-externals` pulls the externals through chezmoi without the rest.
+
+[`dotup`](shell/scripts.md#dotup) updates these dotfiles, then the Umbriel and Omarchy desktop layers where installed, each with `update --init --refresh-externals`.
 

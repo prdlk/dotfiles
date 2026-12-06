@@ -17,7 +17,7 @@ Asked once per machine (`promptChoiceOnce`), stored as `data.install`, kept on l
 | `full` | Everything in [`packages.yaml`](data.md#packagesyaml) |
 | `slim` | All but the `packages.shared.cargo` crates (`mandible`, `ytunnel`, `tmux-expose`: rustup plus three builds, palette items only). What the servers run |
 
-Without a terminal, pass it: `chezmoi init --apply --promptChoice 'Install=slim' https://github.com/prdlk/dotfiles.git`. Independently of the choice, a machine without GitHub HTTPS credentials leaves out the private externals (`.chezmoidata/externals.yaml`: kitty, television, yazi, omp), and one without the master password leaves out the encrypted files.
+Without a terminal, pass it: `chezmoi init --apply --promptChoice 'Install=slim' https://github.com/prdlk/dotfiles.git`. Independently of the choice, a machine without GitHub HTTPS credentials leaves out the private externals (`.chezmoidata/externals.yaml`: kitty, television, omp), and one without the master password leaves out the encrypted files.
 
 ### Existing configs
 

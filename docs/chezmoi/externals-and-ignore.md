@@ -4,7 +4,7 @@ The git repos chezmoi clones into $HOME, the pull arguments every external uses,
 
 ## .chezmoiexternal.toml
 
-Externals are content chezmoi fetches instead of storing in the repo. Every entry is a `git-repo` external: chezmoi runs `git clone` when the target directory is missing. Because they are real git checkouts, they are never symlinked into the source tree. A target that already exists without being a checkout (Omarchy's stock `~/.config/kitty`, for example) would stop the apply; `chezmoi init` asks whether to replace it ([Config](config.md#existing-configs)); on yes, [`05-externals`](scripts.md#05-externals) moves it aside and clones the repo in its place first, on no the external is skipped.
+Externals are content chezmoi fetches instead of storing in the repo. Every entry is a `git-repo` external: chezmoi runs `git clone` when the target directory is missing. Because they are real git checkouts, they are never symlinked into the source tree. A target that already exists without being a checkout (a hand-made `~/.config/nvim`, for example) would stop the apply; `chezmoi init` asks whether to replace it ([Config](config.md#existing-configs)); on yes, [`05-externals`](scripts.md#05-externals) moves it aside and clones the repo in its place first, on no the external is skipped.
 
 **.chezmoiexternal.toml**
 
@@ -31,11 +31,11 @@ Externals are content chezmoi fetches instead of storing in the repo. Every entr
 
 tmux itself is not an external: `dot_config/tmux` and `dot_config/tmux-palette` are local files in this repo, symlinked into `~/.config`. Under `~/.config/tmux/plugins/`, tpm and the two prdlk forks are externals; tpm installs the upstream plugins next to them.
 
-### refreshPeriod
+### When externals are pulled
 
-nvim, treemux and tmux-palette-plugin set `refreshPeriod = "8h"`: `chezmoi apply` fast-forwards them (`git pull --ff-only --no-rebase`) when the last pull is more than 8 hours old, so every machine (goliath included) runs the same commit, and the omp pane size, the tree width and the buffer bindings match. `--ff-only` leaves a checkout with unpushed commits where it is: commit and push there first. tpm and the bat syntax have no refreshPeriod (chezmoi's default of never): cloned on a fresh machine, then left alone.
+No external sets `refreshPeriod`, so `chezmoi apply` clones a missing one and never pulls. `chezmoi update` syncs every one: [05-externals](scripts.md#05-externals) runs `git pull --ff-only --no-rebase` (the external's `pull.args`) in each checkout and prints `<target>: <old>..<new>` for one that moved, so every machine (goliath included) moves to the same commits at the same moment. A checkout that cannot fast-forward (unpushed commits, a conflicting dirty tree) is left as it is with a warning: commit and push there first.
 
-To update now, run `chezmoi apply --refresh-externals` (`-R`).
+To pull through chezmoi without updating the rest, run `chezmoi apply --refresh-externals` (`-R`).
 
 ### Pull arguments
 
@@ -43,29 +43,25 @@ Every git-repo external, here and in `.chezmoiexternals/`, pulls with `args = ["
 
 ## .chezmoiexternals/
 
-Per-app config repos, one file each in `.chezmoiexternals/<app>.toml`. Each is a `git-repo` external with `refreshPeriod = "168h"` and `pull.args = ["--ff-only", "--no-rebase"]`, so `chezmoi apply` fast-forwards them at most once a week. The repos hold plain config files (no chezmoi prefixes) and are not part of `chezmoi managed` contents.
+One file per external in `.chezmoiexternals/<name>.toml`, alongside `.chezmoiexternal.toml` (both are current chezmoi features). Same format: a `git-repo` external with `pull.args = ["--ff-only", "--no-rebase"]` and no `refreshPeriod`. The repos hold plain files (no chezmoi prefixes) and are not part of `chezmoi managed` contents.
 
-**.chezmoiexternals/kitty.toml**
+**.chezmoiexternals/omp.toml**
 
 ```toml
-[".config/kitty"]
+[".omp"]
     type = "git-repo"
-    url = "https://github.com/prdlk/kitty.git"
-    refreshPeriod = "168h"
-    [".config/kitty".pull]
+    url = "https://github.com/prdlk/omp.git"
+    [".omp".pull]
         args = ["--ff-only", "--no-rebase"]
 ```
 
 | File | Target | Repo |
 | --- | --- | --- |
-| `television.toml` | `~/.config/television` | [prdlk/television](https://github.com/prdlk/television) |
-| `yazi.toml` | `~/.config/yazi` | [prdlk/yazi](https://github.com/prdlk/yazi) |
-| `kitty.toml` | `~/.config/kitty` | [prdlk/kitty](https://github.com/prdlk/kitty) |
-| `omp.toml` | `~/.omp` | [prdlk/omp](https://github.com/prdlk/omp) — omp agent config and the global agent instructions |
+| `omp.toml` | `~/.omp` | [prdlk/omp](https://github.com/prdlk/omp) — omp agent config and the global agent instructions. Private: listed in `privateExternals` (`.chezmoidata/externals.yaml`), so it is left out without GitHub HTTPS credentials |
 
-Edit these in place under `~/.config/<app>`, then commit and push from that checkout.
+Edit it in place under `~/.omp`, then commit and push from that checkout.
 
-The Omarchy-only externals (`~/.config/omarchy`, `agent-root`, freellmapi) are declared by the [desktop layer](https://prad.codes/env/omarchy-desktop/src/branch/main/README.md#externals), not here.
+television is not an external any more: `dot_config/television/` holds its config here. The kitty config (prdlk/kitty) and the Omarchy-only externals (`~/.config/omarchy`, `agent-root`, freellmapi) are declared by the [desktop layer](https://prad.codes/env/omarchy-desktop/src/branch/main/README.md#externals), not here.
 
 ## .chezmoiignore.tmpl
 
@@ -74,7 +70,7 @@ Patterns match target paths (relative to `$HOME`). Matching entries are neither 
 | Condition | Ignored | Why |
 | --- | --- | --- |
 | `~/.config/chezmoi/key.txt` missing (master password skipped) | The target of every `encrypted_` source file: the source path from a recursive glob, minus chezmoi attribute prefixes, `dot_` → `.`, minus `.age` | apply would fail to decrypt them; see [Master password](config.md#master-password) |
-| `omarchy` not on `PATH` | `.config/free-router` | The freellmapi proxy runs only on the Omarchy desktop |
+| `omarchy` on `PATH` | `.config/tmux-palette/theme.json` | The desktop layer links it to the active Omarchy theme |
 
 `key.txt.age` (the password-encrypted age key at the source root) is always ignored.
 
@@ -125,4 +121,4 @@ mise tool versions stay local to each machine and are not managed.
 
 ### No desktop gate
 
-Earlier versions gated the Linux desktop layer (Hyprland, Waybar, uwsm, fontconfig, systemd units, `omarchy-*` scripts) by machine role here. That layer now lives in [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop), a separate chezmoi source installed and applied on its own ([Omarchy desktop layer](../installation.md#omarchy-desktop-layer)); nothing in this repo starts it. The only machine conditions left here are the two at the top: the age key and `omarchy` on `PATH` (for free-router's encrypted env).
+Earlier versions gated the Linux desktop layer (Hyprland, Waybar, uwsm, fontconfig, systemd units, `omarchy-*` scripts) by machine role here. That layer now lives in [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop), a separate chezmoi source installed and applied on its own ([Omarchy desktop layer](../installation.md#omarchy-desktop-layer)); nothing in this repo starts it. free-router's encrypted env moved there too. The only Omarchy condition left here is `omarchy` on `PATH` for the tmux-palette theme.

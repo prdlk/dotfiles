@@ -83,7 +83,7 @@ dotsync --list   # print the repos it would sync
 
 Brings every config repo on the machine in line with its remote in one pass.
 
-**Repos.** The chezmoi sources [`dotup --list`](#dotup) prints (the dotfiles, and where installed the Umbriel layer `~/.local/share/umbriel-desktop` and the [desktop layer](https://prad.codes/env/omarchy-desktop) `~/.local/share/omarchy-desktop`), and the `git-repo` externals of each whose origin sits next to one of those sources: same GitHub owner as [prdlk/dotfiles](https://github.com/prdlk/dotfiles) or same Gitea org as env/omarchy-desktop. On an Omarchy machine that is kitty, nvim, television, yazi, `~/.omp` and `~/.config/omarchy`; third-party externals (tpm, agent-root, freellmapi) are left to chezmoi's own pull. Submodules (the desktop layer's `dot_config/hypr`) are synced deepest first, before their parent, so the parent commits the new pointer.
+**Repos.** The chezmoi sources [`dotup --list`](#dotup) prints (the dotfiles, and where installed the Umbriel layer `~/.local/share/umbriel-desktop` and the [desktop layer](https://prad.codes/env/omarchy-desktop) `~/.local/share/omarchy-desktop`), and the `git-repo` externals of each whose origin sits next to one of those sources: same GitHub owner as [prdlk/dotfiles](https://github.com/prdlk/dotfiles) or same Gitea org as env/omarchy-desktop. On an Omarchy machine that is kitty, nvim, television, `~/.omp` and `~/.config/omarchy`; third-party externals (tpm, agent-root, freellmapi) are left to chezmoi's own pull. Submodules (the desktop layer's `dot_config/hypr`) are synced deepest first, before their parent, so the parent commits the new pointer.
 
 **Per repo**, in order:
 
@@ -109,7 +109,7 @@ dotup --list    # print "<command><TAB><source dir>" per layer
 
 Updates every chezmoi layer of the machine, in order: the dotfiles (`chezmoi`), then where installed the Umbriel session layer (`chezmoi-umbriel`, `~/.local/share/umbriel-desktop`) and the Omarchy [desktop layer](https://prad.codes/env/omarchy-desktop) (`chezmoi-desktop`, `~/.local/share/omarchy-desktop`). Umbriel comes before the desktop layer because every desktop apply applies the Umbriel checkout as it is.
 
-Per layer it runs `update --init --refresh-externals` when the source has a `.chezmoi.*.tmpl` (so the config is re-rendered from its template), else `update --refresh-externals`. With `--apply` it runs `init --apply` or `apply` instead, without pulling. A layer that fails is reported; the rest still run and the exit status is 1.
+Per layer it runs `update --init --refresh-externals` when the source has a `.chezmoi.*.tmpl` (so the config is re-rendered from its template), else `update --refresh-externals`. The dotfiles' `chezmoi update` also upgrades the machine's packages with [topgrade](../tools/topgrade.md), once, before the desktop layers. With `--apply` it runs `init --apply` or `apply` instead, without pulling or upgrading. A layer that fails is reported; the rest still run and the exit status is 1.
 
 **Needs:** `chezmoi`; the layer commands for the layers beyond the dotfiles.
 

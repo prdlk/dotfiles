@@ -44,6 +44,7 @@ The groups below follow the comments in `packages.yaml`. Deviations by OS:
 | Neovim and tmux helpers | `ripgrep`, `fd`, `fzf`, `unzip`, `bat`, `lazygit`, `lazydocker`, `yazi`, `btop`, `television`, `serie`, `onefetch`, `gum` | Ubuntu: apt for `ripgrep`, `unzip` and `btop`, mise for the rest (apt's fzf predates `--fish`/`--tmux`; `fd` and `bat` install as `fdfind`/`batcat`). macOS ships unzip |
 | tmux palette | `systemctl-tui`, `cloudflared`, `python` / `python3` | `systemctl-tui` (the palette item) is Linux only: pacman on Arch, mise `aqua:rgwood/systemctl-tui` on Ubuntu, nothing on macOS (no systemd). `cloudflared` runs ytunnel's tunnels: pacman, Homebrew, mise `aqua:cloudflare/cloudflared` on Ubuntu. `python` (Arch) / `python3` (apt) runs `atuin-pick`; macOS uses the Xcode CLT's `python3` |
 | Git and forges | `github-cli`, `git-delta`, `diffnav`, `gitea-cli` | `github-cli` is `gh` on Homebrew and mise. `gitea-cli` is Gitea's CLI, `gt`: pacman and Homebrew only, with no apt package or mise spec, so on Ubuntu install it with upstream's script |
+| chezmoi update | `topgrade` | The package upgrade [`chezmoi update`](scripts.md#90-topgrade) runs. AUR on Arch (pacman has no package), Homebrew on macOS, mise on Ubuntu |
 
 Names some installed package already provides are skipped on Arch, and yay is bootstrapped when no helper exists ([10-packages](scripts.md#10-packages)).
 

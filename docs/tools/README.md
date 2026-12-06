@@ -13,11 +13,11 @@ Packages come from `.chezmoidata/packages.yaml` and are installed by `run_onchan
 | [Git](git.md) | git, delta, diffnav, git-split-diffs | `dot_gitconfig.tmpl` | delta colors hand-tuned (dark) |
 | [GitHub CLI](github-cli.md) | gh, gh extensions, gh-dash | `dot_config/gh/`, `dot_config/gh-dash/` | gh-dash defaults |
 | [Neovim](neovim.md) | nvim (AstroNvim) | external repo via `.chezmoiexternal.toml` | managed in the nvim repo |
-| [Yazi](yazi.md) | yazi file manager | external repo via `.chezmoiexternals/yazi.toml` | cyberdream flavor (ii-auto flavor shipped) |
+| [Yazi](yazi.md) | yazi file manager | `dot_config/yazi/` | yazi's built-in theme (cyberdream, cherry-blossom, ii-auto flavors shipped, none selected) |
 | [Lazygit](lazygit.md) | lazygit | `dot_config/lazygit/` | cyberdream colors (ii theme file shipped) |
 | [Lazydocker](lazydocker.md) | lazydocker | `dot_config/lazydocker/config.yml` | cyberdream colors |
 | [bat](bat.md) | bat | `dot_config/bat/` | cyberdream tmTheme |
-| [Topgrade](topgrade.md) | topgrade | `dot_config/topgrade.toml` | n/a |
+| [Topgrade](topgrade.md) | topgrade | `dot_config/topgrade.toml.tmpl` | n/a |
 | [television](television.md) | tv fuzzy picker, custom cables | external repo via `.chezmoiexternals/television.toml` | `cyberdream-transparent` |
 | [workmux](workmux.md) | worktree + tmux session per agent | `dot_config/workmux/config.yaml` | n/a (palette: cyberdream) |
 | [LeetCode](leetcode.md) | leetcode CLI | none (`~/.leetcode` is local, untracked) | n/a |
@@ -49,4 +49,4 @@ These packages are declared in `.chezmoidata/packages.yaml` but have no config f
 Tools with their own pages in other sections: [fish](../shell/fish.md), [starship](../shell/starship.md), and [atuin](../shell/atuin.md) under Shell; [kitty](../terminal/kitty.md) and [tmux](../terminal/tmux.md) under Terminal.
 
 > [!NOTE]
-> Configs here also call tools this repo does not install: `eza` (the `ls` alias), `micro` (`sm`), `glow`, `fastfetch`, `duf`, `zsh-syntax-highlighting`, topgrade, mosh, the yazi preview backends (`ffmpeg`, `poppler`, `resvg`, `imagemagick`, `7zip`), and others. Install them by hand if wanted. See [Packages](../chezmoi/data.md#packagesyaml).
+> Configs here also call tools this repo does not install: `eza` (the `ls` alias), `micro` (`sm`), `glow`, `fastfetch`, `duf`, `zsh-syntax-highlighting`, mosh, the yazi preview backends (`ffmpeg`, `poppler`, `resvg`, `imagemagick`, `7zip`), and others. Install them by hand if wanted. See [Packages](../chezmoi/data.md#packagesyaml).

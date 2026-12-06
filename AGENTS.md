@@ -1,12 +1,18 @@
 # AGENTS.md
 
-Cross-platform chezmoi dotfiles: a self-contained developer environment (shells, editors, terminals, tmux, TUI tools) for Arch, macOS and Ubuntu. Remote: `https://github.com/prdlk/dotfiles` (`git@github.com:prdlk/dotfiles.git`, public), branch `main`.
+Cross-platform chezmoi dotfiles: a self-contained developer environment (shells, editors, tmux, TUI tools) for Arch, macOS and Ubuntu. Remote: `https://github.com/prdlk/dotfiles` (`git@github.com:prdlk/dotfiles.git`, public), branch `main`.
 
 Location: `~/.local/share/chezmoi`, chezmoi's default source directory: one working tree that chezmoi reads and that you commit from.
 
 `mode = "symlink"`: plain files in `$HOME` are symlinks into this repo, so editing `~/.config/foo/bar` edits `dot_config/foo/bar` directly. Templates (`*.tmpl`), `private_`, `executable_` targets are rendered copies — edit the source, then `chezmoi apply`.
 
-The Omarchy desktop layer (Hyprland, Waybar, uwsm, vicinae, fontconfig, mimeapps, systemd user units, `omarchy-*` scripts, `~/.config/omarchy`, desktop packages, and its `chezmoi-desktop` wrapper) is **not** here: it is the second chezmoi source [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop) at `~/.local/share/omarchy-desktop`, installed by its own `install.sh` and applied with `chezmoi-desktop`. This repo stays shell-only: nothing here clones, applies or calls the desktop layer, so a desktop failure never breaks `chezmoi apply`. Anything that only makes sense on Omarchy/Hyprland goes there; read its AGENTS.md before editing it.
+The Omarchy desktop layer (Hyprland, Waybar, uwsm, vicinae, fontconfig, mimeapps, systemd user units, `omarchy-*` scripts, `~/.config/omarchy`, the terminals Ghostty and kitty, desktop packages, and its `chezmoi-desktop` wrapper) is **not** here: it is the second chezmoi source [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop) at `~/.local/share/omarchy-desktop`, installed by its own `install.sh` and applied with `chezmoi-desktop`. This repo stays shell-only: nothing here clones, applies or calls the desktop layer, so a desktop failure never breaks `chezmoi apply`. Anything that only makes sense on Omarchy/Hyprland goes there; read its AGENTS.md before editing it.
+
+## The three commands
+
+- `chezmoi init` sets up a machine: clones this repo and asks every question up front (master password, Install `full`/`slim`, replace configs in the way of an external), writing `~/.config/chezmoi/chezmoi.toml`. `chezmoi init --apply` does both.
+- `chezmoi apply` installs the tools (`10-packages`, `15-tools`, `20-gh-extensions`, `25-skills`, `35-yazi-plugins`, …) and links the configs; it clones missing externals but never pulls them and never upgrades packages.
+- `chezmoi update` pulls this repo, applies, syncs every external (`05-externals`) and runs topgrade last (`90-topgrade`, config `dot_config/topgrade.toml.tmpl`).
 
 Config lives in two places. Check which one before editing.
 
@@ -22,40 +28,37 @@ Config lives in two places. Check which one before editing.
 
 ## 2. Externals (`.chezmoiexternals/*.toml`, `.chezmoiexternal.toml`)
 
-`git-repo` externals. chezmoi clones them into `$HOME` when missing and fast-forwards (`--ff-only`) at most every `refreshPeriod`. The source tree holds nothing for these — only the `.toml`.
+`git-repo` externals (both files are current chezmoi features). None sets `refreshPeriod`: `chezmoi apply` clones a missing one and never pulls. `chezmoi update` syncs all of them: `.chezmoiscripts/run_before_05-externals.sh.tmpl` runs `git pull --ff-only --no-rebase` (each `pull.args`) in every checkout and prints `<target>: <old>..<new>` for one that moved. The source tree holds nothing for these — only the `.toml`.
 
 |Target|Repo|Declared in|
 |---|---|---|
-|`~/.config/kitty`|prdlk/kitty|`.chezmoiexternals/kitty.toml`|
-|`~/.config/television`|prdlk/television|`.chezmoiexternals/television.toml`|
-|`~/.config/yazi`|prdlk/yazi|`.chezmoiexternals/yazi.toml`|
-|`~/.omp`|prdlk/omp|`.chezmoiexternals/omp.toml`|
-|`~/.config/nvim`|prdlk/nvim|`.chezmoiexternal.toml` (refreshPeriod 8h)|
+|`~/.omp`|prdlk/omp (private)|`.chezmoiexternals/omp.toml`|
+|`~/.config/nvim`|prdlk/nvim|`.chezmoiexternal.toml`|
 |`~/.config/tmux/plugins/tpm`|tmux-plugins/tpm|`.chezmoiexternal.toml`|
-|`~/.config/tmux/plugins/treemux`|prdlk/treemux|`.chezmoiexternal.toml` (refreshPeriod 8h; fork tmux.conf relies on)|
-|`~/.config/tmux/plugins/tmux-palette-plugin`|prdlk/tmux-palette-plugin|`.chezmoiexternal.toml` (refreshPeriod 8h; fork)|
+|`~/.config/tmux/plugins/treemux`|prdlk/treemux|`.chezmoiexternal.toml` (fork tmux.conf relies on)|
+|`~/.config/tmux/plugins/tmux-palette-plugin`|prdlk/tmux-palette-plugin|`.chezmoiexternal.toml` (fork)|
 
-These stay on their GitHub URLs; they are separate repos, not part of this one. Ghostty (`dot_config/ghostty`), tmux (`dot_config/tmux`) and tmux-palette (`dot_config/tmux-palette`) are local files here, not externals.
+These stay on their GitHub URLs; they are separate repos, not part of this one. tmux (`dot_config/tmux`), tmux-palette (`dot_config/tmux-palette`) and television (`dot_config/television`) are local files here, not externals. kitty and Ghostty live in the desktop layer.
 
 Editing: `cd ~/.config/<app>` (the live checkout), edit, commit, push there. Nothing to commit in this repo. Do not `chezmoi add` these paths.
 
 Local working copies under `~/Code/github.com/prdlk/<app>` are ordinary clones of the same repos; `~/.config/<app>` is the one chezmoi manages and the one tools read.
 
-Pulling a remote change before the refresh window: `chezmoi apply --refresh-externals ~/.config/<app>` (or `git pull` in the checkout). `--ff-only` means a diverged local checkout silently stays put — commit or stash first.
+Pulling a remote change: `chezmoi update` (all externals), or `git pull` in the checkout; `chezmoi apply --refresh-externals ~/.config/<app>` pulls one through chezmoi. `--ff-only` means a diverged local checkout stays put (with a warning under `chezmoi update`) — commit or stash first.
 
 ## Moving a config out to an external
 
 1. Create the repo, copy the files (strip chezmoi prefixes; a `symlink_x` file becomes a real symlink), commit, push.
-2. Add `.chezmoiexternals/<app>.toml` copying `kitty.toml`.
+2. Add `.chezmoiexternals/<app>.toml` copying `omp.toml` (no `refreshPeriod`); a private repo also goes in `privateExternals` in `.chezmoidata/externals.yaml`.
 3. `git rm -r dot_config/<app>`; drop any `<app>`-specific lines from `.chezmoiignore.tmpl` / `.gitignore`.
 4. `mv ~/.config/<app> /tmp/bak && chezmoi apply --force ~/.config/<app>`; diff against the repo, then delete the backup.
 5. Update `docs/` (the tool's page, `docs/terminal/README.md` or sibling index, `docs/chezmoi/externals-and-ignore.md`) and any alias pointing at the old source path (`.chezmoidata/aliases.yaml`, which also renders fish's `20-aliases.fish.tmpl`; fish-only aliases are in that template).
 
 Moving one back in is the reverse: copy the tracked files into `dot_config/<app>` (with `executable_` prefixes), `git rm` the `.toml`, move the checkout's `.git` aside, `chezmoi apply --force ~/.config/<app>`.
 
-## Packages: only what tmux, Neovim and the shells need
+## Packages: everything the configs call
 
-`.chezmoidata/packages.yaml` is the install manifest, kept lean on purpose: what tmux (tpm and its plugins, the palette, the bindings), Neovim, the shells around them, and the install scripts themselves need. Everything in it is installed on every `chezmoi apply`, except that `chezmoi init`'s Install choice `slim` (servers) skips `packages.shared.cargo`; there is no per-package picker. When tmux, Neovim or an install script starts calling a new binary, declare it in the same change. Other configs (an alias, a fish function, a television cable) may call tools that are not in the manifest; those are installed by hand.
+`.chezmoidata/packages.yaml` is the install manifest: every tool this repo configures, and everything its configs call from aliases, key bindings, palette items and openers (yazi's previewers and `mpv`, `eza` for `ls`, `micro`, `helix`, `zsh-syntax-highlighting`, …), plus what the install scripts themselves use. Everything in it is installed by `chezmoi apply`, except that `chezmoi init`'s Install choice `slim` (servers) skips `packages.shared.cargo`; there is no per-package picker. When a config starts calling a new binary, declare it in the same change. Optional extras a config only offers (television channels for docker, cargo, brew, …) are not listed. Terminals and desktop apps belong to the desktop layer's manifest.
 
 `packages.tools` has one entry per package, saying how each OS gets it (`10-packages`).
 
