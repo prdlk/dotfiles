@@ -1,15 +1,13 @@
 # Terminal
 
-Terminal emulators and multiplexers configured by the dotfiles.
+tmux and its command palette, configured by the dotfiles.
 
-kitty is the primary terminal. It runs in three modes: plain kitty (kitty owns splits and tabs), a tmux host, and a herdr host (herdr itself is not installed or configured by this repo). Ghostty is a tmux-only terminal: every window attaches to tmux, and its `ctrl+shift` chords drive tmux.
+The terminal emulators live in the [Omarchy desktop layer](https://prad.codes/env/omarchy-desktop): [Ghostty](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/ghostty.md), a tmux-only terminal whose `ctrl+shift` chords drive tmux, and [kitty](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/kitty.md) (plain, tmux host and herdr host). On other machines use any terminal and run tmux in it.
 
-kitty is a separate config repo cloned as an external (edit and commit in `~/.config/kitty`). Ghostty, tmux and tmux-palette are plain files in this repo, symlinked into `~/.config` and edited in place, since Ghostty's chords are tmux bindings and the two change together; only tpm is an external. Ghostty has no package on Ubuntu 24.04.
+tmux and tmux-palette are plain files in this repo, symlinked into `~/.config` and edited in place; tpm and the treemux and tmux-palette-plugin forks are externals. Ghostty's chords are tmux bindings, so changing one touches both repos.
 
 | Page | Source | What it covers |
 | --- | --- | --- |
-| [kitty](kitty.md) | external repo via `.chezmoiexternals/kitty.toml` | Main config, host configs (tmux, herdr), the goliath ssh window, kittens, custom tab bar |
-| [Ghostty](ghostty.md) | local files: `dot_config/ghostty/` | tmux-only terminal: ctrl+shift chords → tmux, themes |
 | [tmux](tmux.md) | local files: `dot_config/tmux/` and `dot_config/tmux-palette/`, plus the tpm external | Prefix, bindings, kitty-style tabs with Nerd Font icons, resurrect/continuum persistence |
 
 ## Shared conventions

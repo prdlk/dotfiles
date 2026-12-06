@@ -11,7 +11,7 @@ Yazi file manager config — layout, openers, bat previews, keymap, plugins, fla
 | Files | `yazi.toml`, `keymap.toml`, `init.lua`, `package.toml`, `theme.toml`, `vfs.toml`, `flavors/{cyberdream,cherry-blossom,ii-auto}.yazi/`, `plugins/bunny.yazi/` (vendored) |
 | Helper | `dot_local/bin/executable_yazi-nvim-open` → `~/.local/bin/yazi-nvim-open` |
 | Packages | `yazi` and `unzip`; the preview backends (`ffmpeg`, `ffmpegthumbnailer`, `poppler`, `resvg`, `imagemagick`, `7zip`) are not installed by this repo |
-| Plugins | `run_onchange_after_install-yazi-plugins.sh.tmpl` → `ya pkg install` |
+| Plugins | `.chezmoiscripts/run_onchange_after_35-yazi-plugins.sh.tmpl` → `ya pkg install` |
 
 Every file is a symlink into the source tree, so edits apply without `chezmoi apply`. The directory itself is real: plugins installed by `ya pkg install` live beside the links, unmanaged.
 
@@ -135,7 +135,7 @@ In the shell opened by <kbd>Shift</kbd>+<kbd>Tab</kbd>, the `q` function (fish, 
 
 `package.toml` pins every plugin to a commit and hash. `ya pkg install` writes plugins into `~/.config/yazi/plugins/`, which chezmoi leaves alone (only `plugins/bunny.yazi/` comes from this repo). The post-apply script reinstalls from the manifest:
 
-**run_onchange_after_install-yazi-plugins.sh.tmpl**
+**.chezmoiscripts/run_onchange_after_35-yazi-plugins.sh.tmpl**
 
 ```sh
 #!/bin/sh
@@ -255,7 +255,7 @@ Set `YAZI_OPEN_TRACE` to a file path to log each call's `$NVIM`, mode, and argum
 | `y` / `yy` (fish functions) | Run yazi with `--cwd-file`, then `cd` to the directory yazi was in on exit. The two are identical apart from `y` calling `command rm`. |
 | `yy` (bash, zsh functions) | Same wrapper for bash and zsh. |
 | <kbd>Ctrl</kbd>+<kbd>e</kbd> / <kbd>Ctrl</kbd>+<kbd>f</kbd> | fish and zsh keybindings that run `yy` and repaint the prompt. |
-| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>f</kbd> | [Kitty](../terminal/kitty.md): yazi in a new tab at the current directory. |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>f</kbd> | [Kitty](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/kitty.md): yazi in a new tab at the current directory. |
 | Aliases | `e.y`, `e.k`, `e.f`, `e.v` (and fish's `e.h`) open config directories in yazi; `cdc`, `cdl`, `cdw`, and `,,` (fish only; chezmoi source) cd first, then start yazi. |
 
 [tmux](../terminal/tmux.md) sets `allow-passthrough on` so yazi's kitty-protocol image previews work inside tmux. Kitty's tab bar and the tmux window-name map show a folder icon for yazi. See [aliases](../shell/aliases.md) and [fish](../shell/fish.md) for the shell side.

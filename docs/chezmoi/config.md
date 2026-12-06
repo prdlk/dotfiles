@@ -17,11 +17,11 @@ Asked once per machine (`promptChoiceOnce`), stored as `data.install`, kept on l
 | `full` | Everything in [`packages.yaml`](data.md#packagesyaml) |
 | `slim` | All but the `packages.shared.cargo` crates (`mandible`, `ytunnel`, `tmux-expose`: rustup plus three builds, palette items only). What the servers run |
 
-Without a terminal, pass it: `chezmoi init --apply --promptChoice 'Install=slim' https://github.com/prdlk/dotfiles.git`. Independently of the choice, a machine without GitHub HTTPS credentials leaves out the private externals (`.chezmoidata/externals.yaml`: kitty, television, omp), and one without the master password leaves out the encrypted files.
+Without a terminal, pass it: `chezmoi init --apply --promptChoice 'Install=slim' https://github.com/prdlk/dotfiles.git`. Independently of the choice, a machine without GitHub HTTPS credentials leaves out the private externals (`.chezmoidata/externals.yaml`: omp), and one without the master password leaves out the encrypted files.
 
 ### Existing configs
 
-For every `git-repo` external whose target exists and is not a checkout (a non-empty directory or a file; Omarchy ships its own `~/.config/kitty`, for example), init asks `Replace <target> with <url> (old copy kept as <target>.bak-<time>)`, default yes. Asked once per path while it is in the way, stored in `[data.replace]` (`"<path>" = true|false`). Private externals are not asked about without GitHub HTTPS credentials.
+For every `git-repo` external whose target exists and is not a checkout (a non-empty directory or a file; a hand-made `~/.config/nvim`, for example), init asks `Replace <target> with <url> (old copy kept as <target>.bak-<time>)`, default yes. Asked once per path while it is in the way, stored in `[data.replace]` (`"<path>" = true|false`). Private externals are not asked about without GitHub HTTPS credentials.
 
 - `true`: [05-externals](scripts.md#05-externals) moves the old copy aside and clones the repo on the next apply.
 - `false`: the path is listed in `.chezmoiignore.tmpl` and that external is skipped.
@@ -38,7 +38,7 @@ Asked at `chezmoi init`, before anything else, whenever the source has `key.txt.
 
 Enter alone skips the secrets; so do three wrong tries and running without a terminal (a script, a container without `-it`). Without a working key, `.chezmoiignore.tmpl` lists every `encrypted_` source file's target, so `chezmoi apply` leaves them out instead of failing to decrypt them, and warns that the key does not match when one is there. A later `chezmoi init` asks for the password again.
 
-Encrypted today: `~/.ssh/config`, `~/.ssh/id_ed25519` and `id_ed25519.pub`, `~/.config/fish/conf.d/secrets.fish`, and `~/.config/free-router/env` (also ignored off Omarchy). Edit one with `chezmoi edit <target>`; add one with `chezmoi add --encrypt <target>`.
+Encrypted today: `~/.ssh/config`, `~/.ssh/id_ed25519` and `id_ed25519.pub`, and `~/.config/fish/conf.d/secrets.fish`. free-router's `~/.config/free-router/env` is encrypted in the [desktop layer](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/free-router.md) with the same key. Edit one with `chezmoi edit <target>`; add one with `chezmoi add --encrypt <target>`.
 
 `key.txt.age` is the age identity encrypted with the password (age's scrypt passphrase mode) and committed; `.chezmoiignore.tmpl` keeps it out of `$HOME`. The repo is public, so the password is the only protection of every secret in it: use a long one. To change it, re-encrypt the key on a machine that has it and commit the result:
 

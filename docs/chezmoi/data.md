@@ -9,13 +9,13 @@ Files in `.chezmoidata/` are merged into chezmoi's template data on every run. N
 | `.chezmoidata/packages.yaml` | `.packages` | [`run_onchange_before_10-packages.sh.tmpl`](scripts.md#10-packages), [`run_onchange_after_15-tools.sh.tmpl`](scripts.md#15-tools), [`run_onchange_after_20-gh-extensions.sh.tmpl`](scripts.md#20-gh-extensions) |
 | `.chezmoidata/aliases.yaml` | `.aliases` | `dot_config/shell/aliases.sh.tmpl` (bash and zsh) |
 | `.chezmoidata/skills.yaml` | `.skills` | [`run_onchange_after_25-skills.sh.tmpl`](scripts.md#25-skills) |
-| `.chezmoidata/user.yaml` | `.name`, `.email` | `dot_gitconfig.tmpl` (git identity; one user, so not prompted) |
+| `.chezmoidata/user.yaml` | `.name`, `.email`, `.hosts` | `dot_gitconfig.tmpl` (git identity; one user, so not prompted); `.chezmoitemplates/host-accent` (host accents, see [user.yaml](#useryaml)) |
 
 ## packages.yaml
 
 `packages.tools` is one list with an entry per package saying how each OS gets it, plus a `shared` block that is the same on every OS. Everything in it is installed, except that a `slim` install (`chezmoi init`'s Install choice) skips the cargo crates; there is no per-package picker. The install scripts render their lists from the manifest, so a manifest edit re-runs them on the next `chezmoi apply`. Installs are idempotent (`pacman --needed`, only missing Homebrew formulae, `apt-get install`). Desktop-only packages (Wayland utilities, GUI apps) are not here; they belong to [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop).
 
-The manifest is lean on purpose: only what tmux (tpm and its plugins, the palette, the bindings), Neovim, the shells around them, and the install scripts themselves need. When one of those starts calling a new binary, it is declared in the same change. Other configs (an alias, a `~/.local/bin` script, a television cable, the topgrade config) may call tools that are not in the manifest; those are installed by hand.
+The manifest covers every tool this repo configures and everything its configs call from aliases, key bindings, palette items and openers (`eza` for `ls`, `micro` for `sm`, `helix` for `hx`, `zsh-syntax-highlighting`, yazi's previewers and `mpv`), plus what the install scripts themselves use. When a config starts calling a new binary, it is declared in the same change. Optional extras a config only offers (television channels for docker, cargo, brew, …) are not listed; nor are `leaf` (a yazi opener) and `livediff` (a lazygit command). The terminals (Ghostty, kitty) are in the desktop layer's manifest.
 
 ### Tools
 
@@ -39,9 +39,10 @@ The groups below follow the comments in `packages.yaml`. Deviations by OS:
 | Group | Tools | Differences |
 | --- | --- | --- |
 | Install scripts | `git`, `curl`, `base-devel` / `build-essential`, `jq`, `mise` | macOS ships curl; the Xcode command line tools come with Homebrew. `mise` on Ubuntu is installed by [15-tools](scripts.md#15-tools) from `https://mise.run` |
-| Shells | `fish`, `zsh`, `starship`, `atuin`, `zoxide` | `fish` on Ubuntu comes from `ppa:fish-shell/release-4` (noble ships 3.7). macOS ships zsh. `starship` and `atuin` through mise on Ubuntu |
-| Editor and multiplexer | `neovim`, `tmux`, `ghostty`, `sound-theme-freedesktop`, Victor Mono Nerd Font | Ubuntu: `neovim` through mise (`aqua:neovim/neovim`), `tmux` through mise (static `tmux/tmux-builds`: noble's 3.4 rejects `extended-keys-format` in `tmux.conf`). `ghostty` is a cask on macOS and has no Ubuntu 24.04 package. `sound-theme-freedesktop` (Ghostty's bell sound) is Arch-only. The font is `ttf-victor-mono-nerd` (Arch), the `font-victor-mono-nerd-font` cask (macOS), or a nerd-fonts release download into `~/.local/share/fonts/VictorMonoNerdFont` (Ubuntu, in [10-packages](scripts.md#10-packages)) |
+| Shells | `fish`, `zsh`, `zsh-syntax-highlighting`, `starship`, `atuin`, `zoxide`, `eza`, `micro`, `helix` | `fish` on Ubuntu comes from `ppa:fish-shell/release-4` (noble ships 3.7). macOS ships zsh. `starship` and `atuin` through mise on Ubuntu. `helix` (the `hx` alias calls `helix`, Arch's name) is Arch only |
+| Editor and multiplexer | `neovim`, `tmux`, Victor Mono Nerd Font | Ubuntu: `neovim` through mise (`aqua:neovim/neovim`), `tmux` through mise (static `tmux/tmux-builds`: noble's 3.4 rejects `extended-keys-format` in `tmux.conf`). The font is `ttf-victor-mono-nerd` (Arch), the `font-victor-mono-nerd-font` cask (macOS), or a nerd-fonts release download into `~/.local/share/fonts/VictorMonoNerdFont` (Ubuntu, in [10-packages](scripts.md#10-packages)) |
 | Neovim and tmux helpers | `ripgrep`, `fd`, `fzf`, `unzip`, `bat`, `lazygit`, `lazydocker`, `yazi`, `btop`, `television`, `serie`, `onefetch`, `gum` | Ubuntu: apt for `ripgrep`, `unzip` and `btop`, mise for the rest (apt's fzf predates `--fish`/`--tmux`; `fd` and `bat` install as `fdfind`/`batcat`). macOS ships unzip |
+| yazi previewers and opener | `ffmpeg`, `7zip`, `poppler`, `resvg`, `imagemagick`, `mpv` | `7zip` is `sevenzip` on Homebrew; `poppler` is `poppler-utils` on apt. Ubuntu: `resvg` through mise (`aqua:linebender/resvg`, not in noble's archive); no `imagemagick` (yazi calls `magick`, ImageMagick 7, and noble ships 6) |
 | tmux palette | `systemctl-tui`, `cloudflared`, `python` / `python3` | `systemctl-tui` (the palette item) is Linux only: pacman on Arch, mise `aqua:rgwood/systemctl-tui` on Ubuntu, nothing on macOS (no systemd). `cloudflared` runs ytunnel's tunnels: pacman, Homebrew, mise `aqua:cloudflare/cloudflared` on Ubuntu. `python` (Arch) / `python3` (apt) runs `atuin-pick`; macOS uses the Xcode CLT's `python3` |
 | Git and forges | `github-cli`, `git-delta`, `diffnav`, `gitea-cli` | `github-cli` is `gh` on Homebrew and mise. `gitea-cli` is Gitea's CLI, `gt`: pacman and Homebrew only, with no apt package or mise spec, so on Ubuntu install it with upstream's script |
 | chezmoi update | `topgrade` | The package upgrade [`chezmoi update`](scripts.md#90-topgrade) runs. AUR on Arch (pacman has no package), Homebrew on macOS, mise on Ubuntu |
@@ -175,3 +176,7 @@ The file ends with the same extras as the sh version: `cpy`/`pst` clipboard dete
 ## skills.yaml
 
 Declares where agent skills come from. `skills.cli` is the pinned CLI (`skills@1.7.0`, run with `npx -y`), `skills.agents` the install targets (`[universal, claude-code]`), and `skills.source` the single source, `prdlk/skills`: every skill in it is installed and skills from any other source are removed. See the [Skills](../ai/skills.md) page.
+
+## user.yaml
+
+`name` and `email` are the git identity for `dot_gitconfig.tmpl`. `hosts` maps a short hostname (up to the first dot) to its accent colour (`"#rrggbb"`): goliath, prad-codes / srv748236, rsshub / srv933705, srv669808, srv751718, srv910053, each listed under its ssh alias and its own hostname. `.chezmoitemplates/host-accent` returns a host's accent: its `hosts` entry, else one of cyberdream's non-blue accents picked by `cksum` of the short name (the same rule as the script). It renders the pinned arms of [`host-accent`](../shell/scripts.md#host-accent) (`dot_local/bin/executable_host-accent.tmpl`) and this machine's colour in starship's user@host ([Starship](../shell/starship.md)), so the prompt over ssh matches that host's Ghostty ssh window and remote tmux tabs. Blue (`#5ea1ff`) stays the local accent.

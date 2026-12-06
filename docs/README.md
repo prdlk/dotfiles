@@ -25,10 +25,8 @@ That command installs chezmoi, clones [prdlk/dotfiles](https://github.com/prdlk/
   - [Scripts](shell/scripts.md)
   - [Starship](shell/starship.md)
   - [Atuin](shell/atuin.md)
-- [Terminal](terminal/README.md): kitty, ghostty, and tmux.
+- [Terminal](terminal/README.md): tmux. The terminals (kitty, Ghostty) are in the [desktop layer](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/README.md).
   - [Overview](terminal/README.md)
-  - [kitty](terminal/kitty.md)
-  - [Ghostty](terminal/ghostty.md)
   - [tmux](terminal/tmux.md)
 - [Tools](tools/README.md): git, gh and gh-dash, neovim, yazi, lazygit, lazydocker, bat, topgrade, and more.
   - [Overview](tools/README.md)

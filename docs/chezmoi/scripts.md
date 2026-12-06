@@ -2,7 +2,7 @@
 
 Every run_ script chezmoi executes during apply, when each one fires, and what it does on each OS.
 
-Eleven scripts run during `chezmoi apply`. Nine live in `.chezmoiscripts/`, a directory whose scripts run as if they sat at the source root without creating a matching target directory. Two sit at the repo root. All but `45-tmux-plugins` and `90-topgrade` are templates; `20-gh-extensions` is a fish script, the rest use `#!/bin/sh` with `set -eu` (except `25-skills` and `45-tmux-plugins`, which use `set -u`). No script asks anything during `chezmoi apply`: every question is asked by `chezmoi init` ([Config](config.md)). The one exception is `chezmoi update`, whose [90-topgrade](#90-topgrade) runs topgrade, which asks for sudo. What 10, 15 and 20 install is everything in [`packages.yaml`](data.md#packagesyaml); there is no per-machine selection. None of them touches the Omarchy desktop layer: [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop) is installed and applied on its own ([Installation](../installation.md#omarchy-desktop-layer)).
+Eleven scripts run during `chezmoi apply`, all in `.chezmoiscripts/`, a directory whose scripts run as if they sat at the source root without creating a matching target directory; none sits at the repo root. Their numbers give the order, so `90-topgrade` is the very last. All but `45-tmux-plugins` and `90-topgrade` are templates; `20-gh-extensions` is a fish script, the rest use `#!/bin/sh` with `set -eu` (except `25-skills` and `45-tmux-plugins`, which use `set -u`). No script asks anything during `chezmoi apply`: every question is asked by `chezmoi init` ([Config](config.md)). The one exception is `chezmoi update`, whose [90-topgrade](#90-topgrade) runs topgrade, which asks for sudo. What 10, 15 and 20 install is everything in [`packages.yaml`](data.md#packagesyaml); there is no per-machine selection. None of them touches the Omarchy desktop layer: [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop) is installed and applied on its own ([Installation](../installation.md#omarchy-desktop-layer)).
 
 ## Execution order
 
@@ -10,7 +10,7 @@ Eleven scripts run during `chezmoi apply`. Nine live in `.chezmoiscripts/`, a di
 
 1. **05-externals (before, every apply)**
 
-   Replace external targets that exist but are not git checkouts, as answered at `chezmoi init`.
+   Replace external targets that exist but are not git checkouts, as answered at `chezmoi init`; under `chezmoi update`, pull every external.
 
 2. **06-overrides (before, every apply)**
 
@@ -36,25 +36,25 @@ Eleven scripts run during `chezmoi apply`. Nine live in `.chezmoiscripts/`, a di
 
    Install every skill in prdlk/skills, remove skills from other sources.
 
-8. **45-tmux-plugins (after, every apply)**
-
-   Clone tmux plugins from `tmux.conf` that are missing.
-
-9. **50-stale-links (after, every apply)**
-
-   Remove links left behind by files deleted from the repo.
-
-10. **90-topgrade (after, `chezmoi update` only)**
-
-   Upgrade the machine's packages with topgrade.
-
-11. **build-bat-cache (after, onchange)**
+8. **30-bat-cache (after, onchange)**
 
    Rebuild bat cache when its theme or config changes.
 
-12. **install-yazi-plugins (after, onchange)**
+9. **35-yazi-plugins (after, onchange)**
 
    Reinstall yazi plugins when the manifest changes.
+
+10. **45-tmux-plugins (after, every apply)**
+
+   Clone tmux plugins from `tmux.conf` that are missing.
+
+11. **50-stale-links (after, every apply)**
+
+   Remove links left behind by files deleted from the repo.
+
+12. **90-topgrade (after, `chezmoi update` only)**
+
+   Upgrade the machine's packages with topgrade. Always last.
 
 | Script | Phase | Frequency | Re-run trigger |
 | --- | --- | --- | --- |
@@ -64,11 +64,11 @@ Eleven scripts run during `chezmoi apply`. Nine live in `.chezmoiscripts/`, a di
 | `.chezmoiscripts/run_onchange_after_15-tools.sh.tmpl` | after | onchange | The rendered crate and mise lists (manifest edit); also the OS family |
 | `.chezmoiscripts/run_onchange_after_20-gh-extensions.sh.tmpl` | after | onchange | The rendered extension list |
 | `.chezmoiscripts/run_onchange_after_25-skills.sh.tmpl` | after | onchange | sha256 of `.skills` as JSON |
+| `.chezmoiscripts/run_onchange_after_30-bat-cache.sh.tmpl` | after | onchange | sha256 of `dot_config/bat/themes/cyberdream.tmTheme` and `dot_config/bat/config` |
+| `.chezmoiscripts/run_onchange_after_35-yazi-plugins.sh.tmpl` | after | onchange | sha256 of `dot_config/yazi/package.toml` |
 | `.chezmoiscripts/run_after_45-tmux-plugins.sh` | after | every apply | Always runs; only stats directories unless a plugin is missing |
 | `.chezmoiscripts/run_after_50-stale-links.sh.tmpl` | after | every apply | Always runs; scans `$HOME`'s top level, `~/.config`, `~/.local/bin`, `~/.ssh` |
 | `.chezmoiscripts/run_after_90-topgrade.sh` | after | every apply | Does nothing unless `CHEZMOI_COMMAND` is `update` |
-| `run_onchange_after_build-bat-cache.sh.tmpl` | after | onchange | sha256 of `dot_config/bat/themes/cyberdream.tmTheme` and `dot_config/bat/config` |
-| `run_onchange_after_install-yazi-plugins.sh.tmpl` | after | onchange | sha256 of `dot_config/yazi/package.toml` |
 
 `run_onchange_` scripts re-run whenever their rendered content differs from the last successful run. The package scripts render their package lists, so the manifest is the trigger. Others write a checksum of another file into a comment, so editing that file changes the script's content:
 
@@ -80,13 +80,15 @@ Eleven scripts run during `chezmoi apply`. Nine live in `.chezmoiscripts/`, a di
 
 ## 05-externals
 
-`.chezmoiscripts/run_before_05-externals.sh.tmpl` clears the way for the `git-repo` externals in `.chezmoiexternals/*.toml` and `.chezmoiexternal.toml` (its list is rendered from those files, so new externals are covered without edits). chezmoi clones an external only into a missing or empty target and pulls only in an existing checkout; any other directory at the target stops the apply with a git error. A fresh Omarchy install ships its own `~/.config/kitty` and others, so the first apply would stop there.
+`.chezmoiscripts/run_before_05-externals.sh.tmpl` clears the way for the `git-repo` externals in `.chezmoiexternals/*.toml` and `.chezmoiexternal.toml` and, under `chezmoi update`, syncs them (its list is rendered from those files, so new externals are covered without edits). chezmoi clones an external only into a missing or empty target; any other directory at the target stops the apply with a git error.
 
 - Runs before every apply (`run_before_`). With every target missing, empty, or already a checkout it only stats directories and exits 0.
 - It asks nothing. For each target that exists otherwise (a non-empty directory without `.git`, a file, or a symlink), `chezmoi init` already asked whether to replace it and recorded the answer in `data.replace` ([Config](config.md)):
 - **Replace** (`true`, the default): moves the target to `<target>.bak-<YYYYmmdd-HHMMSS>` and runs `git clone <url> <target>`, so chezmoi finds a checkout and pulls. If the clone fails, the original is moved back and the script exits 1.
 - **Keep** (`false`): the path is listed in `.chezmoiignore.tmpl`, so the external is skipped and the script does not check it.
 - No answer (the target appeared after the last init): lists the targets and exits 1, which aborts the apply, telling you to run `chezmoi init` and apply again.
+
+**Sync under `chezmoi update`.** No external sets `refreshPeriod`, so `chezmoi apply` only clones missing ones and never pulls. When chezmoi sets `CHEZMOI_COMMAND=update`, the script runs `git pull <pull.args>` (`--ff-only --no-rebase`, `GIT_TERMINAL_PROMPT=0`) in every existing checkout and prints `<target>: <old>..<new>` for each that moved. A checkout that cannot fast-forward (local commits, a conflicting dirty tree) is left as it is with `warning: <target>: git pull … failed; left as it was`; the update goes on. `chezmoi apply --refresh-externals` pulls through chezmoi instead.
 
 ## 06-overrides
 
@@ -166,6 +168,14 @@ The re-run trigger is the rendered crate and mise lists, which change with the m
 - Reads the CLI's lock (`${XDG_STATE_HOME:-~/.local/state}/skills/.skill-lock.json`) and removes every skill whose recorded source is not `prdlk/skills`, with `skills remove -g -y`. Skills installed by packages are not in the lock and stay.
 - Exits 1 if the install or the removal failed, so chezmoi keeps the old hash and retries on the next apply. A failed install removes nothing.
 
+## 30-bat-cache
+
+`.chezmoiscripts/run_onchange_after_30-bat-cache.sh.tmpl` rebuilds bat's syntax and theme cache when the managed inputs change. It hashes `dot_config/bat/themes/cyberdream.tmTheme` and `dot_config/bat/config`, exits quietly if `bat` is missing, and otherwise runs `bat cache --build`. This registers the cyberdream theme.
+
+## 35-yazi-plugins
+
+`.chezmoiscripts/run_onchange_after_35-yazi-plugins.sh.tmpl` reinstalls yazi plugins whenever `dot_config/yazi/package.toml` changes (the template hashes the source file). It exits quietly if `ya` is missing or `${XDG_CONFIG_HOME:-$HOME/.config}/yazi/package.toml` does not exist, and otherwise runs `ya pkg install`. If that fails, it deletes ya's clone cache (`${XDG_CACHE_HOME:-$HOME/.cache}/yazi/packages`), since clones made by an older ya can break a newer one, and retries once. The plugins land in `~/.config/yazi/plugins/`, which chezmoi does not manage apart from the vendored `bunny.yazi`. The plugin list is on the [yazi page](../tools/yazi.md).
+
 ## 45-tmux-plugins
 
 `.chezmoiscripts/run_after_45-tmux-plugins.sh` (a plain script, not a template) gives a new machine its tmux plugins without `prefix I`.
@@ -183,11 +193,3 @@ The re-run trigger is the rendered crate and mise lists, which change with the m
 ## 90-topgrade
 
 `.chezmoiscripts/run_after_90-topgrade.sh` makes `chezmoi update` upgrade packages too. It runs on every apply but exits at once unless chezmoi set `CHEZMOI_COMMAND=update`, so `chezmoi apply` never upgrades anything. Under `chezmoi update` it runs `topgrade` on the terminal (`~/.config/topgrade.toml`: `omarchy update` on Omarchy, pacman on Arch, apt on Ubuntu, Homebrew on macOS, then the tool updaters; see [Topgrade](../tools/topgrade.md)). Without topgrade or without a terminal it prints a warning and exits 0; a failed topgrade fails the update. `chezmoi update --exclude=scripts` skips it.
-
-## build-bat-cache
-
-`run_onchange_after_build-bat-cache.sh.tmpl` rebuilds bat's syntax and theme cache when the managed inputs change. It hashes `dot_config/bat/themes/cyberdream.tmTheme` and `dot_config/bat/config`, exits quietly if `bat` is missing, and otherwise runs `bat cache --build`. This registers the cyberdream theme.
-
-## install-yazi-plugins
-
-`run_onchange_after_install-yazi-plugins.sh.tmpl` reinstalls yazi plugins whenever `dot_config/yazi/package.toml` changes (the template hashes the source file). It exits quietly if `ya` is missing or `${XDG_CONFIG_HOME:-$HOME/.config}/yazi/package.toml` does not exist, and otherwise runs `ya pkg install`. If that fails, it deletes ya's clone cache (`${XDG_CACHE_HOME:-$HOME/.cache}/yazi/packages`), since clones made by an older ya can break a newer one, and retries once. The plugins land in `~/.config/yazi/plugins/`, which chezmoi does not manage apart from the vendored `bunny.yazi`. The plugin list is on the [yazi page](../tools/yazi.md).

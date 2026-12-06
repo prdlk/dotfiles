@@ -17,7 +17,7 @@ Lazygit with colors that follow the active Omarchy theme (cyberdream elsewhere),
 | --- | --- |
 | `gg` | Alias for `lazygit` (all shells) |
 | <kbd>Ctrl</kbd>+<kbd>g</kbd> | fish and zsh keybinding |
-| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>g</kbd> | [Kitty](../terminal/kitty.md): lazygit as an overlay on the current window. The tmux-host kitty config opens it in a 90% `tmux display-popup` instead. |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>g</kbd> | [Kitty](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/kitty.md): lazygit as an overlay on the current window. The tmux-host kitty config opens it in a 90% `tmux display-popup` instead. |
 
 tmux-resurrect lists `lazygit` among the processes it restores.
 

@@ -18,7 +18,7 @@ Packages come from `.chezmoidata/packages.yaml` and are installed by `run_onchan
 | [Lazydocker](lazydocker.md) | lazydocker | `dot_config/lazydocker/config.yml` | cyberdream colors |
 | [bat](bat.md) | bat | `dot_config/bat/` | cyberdream tmTheme |
 | [Topgrade](topgrade.md) | topgrade | `dot_config/topgrade.toml.tmpl` | n/a |
-| [television](television.md) | tv fuzzy picker, custom cables | external repo via `.chezmoiexternals/television.toml` | `cyberdream-transparent` |
+| [television](television.md) | tv fuzzy picker, custom cables | `dot_config/television/` | `cyberdream-transparent` |
 | [workmux](workmux.md) | worktree + tmux session per agent | `dot_config/workmux/config.yaml` | n/a (palette: cyberdream) |
 | [LeetCode](leetcode.md) | leetcode CLI | none (`~/.leetcode` is local, untracked) | n/a |
 | [SSH](ssh.md) | ssh | `private_dot_ssh/encrypted_private_config.age` | n/a |
@@ -46,7 +46,7 @@ These packages are declared in `.chezmoidata/packages.yaml` but have no config f
 | `mandible`, `tmux-expose` | Declared under `packages.shared.cargo` | Installed by [`15-tools`](../chezmoi/scripts.md#15-tools), which installs rustup first when `cargo` is missing. `mandible` backs the tmux-palette "mandible" item via `~/.local/bin/mandible-pick`; `tmux-expose` is the session exposé on tmux `prefix E`. |
 | `systemctl-tui`, `cloudflared`, `ytunnel`, `gitframe`, `python` | tmux palette items and scripts | [tmux palette](../terminal/tmux.md#command-palette) items **systemctl-tui** (Linux only; not installed on macOS), **ytunnel** (cargo crate; runs its tunnels with `cloudflared`), **gitframe** (mise `github:hiroaqii/gitframe`), and `atuin-pick` (`python` on Arch, `python3` on Ubuntu). See [packages.yaml](../chezmoi/data.md#packagesyaml). |
 
-Tools with their own pages in other sections: [fish](../shell/fish.md), [starship](../shell/starship.md), and [atuin](../shell/atuin.md) under Shell; [kitty](../terminal/kitty.md) and [tmux](../terminal/tmux.md) under Terminal.
+Tools with their own pages in other sections: [fish](../shell/fish.md), [starship](../shell/starship.md), and [atuin](../shell/atuin.md) under Shell; [tmux](../terminal/tmux.md) under Terminal. The terminals ([kitty](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/kitty.md), [Ghostty](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/ghostty.md)) are in the desktop layer.
 
 > [!NOTE]
-> Configs here also call tools this repo does not install: `eza` (the `ls` alias), `micro` (`sm`), `glow`, `fastfetch`, `duf`, `zsh-syntax-highlighting`, mosh, the yazi preview backends (`ffmpeg`, `poppler`, `resvg`, `imagemagick`, `7zip`), and others. Install them by hand if wanted. See [Packages](../chezmoi/data.md#packagesyaml).
+> Everything the configs here call is installed, including `eza` (the `ls` alias), `micro` (`sm`), `helix` (`hx`, Arch only), `zsh-syntax-highlighting`, and yazi's preview backends and opener (`ffmpeg`, `7zip`, `poppler`, `resvg`, `imagemagick` where the OS has v7, `mpv`). Two are not: `leaf` (a yazi opener) and `livediff` (a lazygit command); install them by hand if wanted. Optional television channels (docker, cargo, brew, …) need their tool too. See [Packages](../chezmoi/data.md#packagesyaml).

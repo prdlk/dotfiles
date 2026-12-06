@@ -4,7 +4,7 @@ The shell-agnostic executables in ~/.local/bin — usage, behavior, and dependen
 
 `dot_local/bin/` holds standalone `sh`, `bash`, and `python3` executables. The `executable_` prefix is a chezmoi attribute that sets the executable bit and is dropped from the target name, so `dot_local/bin/executable_pj` becomes `~/.local/bin/pj`. bash, zsh, and fish all put `~/.local/bin` on `PATH`, so every shell runs the same implementation.
 
-This page covers the general-purpose scripts. The Omarchy desktop scripts (`cp-appid`, `free-router`, `kitty-day-save`, `omarchy-*`) are part of the desktop layer and are documented in [its Scripts page](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/scripts.md); `~/.local/bin/chezmoi-desktop` runs chezmoi against that layer ([Installation](../installation.md#omarchy-desktop-layer)).
+This page covers the general-purpose scripts. The Omarchy desktop scripts (`cp-appid`, `free-router`, `ghostty-ssh`, `ghostty-tmux`, `kitty-day-save`, `omarchy-*`) are part of the desktop layer and are documented in [its Scripts page](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/scripts.md); `~/.local/bin/chezmoi-desktop` runs chezmoi against that layer ([Installation](../installation.md#omarchy-desktop-layer)). `ssh-tmux` and `host-accent` stay here; `ghostty-ssh` calls them next to it in `~/.local/bin`.
 
 ## Why some helpers are shell functions
 
@@ -32,7 +32,6 @@ Only the helpers in the table above are shell functions; every other helper, inc
 | [`dotup`](#dotup) | sh | Update every chezmoi layer: pull, re-render the config, refresh externals, apply |
 | [`ghg-clone`](#ghg-clone) | sh | `ghq get` and print the clone path |
 | [`ghn`](#ghn) | sh | Create a private repo, clone it, print the path |
-| [`ghostty-ssh`](#ghostty-ssh) | sh | Ghostty window on another host's tmux session, tinted with its accent |
 | [`ghqsync`](#ghqsync) | sh | Commit, rebase and push every ghq clone we can push to |
 | [`goliath`](#goliath) | sh | Shell or command on goliath over plain ssh to its tailnet address |
 | [`gop`](#gop) | sh | Open the current repo's web page |
@@ -70,7 +69,7 @@ Opens atuin's interactive search (`atuin search -i --filter-mode directory`), li
 
 It is written for launch contexts where atuin's shell init never ran. It runs `atuin` from `PATH` and seeds `ATUIN_SESSION` from `atuin uuid` if unset.
 
-**Launched by:** <kbd>ctrl+shift+p</kbd> in kitty. `kitty.conf` opens it in a horizontal split (`launch_hs atuin-pick`). Under the kitty-tmux profile, `tmux.conf` runs it with `tmux split-window -v -l 25%` in the current pane's directory. See [kitty](../terminal/kitty.md) and [atuin](atuin.md).
+**Launched by:** <kbd>ctrl+shift+p</kbd> in kitty. `kitty.conf` opens it in a horizontal split (`launch_hs atuin-pick`). Under the kitty-tmux profile, `tmux.conf` runs it with `tmux split-window -v -l 25%` in the current pane's directory. See [kitty](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/kitty.md) and [atuin](atuin.md).
 
 **Needs:** `python3`, `atuin`, `fish`.
 
@@ -155,16 +154,6 @@ With `<org>/<repo-name>`, the host is the one that has `<org>`; if both have it,
 
 **Needs:** `gum`, `ghq`, `gt`, and `gh`.
 
-## ghostty-ssh
-
-```sh
-ghostty-ssh HOST [SESSION]   # SESSION defaults to main
-```
-
-Writes `~/.cache/ghostty-ssh/<host>.conf` (`command` [`ssh-tmux`](#ssh-tmux) `HOST SESSION`, `title` HOST, `background` the host's glass from [`host-accent`](#host-accent), `class` `com.mitchellh.ghostty.ssh_<host>`) and runs `ghostty --config-file=` it; on macOS `open -na Ghostty --args --config-file=…`. The per-host app id gives each host its own Ghostty instance, so running it again opens another window. `SUPER + SHIFT + G` is `ghostty-ssh goliath`. See [Ghostty](../terminal/ghostty.md#ssh-windows).
-
-**Needs:** `ghostty`, `ssh`, `ssh-tmux` and `host-accent` next to it.
-
 ## ghqsync
 
 ```sh
@@ -187,7 +176,7 @@ goliath <command…>    # run a remote command, with a terminal (ssh -t)
 
 Plain `ssh goliath` (host settings in `~/.ssh/config`: `HostName` is goliath's Tailscale address, the same at home and away). A remote command gets no login shell, so no locale; `goliath` runs it as `env LANG=$LANG <command…>` (`C.UTF-8` when `LANG` is unset), else a remote tmux client is not UTF-8 and draws powerline glyphs as `_`.
 
-The goliath [Ghostty ssh window](../terminal/ghostty.md#ssh-windows) (`SUPER + SHIFT + G`) is [`ghostty-ssh goliath`](#ghostty-ssh) ([SSH](../tools/ssh.md)).
+The goliath [Ghostty ssh window](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/ghostty.md#ssh-windows) (`SUPER + SHIFT + G`) is [`ghostty-ssh goliath`](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/scripts.md#ghostty-ssh) ([SSH](../tools/ssh.md)).
 
 **Needs:** `ssh`.
 
@@ -234,7 +223,7 @@ host-accent HOST     # prints "ACCENT PLATE GLASS", e.g. #ffbd5e #453928 #372f24
 host-accent --tmux   # in tmux.conf: set @tab-active-fg/@tab-active-bg when started over ssh
 ```
 
-The accent of a remote host, matched by short name (up to the first dot). The known hosts are pinned so no two look alike, each under its ssh alias and its own hostname (what its tmux reports): goliath orange, prad-codes (srv748236) cyan, rsshub (srv933705) green, srv669808 yellow, srv751718 purple, srv910053 red. Any other host gets one of cyberdream's non-blue accents (orange, red, green, yellow, purple, cyan, magenta) by `cksum` of the short name, the same color from every machine. Blue stays local. PLATE is the accent mixed 20% into `#16181a` (tmux's active tab), GLASS 14% (the [Ghostty ssh window](../terminal/ghostty.md#ssh-windows) background). `--tmux` does nothing unless `$SSH_CONNECTION` is set, and uses `$TMUX_HOST_ACCENT` ("ACCENT PLATE", passed by the connecting machine's [`ssh-tmux`](#ssh-tmux)) when that is set.
+The accent of a remote host, matched by short name (up to the first dot). The known hosts are pinned so no two look alike, each under its ssh alias and its own hostname (what its tmux reports): goliath orange, prad-codes (srv748236) cyan, rsshub (srv933705) green, srv669808 yellow, srv751718 purple, srv910053 red. Any other host gets one of cyberdream's non-blue accents (orange, red, green, yellow, purple, cyan, magenta) by `cksum` of the short name, the same color from every machine. Blue stays local. PLATE is the accent mixed 20% into `#16181a` (tmux's active tab), GLASS 14% (the [Ghostty ssh window](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/ghostty.md#ssh-windows) background). `--tmux` does nothing unless `$SSH_CONNECTION` is set, and uses `$TMUX_HOST_ACCENT` ("ACCENT PLATE", passed by the connecting machine's [`ssh-tmux`](#ssh-tmux)) when that is set.
 
 **Needs:** `cksum`; `tmux` for `--tmux`.
 
@@ -397,7 +386,7 @@ The project root is the git toplevel, else the pane's directory.
 ssh-tmux HOST [SESSION]   # SESSION defaults to main
 ```
 
-`ssh -t HOST env LANG=$LANG TMUX_HOST_ACCENT=... tmux new-session -A -s SESSION \; set -g @tab-active-fg ... \; set -g @tab-active-bg ...` (`C.UTF-8` when `LANG` is unset): attach to the session or create it. Without `LANG` the remote tmux client is not UTF-8 and draws powerline glyphs as `_`. The accent and plate come from this machine's [`host-accent`](#host-accent), the colour [`ghostty-ssh`](#ghostty-ssh) tints the window with: a server this attach starts reads `TMUX_HOST_ACCENT` at config load, and the `set` commands recolour one already running, so tabs and glass match whatever the host runs. What `ghostty-ssh` windows run.
+`ssh -t HOST env LANG=$LANG TMUX_HOST_ACCENT=... tmux new-session -A -s SESSION \; set -g @tab-active-fg ... \; set -g @tab-active-bg ...` (`C.UTF-8` when `LANG` is unset): attach to the session or create it. Without `LANG` the remote tmux client is not UTF-8 and draws powerline glyphs as `_`. The accent and plate come from this machine's [`host-accent`](#host-accent), the colour [`ghostty-ssh`](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/scripts.md#ghostty-ssh) tints the window with: a server this attach starts reads `TMUX_HOST_ACCENT` at config load, and the `set` commands recolour one already running, so tabs and glass match whatever the host runs. What `ghostty-ssh` windows run.
 
 **Needs:** `ssh`; `tmux` on the host.
 
@@ -428,7 +417,7 @@ pj-palette's background task sessions (`@pj_task`) are left out. Sessions are ta
 
 **`--new QUERY`** is the palette's `query` item, the typed text listed after the matches. It switches to the session named QUERY if there is one. Otherwise it starts a session named QUERY in QUERY itself if that is a directory (via `--dir`), else in `zoxide query QUERY`'s match (QUERY's words are separate keywords), else in tmux's default directory. Typed text that matches nothing therefore lands on the `query` item, the same as sessionx's zoxide mode.
 
-**`--ssh HOST`** runs [`ghostty-ssh HOST`](#ghostty-ssh) in the background and returns: a Ghostty window on HOST's tmux session `main`, with the host's tinted glass.
+**`--ssh HOST`** runs [`ghostty-ssh HOST`](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/scripts.md#ghostty-ssh) in the background and returns: a Ghostty window on HOST's tmux session `main`, with the host's tinted glass.
 
 **`--dir DIR`** switches to, or starts in DIR, the session named after DIR's basename with dots removed (sessionx's rule).
 

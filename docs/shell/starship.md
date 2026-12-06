@@ -74,7 +74,7 @@ fish runs in vi mode ([key bindings](fish.md#key-bindings)), so `vimcmd_symbol` 
 
 ## Colors
 
-There is no `palette`. Every module style is an ANSI color name, so the prompt draws with the terminal's 16 colors (`purple` is ANSI 5, `bright-black` ANSI 8). On Omarchy those colors come from the active theme's `colors.toml`: Ghostty includes the generated `ghostty.conf` ([Ghostty](../terminal/ghostty.md)), and Omarchy sends the same palette into running tmux panes. A theme switch therefore recolors the prompt with no edit here. Elsewhere, Ghostty's `cyberdream` theme supplies them.
+There is no `palette`. Every module style is an ANSI color name, so the prompt draws with the terminal's 16 colors (`purple` is ANSI 5, `bright-black` ANSI 8). On Omarchy those colors come from the active theme's `colors.toml`: Ghostty includes the generated `ghostty.conf` ([Ghostty](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/ghostty.md)), and Omarchy sends the same palette into running tmux panes. A theme switch therefore recolors the prompt with no edit here. Elsewhere, Ghostty's `cyberdream` theme supplies them.
 
 | Name | cyberdream | Hazy Peak | Used by |
 | --- | --- | --- | --- |

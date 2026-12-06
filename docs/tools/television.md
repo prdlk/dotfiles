@@ -6,11 +6,11 @@ tv config symlinked from the repo, a transparent cyberdream theme, and the custo
 
 | | |
 | --- | --- |
-| Source | [prdlk/television](https://github.com/prdlk/television) via `.chezmoiexternals/television.toml`: `config.toml`, `cable/*.toml`, `themes/cyberdream-transparent.toml` (selected), `themes/cherry-blossom-transparent.toml` (CherryBlossom, not selected) |
+| Source | `dot_config/television/`: `config.toml`, `cable/*.toml`, `themes/cyberdream-transparent.toml` (selected), `themes/cherry-blossom-transparent.toml` (CherryBlossom, not selected) |
 | Target | `~/.config/television/` |
-| Install | Not listed in `.chezmoidata/packages.yaml`; install separately |
+| Install | `television` in `.chezmoidata/packages.yaml` (pacman, Homebrew, mise on Ubuntu) |
 
-`~/.config/television` is a `git-repo` checkout (pulled `--ff-only` every 168h), so edits apply immediately; commit and push them from there. `cable/` holds tv's stock cables plus the repo's own and overridden ones.
+`~/.config/television` holds symlinks into this repo (symlink mode), so edits apply immediately; commit them here. `cable/` holds tv's stock cables plus the repo's own and overridden ones.
 
 ## config.toml
 
@@ -172,7 +172,7 @@ The preview finds the job's processes by process group (procps `ps -g` matches s
 
 ### kitty-days
 
-Lists the daily kitty sessions that `~/.config/kitty/day_session.py` saves under `~/.local/share/kitty-sessions/<monday>/<day>.kitty-session` ([kitty daily sessions](../terminal/kitty.md#daily-sessions)). Entries are `<day>  <weekday>  week of <monday>  <n> tabs<TAB><session file>`, through `mtime-sort`. The preview parses the session file with an inline `python3` script (written without braces, which tv would treat as templates): each tab, then each window's cwd and the program it restores, with the last 6 lines of its saved scrollback in color.
+Lists the daily kitty sessions that `~/.config/kitty/day_session.py` saves under `~/.local/share/kitty-sessions/<monday>/<day>.kitty-session` ([kitty daily sessions](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/kitty.md#daily-sessions)). Entries are `<day>  <weekday>  week of <monday>  <n> tabs<TAB><session file>`, through `mtime-sort`. The preview parses the session file with an inline `python3` script (written without braces, which tv would treat as templates): each tab, then each window's cwd and the program it restores, with the last 6 lines of its saved scrollback in color.
 
 | Key | Action |
 | --- | --- |

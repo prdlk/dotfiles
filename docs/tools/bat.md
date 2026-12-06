@@ -51,7 +51,7 @@ bat only sees custom themes after `bat cache --build`. One script runs it:
 
 | Script | When it runs |
 | --- | --- |
-| `run_onchange_after_build-bat-cache.sh.tmpl` | Embeds SHA-256 hashes of `cyberdream.tmTheme` and `config`, so it re-runs whenever either file changes. Exits quietly if `bat` is missing. |
+| `.chezmoiscripts/run_onchange_after_30-bat-cache.sh.tmpl` | Embeds SHA-256 hashes of `cyberdream.tmTheme` and `config`, so it re-runs whenever either file changes. Exits quietly if `bat` is missing. |
 
 ## Other consumers
 
