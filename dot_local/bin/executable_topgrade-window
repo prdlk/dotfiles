@@ -1,0 +1,65 @@
+#!/bin/sh
+# topgrade-window: run topgrade in a tmux window of its own, so the shell that
+# started it (`chezmoi update`, `update`) is free again at once. The window
+# runs every step (ask_retry = false, assume_yes = true in
+# ~/.config/topgrade.toml), ends with a one-line status (also shown as a tmux
+# message, and topgrade sends a desktop notification) and stays open until
+# Enter. Switch to it for the sudo password at its start.
+#
+# Inside tmux: a new window named `topgrade` in the current session, in the
+# background. Outside tmux: a detached tmux session `topgrade` (attach with
+# `tmux attach -t topgrade`). Without tmux: topgrade runs right here.
+# A `topgrade` window or session that is already there is left to finish.
+#
+# Usage: topgrade-window          start it as above
+#        topgrade-window --run    the window's own command
+set -u
+
+name=topgrade
+self=$(cd "$(dirname "$0")" && pwd)/$(basename "$0")
+
+run() {
+    topgrade
+    status=$?
+    if [ "$status" -eq 0 ]; then
+        msg="topgrade: every step OK"
+    else
+        msg="topgrade: failed steps (exit $status); see the summary above"
+    fi
+    printf '\n%s\n' "$msg"
+    [ -z "${TMUX:-}" ] || tmux display-message "$msg" 2>/dev/null
+    return "$status"
+}
+
+if [ "${1:-}" = --run ]; then
+    run
+    status=$?
+    printf 'Enter closes this window. '
+    read -r _
+    exit "$status"
+fi
+
+if ! command -v topgrade >/dev/null 2>&1; then
+    echo "warning: topgrade is not installed; packages not upgraded" >&2
+    exit 0
+fi
+
+if [ -n "${TMUX:-}" ] && command -v tmux >/dev/null 2>&1; then
+    if tmux list-windows -F '#{window_name}' | grep -qx "$name"; then
+        echo "$name: a $name window is already running in this tmux session"
+        exit 0
+    fi
+    tmux new-window -d -n "$name" -c "$HOME" "'$self' --run"
+    echo "$name: running in tmux window '$name' (switch to it for the sudo password)"
+elif command -v tmux >/dev/null 2>&1; then
+    if tmux has-session -t "=$name" 2>/dev/null; then
+        echo "$name: tmux session '$name' is already running (tmux attach -t $name)"
+        exit 0
+    fi
+    tmux new-session -d -s "$name" -c "$HOME" "'$self' --run"
+    echo "$name: running in tmux session '$name' (tmux attach -t $name)"
+elif (: </dev/tty) 2>/dev/null; then
+    run </dev/tty
+else
+    echo "warning: no tmux and no terminal; run topgrade to upgrade packages" >&2
+fi

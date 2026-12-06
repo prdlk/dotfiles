@@ -5,28 +5,12 @@
 # Ubuntu, brew on macOS, then the tool updaters). Only for `chezmoi update`;
 # `chezmoi apply` skips it.
 #
-# topgrade runs every step even when one fails (ask_retry = false) and prints
-# a summary of each step's result; this then says whether all of them passed.
-# A failed step makes `chezmoi update` exit 1 after everything else ran.
+# topgrade runs in a tmux window of its own (~/.local/bin/topgrade-window), so
+# `chezmoi update` returns at once; that window shows every step's result and
+# a final status line. `update` sets UPDATE_DEFER_TOPGRADE and starts topgrade
+# itself once every chezmoi layer is applied, so its package manager never
+# runs next to another layer's.
 set -u
 [ "${CHEZMOI_COMMAND:-}" = update ] || exit 0
-
-if ! command -v topgrade >/dev/null 2>&1; then
-    echo "warning: topgrade is not installed; packages not upgraded" >&2
-    exit 0
-fi
-# topgrade asks for sudo, pacman's confirmations, and to read a new major
-# version's breaking changes: it needs a terminal.
-if ! (: </dev/tty) 2>/dev/null; then
-    echo "warning: no terminal; run topgrade to upgrade packages" >&2
-    exit 0
-fi
-
-topgrade </dev/tty
-status=$?
-if [ "$status" -eq 0 ]; then
-    echo "chezmoi update: topgrade finished, every step OK"
-else
-    echo "chezmoi update: topgrade finished with failed steps (exit $status); see its summary above" >&2
-fi
-exit "$status"
+[ -z "${UPDATE_DEFER_TOPGRADE:-}" ] || exit 0
+exec "$HOME/.local/bin/topgrade-window"

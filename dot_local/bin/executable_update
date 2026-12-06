@@ -1,0 +1,104 @@
+#!/bin/sh
+# update: the one command for every update on this machine.
+#
+#   1. Every chezmoi layer, in order: pull its source (git pull --autostash
+#      --rebase, submodules too), re-render its config when the source has a
+#      config template, sync its git-repo externals, apply. The layers are the
+#      dotfiles (`chezmoi`), then every other chezmoi source with a wrapper in
+#      ~/.local/bin (`chezmoi-<name>`, own source, config and state): the
+#      Umbriel session layer (chezmoi-umbriel) before the Omarchy desktop layer
+#      (chezmoi-desktop), since every desktop apply applies the Umbriel
+#      checkout as it is, then any other in name order.
+#   2. topgrade, once every layer is applied (the dotfiles' `chezmoi update`
+#      would otherwise start it in the middle), in a tmux window of its own
+#      (topgrade-window), so this returns without waiting for it.
+#   3. Reload the terminal configs: tmux re-reads tmux.conf, Ghostty its
+#      config (SIGUSR2).
+#
+# A layer that fails is reported and the rest still run; the exit status is
+# then 1. topgrade reports in its own window.
+#
+# Usage: update           all of the above
+#        update --apply   apply every layer without pulling or upgrading,
+#                         then reload (dotsync)
+#        update --list    print "<command><TAB><source dir>" per layer
+set -u
+
+layers() {
+    printf 'chezmoi\t%s\n' "$(chezmoi source-path)"
+    seen=''
+    for path in "$HOME/.local/bin/chezmoi-umbriel" "$HOME/.local/bin/chezmoi-desktop" "$HOME"/.local/bin/chezmoi-*; do
+        cmd=${path##*/}
+        case " $seen " in *" $cmd "*) continue ;; esac
+        seen="$seen $cmd"
+        # A wrapper runs chezmoi on a source of its own; skip anything else.
+        [ -x "$path" ] && grep -q 'exec chezmoi' "$path" 2>/dev/null || continue
+        dir=$("$path" source-path 2>/dev/null) || continue
+        [ -d "$dir/.git" ] && printf '%s\t%s\n' "$cmd" "$dir"
+    done
+}
+
+reload() {
+    if command -v tmux >/dev/null 2>&1 && tmux list-sessions >/dev/null 2>&1; then
+        conf="${XDG_CONFIG_HOME:-$HOME/.config}/tmux/tmux.conf"
+        if tmux source-file "$conf"; then
+            echo "tmux: reloaded $conf"
+        else
+            failed="$failed tmux"
+        fi
+    fi
+    if pkill -USR2 -x ghostty 2>/dev/null; then
+        echo "ghostty: config reloaded"
+    fi
+}
+
+mode=update
+case $* in
+'') ;;
+--apply) mode=apply ;;
+--list)
+    layers
+    exit 0
+    ;;
+*)
+    echo "usage: update [--apply | --list]" >&2
+    exit 2
+    ;;
+esac
+
+# The dotfiles' 90-topgrade leaves topgrade to step 2.
+UPDATE_DEFER_TOPGRADE=1
+export UPDATE_DEFER_TOPGRADE
+
+# Not a `while read` pipe: chezmoi's prompts and sudo need the terminal.
+list=$(layers)
+failed=''
+IFS='
+'
+for line in $list; do
+    cmd=${line%%	*}
+    dir=${line#*	}
+    # `--init` / `init` only where there is a template to render the config from.
+    if ls "$dir"/.chezmoi.*.tmpl >/dev/null 2>&1; then template=1; else template=''; fi
+    echo "== $cmd"
+    case $mode${template:+-template} in
+    update-template) "$cmd" update --init --refresh-externals ;;
+    update) "$cmd" update --refresh-externals ;;
+    apply-template) "$cmd" init --apply ;;
+    apply) "$cmd" apply ;;
+    esac || failed="$failed $cmd"
+done
+unset IFS
+
+if [ "$mode" = update ]; then
+    echo "== topgrade"
+    "$(dirname "$0")/topgrade-window" || failed="$failed topgrade"
+fi
+
+echo "== reload"
+reload
+
+if [ -n "$failed" ]; then
+    echo "update: failed:$failed" >&2
+    exit 1
+fi
