@@ -1,6 +1,6 @@
 # Topgrade
 
-The package half of `chezmoi update`: after the pulled dotfiles are applied, topgrade upgrades the machine, with system packages going through the native package manager.
+The package half of `chezmoi update` and [`update`](../shell/scripts.md#update): after the pulled dotfiles are applied, topgrade upgrades the machine in a tmux window of its own, with system packages going through the native package manager.
 
 [Topgrade](https://github.com/topgrade-rs/topgrade) runs every updater it finds in one pass: the system packages, then language toolchains and tools (rustup, npm and bun globals, gh extensions, tmux plugins, Neovim plugins, flatpak, and others).
 
@@ -9,15 +9,17 @@ The package half of `chezmoi update`: after the pulled dotfiles are applied, top
 | Source | `dot_config/topgrade.toml.tmpl` (rendered per OS; edit the template) |
 | Target | `~/.config/topgrade.toml` |
 | Packages | `topgrade`: AUR on Arch, Homebrew on macOS, mise on Ubuntu ([packages.yaml](../chezmoi/data.md#packagesyaml)) |
-| Runs from | [`90-topgrade`](../chezmoi/scripts.md#90-topgrade), during `chezmoi update` only |
+| Runs from | [`90-topgrade`](../chezmoi/scripts.md#90-topgrade) during `chezmoi update`, or [`update`](../shell/scripts.md#update) after every layer; both through [`topgrade-window`](../shell/scripts.md#topgrade-window) |
 
 ## When it runs
 
-`chezmoi update` pulls the source, applies it, and then `.chezmoiscripts/run_after_90-topgrade.sh` runs `topgrade`. The script checks `CHEZMOI_COMMAND`, so a plain `chezmoi apply` (and `dotup --apply`, `dotsync`) never upgrades packages. [`dotup`](../shell/scripts.md#dotup) runs `chezmoi update` for the dotfiles layer, so it upgrades packages once, before it updates the desktop layers.
+`chezmoi update` pulls the source, applies it, and then `.chezmoiscripts/run_after_90-topgrade.sh` execs [`topgrade-window`](../shell/scripts.md#topgrade-window), which starts topgrade in a tmux window (or detached session) named `topgrade` and returns at once. The script checks `CHEZMOI_COMMAND`, so a plain `chezmoi apply` (and `update --apply`, `dotsync`) never upgrades packages. [`update`](../shell/scripts.md#update) sets `UPDATE_DEFER_TOPGRADE=1` so the dotfiles' `chezmoi update` skips it, and starts topgrade itself once every layer is applied.
 
-topgrade asks for sudo, and on the first run of a new major version whether you have read its breaking changes, so the script runs it on the terminal. `ask_retry = false` (`[misc]`) keeps it from asking after a failed step: it goes on to the end and its summary lists every step's result. The script then prints `chezmoi update: topgrade finished, every step OK` or `chezmoi update: topgrade finished with failed steps (exit N); see its summary above` and exits with topgrade's status, so a failed step makes `chezmoi update` exit 1 after everything else has run. Without a terminal, or without topgrade installed, it prints a warning and the update still succeeds.
+`[misc]` keeps the run unattended: `assume_yes = true` answers yes to every package manager prompt (`pacman --noconfirm`, `omarchy update -y`), and `ask_retry = false` goes on after a failed step instead of asking; its summary lists every step's result. Only the sudo password is asked, at the start: switch to the `topgrade` window to type it (and, on the first run of a new major version, to confirm you read its breaking changes). The window ends with `topgrade: every step OK` or `topgrade: failed steps (exit N); see the summary above`, also as a tmux message and topgrade's own desktop notification, and stays open until Enter. A failed step no longer fails `chezmoi update`: its status is in the window.
 
-To upgrade packages without pulling the dotfiles, run `topgrade` directly; `chezmoi update --exclude=scripts` updates the dotfiles without it.
+To upgrade packages without pulling the dotfiles, run `topgrade` (or `topgrade-window`) directly; `chezmoi update --exclude=scripts` updates the dotfiles without it.
+
+The `cargo` step runs `cargo install-update -a` (from `cargo-update`, which uses `cargo-binstall`, both in `packages.shared.cargo`), so the crates update from prebuilt binaries where available.
 
 ## System packages
 
@@ -39,6 +41,7 @@ To upgrade packages without pulling the dotfiles, run `topgrade` directly; `chez
 | `uv`, `typst` | their self-update would overwrite mise's installs; mise upgrades them (this also skips `uv tool upgrade`) |
 | `yazi` | `ya pkg upgrade` rewrites `dot_config/yazi/package.toml`; bump plugin revisions there instead |
 | `mise` (Omarchy) | `omarchy update` already runs `mise up` |
+| `hyprpm` | no Hyprland plugins are installed; `hyprpm update` only failed |
 | `system` (macOS) | see above |
 
 Everything else is topgrade's default.

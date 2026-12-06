@@ -8,7 +8,8 @@ Install chezmoi and apply these dotfiles with one command on Arch, macOS or Ubun
 | --- | --- | --- |
 | `chezmoi init` | Sets up a new machine: clones this repo and asks every question up front ([Prompts](#first-apply)), writing `~/.config/chezmoi/chezmoi.toml`. `chezmoi init --apply` also applies | — |
 | `chezmoi apply` | Installs the tools (`10-packages`, `15-tools`, `20-gh-extensions`, `25-skills`, `35-yazi-plugins`, …), places the configs as symlinks, clones missing externals | Pulls externals, upgrades packages |
-| `chezmoi update` | Pulls this repo, applies, syncs every external (`05-externals`: `git pull --ff-only` in each checkout), then runs topgrade last (`90-topgrade`) | — |
+| `chezmoi update` | Pulls this repo, applies, syncs every external (`05-externals`: `git pull --ff-only` in each checkout), then starts topgrade last in a tmux window of its own (`90-topgrade`) and returns | — |
+| `update` | Every chezmoi layer on the machine (`chezmoi`, then `chezmoi-umbriel`, `chezmoi-desktop`, …), then topgrade once, then reloads tmux and Ghostty ([`update`](shell/scripts.md#update)) | — |
 
 See [Updating](#updating) and [Scripts](chezmoi/scripts.md).
 
@@ -105,7 +106,7 @@ Known gaps: the `cpy`/`pst` aliases use `wl-copy`/`wl-paste` (Wayland); lazygit'
 
 4. **Post-apply scripts**
 
-   rustup and cargo crates, mise itself on Ubuntu, the global mise tools (`ghq`, `bun`, `node`, `uv`, omp, `workmux`), then gh extensions (from a fish session), skills, the bat cache, the yazi plugins and the tmux plugins; then links left behind by files deleted from the repo are removed. tpm arrives earlier as an external. `90-topgrade` runs last but does nothing outside `chezmoi update`. The desktop layer is applied by its own `chezmoi-desktop` (or `dotup`), never by this apply.
+   rustup, cargo-binstall and the cargo crates, mise itself on Ubuntu, the global mise tools (`ghq`, `bun`, `node`, `uv`, omp, `workmux`), then gh extensions (from a fish session), skills, the bat cache, the yazi plugins and the tmux plugins; then links left behind by files deleted from the repo are removed. tpm arrives earlier as an external. `90-topgrade` runs last but does nothing outside `chezmoi update`. The desktop layer is applied by its own `chezmoi-desktop` (or `update`), never by this apply.
 
 > [!NOTE]
 > The gh extension script skips with a warning until `gh auth login` has run. A skipped run still exits 0, so a plain `chezmoi apply` does not retry it. See [Scripts](chezmoi/scripts.md#20-gh-extensions) for how to re-run it.
@@ -123,12 +124,12 @@ That clones the layer and applies it. The layer installs `~/.local/bin/chezmoi-d
 ## Updating
 
 ```sh
-chezmoi update   # these dotfiles: pull, apply, sync every external, topgrade
-dotup            # every layer on the machine
+update           # every layer on the machine, then topgrade, then reload tmux and Ghostty
+chezmoi update   # these dotfiles only: pull, apply, sync every external, topgrade
 chezmoi diff     # what apply would change
 ```
 
-`chezmoi update` runs, in order: `git pull` in `~/.local/share/chezmoi`; the apply, with [05-externals](chezmoi/scripts.md#05-externals) first running `git pull --ff-only --no-rebase` in every external checkout (one that cannot fast-forward is left as it is, with a warning; one that moved prints `<target>: <old>..<new>`); then [90-topgrade](chezmoi/scripts.md#90-topgrade), which upgrades the machine's packages with [topgrade](tools/topgrade.md) (`omarchy update` on Omarchy, pacman on Arch, apt on Ubuntu, Homebrew on macOS, then the tool updaters; config `dot_config/topgrade.toml.tmpl`). `chezmoi apply` never pulls externals or upgrades packages; `chezmoi apply --refresh-externals` pulls the externals through chezmoi without the rest.
+`chezmoi update` runs, in order: `git pull` in `~/.local/share/chezmoi`; the apply, with [05-externals](chezmoi/scripts.md#05-externals) first running `git pull --ff-only --no-rebase` in every external checkout (one that cannot fast-forward is left as it is, with a warning; one that moved prints `<target>: <old>..<new>`); then [90-topgrade](chezmoi/scripts.md#90-topgrade), which starts [topgrade](tools/topgrade.md) in a tmux window named `topgrade` ([`topgrade-window`](shell/scripts.md#topgrade-window): `omarchy update` on Omarchy, pacman on Arch, apt on Ubuntu, Homebrew on macOS, then the tool updaters; config `dot_config/topgrade.toml.tmpl`) and returns at once. Switch to that window for the sudo password; it reports every step OK or the failed steps and stays open until Enter. `chezmoi apply` never pulls externals or upgrades packages; `chezmoi apply --refresh-externals` pulls the externals through chezmoi without the rest.
 
-[`dotup`](shell/scripts.md#dotup) updates these dotfiles, then the Umbriel and Omarchy desktop layers where installed, each with `update --init --refresh-externals`.
+[`update`](shell/scripts.md#update) is the one command for everything: it updates these dotfiles, then every other layer with a `~/.local/bin/chezmoi-*` wrapper (Umbriel before the Omarchy desktop layer), each with `update --init --refresh-externals`; then starts topgrade once (the dotfiles' `90-topgrade` defers to it); then reloads tmux (`tmux source-file`) and Ghostty (SIGUSR2). `update --apply` applies every layer without pulling or upgrading.
 

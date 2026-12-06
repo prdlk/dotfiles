@@ -114,4 +114,4 @@ The following are functions or scripts, not aliases, and are documented elsewher
 
 - `c`, `cd`, `y`/`yy`, `clip-last`, `ghg`, `ghn`, `gho`: per-shell functions ([fish](fish.md#functions), [bash and zsh](bash-zsh.md#per-shell-functions)).
 - `pnpmf`, `pnpmfd`, `pnpmfr`, `pnpmfw`, `pnpmfx`: fish workspace helpers ([fish](fish.md#pnpm-helpers)).
-- `ai`, `pj`, `gop`, `dotup`, and the other `~/.local/bin` tools: [Scripts](scripts.md).
+- `ai`, `pj`, `gop`, `update`, and the other `~/.local/bin` tools: [Scripts](scripts.md).

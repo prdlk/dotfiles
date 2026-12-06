@@ -14,7 +14,7 @@ It asks everything up front, then applies without stopping: the **master passwor
 ## Update
 
 ```sh
-dotup   # every chezmoi layer on the machine
+update   # every chezmoi layer on the machine, then topgrade, then reload tmux and Ghostty
 ```
 
 More in [docs](docs/README.md).

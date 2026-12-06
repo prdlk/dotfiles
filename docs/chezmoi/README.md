@@ -83,7 +83,7 @@ README.md
 | `.chezmoiremove` | — | Retired targets chezmoi removes on apply. See [Apply scripts](scripts.md#retired-targets). |
 | `.chezmoiscripts/` | — | Every install and housekeeping script (11; none at the repo root). See [Apply scripts](scripts.md). |
 | `dot_config/` | `~/.config/` | Per-tool config, including tmux, tmux-palette and television as local files. Documented under [Shell](../shell/README.md), [Terminal](../terminal/README.md), [Tools](../tools/README.md). The terminals (Ghostty, kitty) are in the desktop layer. |
-| `dot_local/bin/` | `~/.local/bin/` | 23 standalone scripts shared by every shell, including `dotup`, `dotsync` and `ghqsync`. |
+| `dot_local/bin/` | `~/.local/bin/` | 24 standalone scripts shared by every shell, including `update`, `topgrade-window`, `dotsync` and `ghqsync`. |
 | `docs/`, `AGENTS.md`, `README.md` | — | These docs, the repo agent rules, and the repo README. Listed in `.chezmoiignore.tmpl`, never applied. |
 
 The Omarchy desktop layer (Hyprland, Waybar, uwsm, vicinae, fontconfig, default apps, systemd user units, `omarchy-*` scripts, `chezmoi-desktop`) is not in this tree, and nothing here applies it. It is the separate chezmoi source [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop); see [Omarchy desktop layer](../installation.md#omarchy-desktop-layer).
@@ -125,7 +125,7 @@ What that means in practice:
 | Command | What it does here |
 | --- | --- |
 | `chezmoi apply` | Runs `before_` scripts (package install), writes symlinks/files/templates into `$HOME`, clones missing externals (never pulls them), then runs `after_` scripts. |
-| `chezmoi update` | `git pull` in the source directory, then `apply`, during which [05-externals](scripts.md#05-externals) pulls every external, then [topgrade](../tools/topgrade.md) upgrades the machine's packages ([90-topgrade](scripts.md#90-topgrade)). `dotup` does this for every layer on the machine ([Updating](../installation.md#updating)). |
+| `chezmoi update` | `git pull` in the source directory, then `apply`, during which [05-externals](scripts.md#05-externals) pulls every external, then [topgrade](../tools/topgrade.md) upgrades the machine's packages in a tmux window of its own ([90-topgrade](scripts.md#90-topgrade)). [`update`](../shell/scripts.md#update) does this for every layer on the machine and reloads tmux and Ghostty ([Updating](../installation.md#updating)). |
 | `chezmoi diff` | Shows what `apply` would change, including rendered templates and scripts that would run. |
 | `chezmoi add <path>` | Moves a new file into the source tree under the right name. In symlink mode the target becomes a symlink on the next apply. Use `--template` or `--encrypt` for templated or secret files. |
 | `chezmoi re-add <path>` | Copies edits made to non-symlinked targets (private, executable) back into the source. |

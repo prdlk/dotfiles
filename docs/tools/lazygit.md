@@ -138,7 +138,7 @@ The rendered file also replaces `diffRenderers` with `delta --features=<mode> --
 
 `worktree.defaultPath: ~/Work` makes lazygit's worktree menus offer `~/Work` as the parent directory; clones stay under ghq's `~/Code`.
 
-`gh commit`, `gh clean-branches`, and `gh dash` are managed gh extensions (see [GitHub CLI](github-cli.md)). `gop` is a repo script ([Scripts](../shell/scripts.md#gop)). `gitv`, `gwm`, `wrkflw`, `github`, `livediff`, and `hub` are not installed by this repo.
+`gh commit`, `gh clean-branches`, and `gh dash` are managed gh extensions (see [GitHub CLI](github-cli.md)). `gop` is a repo script ([Scripts](../shell/scripts.md#gop)). `livediff` is a cargo crate in `packages.shared.cargo` ([Packages](../chezmoi/data.md#shared)). `gitv`, `gwm`, `wrkflw`, `github`, and `hub` are not installed by this repo.
 
 > [!WARNING]
 > Several custom keys share a key with a built-in binding in the same context: <kbd>c</kbd>, <kbd>C</kbd> and <kbd>a</kbd> in files (`commitChanges`, `commitChangesWithEditor`, `toggleStagedAll`; the built-in message commit is left on <kbd>w</kbd>, which skips hooks), <kbd>Ctrl</kbd>+<kbd>w</kbd>, <kbd>Ctrl</kbd>+<kbd>p</kbd>, <kbd>Ctrl</kbd>+<kbd>d</kbd>, <kbd>Ctrl</kbd>+<kbd>o</kbd> against universal bindings, and <kbd>O</kbd> in commits. <kbd>Ctrl</kbd>+<kbd>i</kbd> is the same keycode as <kbd>Tab</kbd> in most terminals.

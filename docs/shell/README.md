@@ -9,7 +9,7 @@ fish is the main interactive shell. bash and zsh are set up to feel the same: th
 | [fish](fish.md) | `~/.config/fish`: `config.fish`, every `conf.d/` file (PATH, env, aliases, ssh-agent, tool init, secrets by name), vi-mode key bindings, the cyberdream theme, completions, and every function in `functions/` |
 | [bash and zsh](bash-zsh.md) | `~/.bashrc`, `~/.zshrc`, zsh and bash key bindings, `~/.config/shell/aliases.sh`, per-shell function ports |
 | [Aliases](aliases.md) | Every alias from `.chezmoidata/aliases.yaml` plus the fish-only and shell-specific ones |
-| [Scripts](scripts.md) | Every general-purpose executable in `~/.local/bin` (`pj`, `ghn`, `gop`, `dotup`, `gtm`, `hermes`, `omp-continue`, `mtime-sort`, `atuin-pick`, …) |
+| [Scripts](scripts.md) | Every general-purpose executable in `~/.local/bin` (`pj`, `ghn`, `gop`, `update`, `topgrade-window`, `gtm`, `hermes`, `omp-continue`, `mtime-sort`, `atuin-pick`, …) |
 | [Starship](starship.md) | `~/.config/starship.toml`: format, modules, symbols, cyberdream palette |
 | [atuin](atuin.md) | `~/.config/atuin`: history search settings, AI inline integration, cyberdream theme |
 

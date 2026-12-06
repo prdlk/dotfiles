@@ -2,7 +2,7 @@
 
 Every run_ script chezmoi executes during apply, when each one fires, and what it does on each OS.
 
-Eleven scripts run during `chezmoi apply`, all in `.chezmoiscripts/`, a directory whose scripts run as if they sat at the source root without creating a matching target directory; none sits at the repo root. Their numbers give the order, so `90-topgrade` is the very last. All but `45-tmux-plugins` and `90-topgrade` are templates; `20-gh-extensions` is a fish script, the rest use `#!/bin/sh` with `set -eu` (except `25-skills` and `45-tmux-plugins`, which use `set -u`). No script asks anything during `chezmoi apply`: every question is asked by `chezmoi init` ([Config](config.md)). The one exception is `chezmoi update`, whose [90-topgrade](#90-topgrade) runs topgrade, which asks for sudo. What 10, 15 and 20 install is everything in [`packages.yaml`](data.md#packagesyaml); there is no per-machine selection. None of them touches the Omarchy desktop layer: [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop) is installed and applied on its own ([Installation](../installation.md#omarchy-desktop-layer)).
+Eleven scripts run during `chezmoi apply`, all in `.chezmoiscripts/`, a directory whose scripts run as if they sat at the source root without creating a matching target directory; none sits at the repo root. Their numbers give the order, so `90-topgrade` is the very last. All but `45-tmux-plugins` and `90-topgrade` are templates; `20-gh-extensions` is a fish script, the rest use `#!/bin/sh` with `set -eu` (except `25-skills` and `45-tmux-plugins`, which use `set -u`). No script asks anything during `chezmoi apply`: every question is asked by `chezmoi init` ([Config](config.md)). Under `chezmoi update`, [90-topgrade](#90-topgrade) starts topgrade in a tmux window of its own, which asks for the sudo password there. What 10, 15 and 20 install is everything in [`packages.yaml`](data.md#packagesyaml); there is no per-machine selection. None of them touches the Omarchy desktop layer: [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop) is installed and applied on its own ([Installation](../installation.md#omarchy-desktop-layer)).
 
 ## Execution order
 
@@ -54,7 +54,7 @@ Eleven scripts run during `chezmoi apply`, all in `.chezmoiscripts/`, a director
 
 12. **90-topgrade (after, `chezmoi update` only)**
 
-   Upgrade the machine's packages with topgrade. Always last.
+   Start topgrade in its own tmux window (`topgrade-window`) and return. Always last; skipped under [`update`](../shell/scripts.md#update), which starts topgrade after every layer.
 
 | Script | Phase | Frequency | Re-run trigger |
 | --- | --- | --- | --- |
@@ -68,7 +68,7 @@ Eleven scripts run during `chezmoi apply`, all in `.chezmoiscripts/`, a director
 | `.chezmoiscripts/run_onchange_after_35-yazi-plugins.sh.tmpl` | after | onchange | sha256 of `dot_config/yazi/package.toml` |
 | `.chezmoiscripts/run_after_45-tmux-plugins.sh` | after | every apply | Always runs; only stats directories unless a plugin is missing |
 | `.chezmoiscripts/run_after_50-stale-links.sh.tmpl` | after | every apply | Always runs; scans `$HOME`'s top level, `~/.config`, `~/.local/bin`, `~/.ssh` |
-| `.chezmoiscripts/run_after_90-topgrade.sh` | after | every apply | Does nothing unless `CHEZMOI_COMMAND` is `update` |
+| `.chezmoiscripts/run_after_90-topgrade.sh` | after | every apply | Does nothing unless `CHEZMOI_COMMAND` is `update` and `UPDATE_DEFER_TOPGRADE` is unset |
 
 `run_onchange_` scripts re-run whenever their rendered content differs from the last successful run. The package scripts render their package lists, so the manifest is the trigger. Others write a checksum of another file into a comment, so editing that file changes the script's content:
 
@@ -140,7 +140,8 @@ Ubuntu's `mise` entries are installed by [15-tools](#15-tools), after mise itsel
 | Homebrew environment | macOS | Evaluates `brew shellenv` so `cargo`, `mise` and `jq` from Homebrew are found |
 | mise | Ubuntu, `mise` not on `PATH` | `curl -fsSL https://mise.run \| sh` (mise is in neither apt nor the manifest's apt list; Arch and macOS get it from pacman/Homebrew) |
 | rustup | `packages.shared.cargo` not empty, `cargo` not on `PATH` | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh -s -- -y --no-modify-path`. `-y` because there is no prompt under chezmoi; `--no-modify-path` because the shell rc files are symlinks into this repo and already source `~/.cargo/env` |
-| cargo crates | every OS | `cargo install --locked <crate>` for each `packages.shared.cargo` entry missing from `cargo install --list` |
+| cargo-binstall | `cargo-binstall` not on `PATH` | Installed from its release binary (`install-from-binstall-release.sh`) |
+| cargo crates | every OS | `cargo binstall --no-confirm --locked --disable-telemetry <crate>` for each `packages.shared.cargo` entry missing from `cargo install --list`: a prebuilt binary where one exists, a source build otherwise |
 | mise tools | `mise` installed (warning otherwise) | `mise use -g <tools…>` for each entry absent from `mise ls --global --json`, then `mise install <tools…>`. The list is the `packages.shared.mise` items on every OS plus, on Ubuntu, the `mise` spec of each `packages.tools` entry that has no `apt`. A tool already in the global config keeps its pinned version. omp comes from here |
 | old omp binary | `~/.local/bin/omp` is a regular file and `mise which omp` resolves | Deletes it: a copy from omp's own installer (`omp.sh/install`) sits ahead of mise's shims on `PATH` |
 
@@ -192,4 +193,4 @@ The re-run trigger is the rendered crate and mise lists, which change with the m
 
 ## 90-topgrade
 
-`.chezmoiscripts/run_after_90-topgrade.sh` makes `chezmoi update` upgrade packages too. It runs on every apply but exits at once unless chezmoi set `CHEZMOI_COMMAND=update`, so `chezmoi apply` never upgrades anything. Under `chezmoi update` it runs `topgrade` on the terminal (`~/.config/topgrade.toml`: `omarchy update` on Omarchy, pacman on Arch, apt on Ubuntu, Homebrew on macOS, then the tool updaters; see [Topgrade](../tools/topgrade.md)). topgrade always runs to the end (`ask_retry = false`); the script then prints `chezmoi update: topgrade finished, every step OK` or `… finished with failed steps (exit N); see its summary above` and exits with topgrade's status, so `chezmoi update` exits 1 after everything else ran. Without topgrade or without a terminal it prints a warning and exits 0. `chezmoi update --exclude=scripts` skips it.
+`.chezmoiscripts/run_after_90-topgrade.sh` makes `chezmoi update` upgrade packages too. It runs on every apply but exits at once unless chezmoi set `CHEZMOI_COMMAND=update`, so `chezmoi apply` never upgrades anything; it also exits when `UPDATE_DEFER_TOPGRADE` is set, which [`update`](../shell/scripts.md#update) does so topgrade starts once after every layer instead. Otherwise it execs `~/.local/bin/topgrade-window` ([Scripts](../shell/scripts.md#topgrade-window)): topgrade runs in a tmux window (or detached session) named `topgrade`, so `chezmoi update` returns at once (`~/.config/topgrade.toml`: `omarchy update` on Omarchy, pacman on Arch, apt on Ubuntu, Homebrew on macOS, then the tool updaters; see [Topgrade](../tools/topgrade.md)). Failed topgrade steps no longer fail `chezmoi update`: the status is in that window. `chezmoi update --exclude=scripts` skips it.

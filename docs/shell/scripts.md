@@ -28,8 +28,7 @@ Only the helpers in the table above are shell functions; every other helper, inc
 | --- | --- | --- |
 | [`ai`](#ai) | sh | Pick an AI CLI with gum and launch it |
 | [`atuin-pick`](#atuin-pick) | python3 | atuin history picker for a kitty or tmux split |
-| [`dotsync`](#dotsync) | sh | Commit, rebase and push every config repo, then `dotup --apply` |
-| [`dotup`](#dotup) | sh | Update every chezmoi layer: pull, re-render the config, refresh externals, apply |
+| [`dotsync`](#dotsync) | sh | Commit, rebase and push every config repo, then `update --apply` |
 | [`ghg-clone`](#ghg-clone) | sh | `ghq get` and print the clone path |
 | [`ghn`](#ghn) | sh | Create a private repo, clone it, print the path |
 | [`ghqsync`](#ghqsync) | sh | Commit, rebase and push every ghq clone we can push to |
@@ -46,6 +45,8 @@ Only the helpers in the table above are shell functions; every other helper, inc
 | [`pj-palette`](#pj-palette) | bash | pj's tasks plus quick actions as a tmux-palette source |
 | [`ssh-tmux`](#ssh-tmux) | sh | ssh to a host and attach to (or create) its tmux session |
 | [`tmux-sessions`](#tmux-sessions) | bash | Session/window/ssh-host/zoxide switcher as a tmux-palette source |
+| [`topgrade-window`](#topgrade-window) | sh | Run topgrade in a tmux window of its own, so the calling shell is free at once |
+| [`update`](#update) | sh | Update everything: every chezmoi layer, then topgrade, then reload tmux and Ghostty |
 | [`workmux-palette`](#workmux-palette) | bash | workmux agents and worktrees as a tmux-palette source |
 | [`yazi-nvim-open`](#yazi-nvim-open) | sh | yazi opener that targets the host Neovim |
 
@@ -76,13 +77,13 @@ It is written for launch contexts where atuin's shell init never ran. It runs `a
 ## dotsync
 
 ```sh
-dotsync          # sync every repo, then dotup --apply
+dotsync          # sync every repo, then update --apply
 dotsync --list   # print the repos it would sync
 ```
 
 Brings every config repo on the machine in line with its remote in one pass.
 
-**Repos.** The chezmoi sources [`dotup --list`](#dotup) prints (the dotfiles, and where installed the Umbriel layer `~/.local/share/umbriel-desktop` and the [desktop layer](https://prad.codes/env/omarchy-desktop) `~/.local/share/omarchy-desktop`), and the `git-repo` externals of each whose origin sits next to one of those sources: same GitHub owner as [prdlk/dotfiles](https://github.com/prdlk/dotfiles) or same Gitea org as env/omarchy-desktop. On an Omarchy machine that is kitty, nvim, television, `~/.omp` and `~/.config/omarchy`; third-party externals (tpm, agent-root, freellmapi) are left to chezmoi's own pull. Submodules (the desktop layer's `dot_config/hypr`) are synced deepest first, before their parent, so the parent commits the new pointer.
+**Repos.** The chezmoi sources [`update --list`](#update) prints (the dotfiles, and where installed the Umbriel layer `~/.local/share/umbriel-desktop` and the [desktop layer](https://prad.codes/env/omarchy-desktop) `~/.local/share/omarchy-desktop`), and the `git-repo` externals of each whose origin sits next to one of those sources: same GitHub owner as [prdlk/dotfiles](https://github.com/prdlk/dotfiles) or same Gitea org as env/omarchy-desktop. On an Omarchy machine that is kitty, nvim, `~/.omp` and `~/.config/omarchy`; third-party externals (tpm, agent-root, freellmapi) are left to chezmoi's own pull. Submodules (the desktop layer's `dot_config/hypr`) are synced deepest first, before their parent, so the parent commits the new pointer.
 
 **Per repo**, in order:
 
@@ -92,27 +93,11 @@ Brings every config repo on the machine in line with its remote in one pass.
 4. `git pull --rebase`. On a conflict the rebase is aborted and the repo is left with its local commits.
 5. `git push` when ahead.
 
-Then `dotup --apply`, which applies every layer. Every skipped or failed repo is reported on stderr and makes the exit status 1; the other repos still sync.
+Then `update --apply`, which applies every layer and reloads tmux and Ghostty. Every skipped or failed repo is reported on stderr and makes the exit status 1; the other repos still sync.
 
 It is not named `sync`: `~/.local/bin` precedes `/usr/bin` on `PATH`, and coreutils `sync` flushes disks for scripts such as `omarchy-provision-hardware`.
 
-**Needs:** `git`, `chezmoi`, `dotup` next to it, `gh` with the `prdlk/gh-commit` extension (and its `opencode`).
-
-## dotup
-
-```sh
-dotup           # pull and apply every layer
-dotup --apply   # apply every layer without pulling
-dotup --list    # print "<command><TAB><source dir>" per layer
-```
-
-Updates every chezmoi layer of the machine, in order: the dotfiles (`chezmoi`), then where installed the Umbriel session layer (`chezmoi-umbriel`, `~/.local/share/umbriel-desktop`) and the Omarchy [desktop layer](https://prad.codes/env/omarchy-desktop) (`chezmoi-desktop`, `~/.local/share/omarchy-desktop`). Umbriel comes before the desktop layer because every desktop apply applies the Umbriel checkout as it is.
-
-Per layer it runs `update --init --refresh-externals` when the source has a `.chezmoi.*.tmpl` (so the config is re-rendered from its template), else `update --refresh-externals`. The dotfiles' `chezmoi update` also upgrades the machine's packages with [topgrade](../tools/topgrade.md), once, before the desktop layers. With `--apply` it runs `init --apply` or `apply` instead, without pulling or upgrading. A layer that fails is reported; the rest still run and the exit status is 1.
-
-**Needs:** `chezmoi`; the layer commands for the layers beyond the dotfiles.
-
-**Used by:** [`dotsync`](#dotsync) (`--list` for its repos, `--apply` as its last step).
+**Needs:** `git`, `chezmoi`, `update` next to it, `gh` with the `prdlk/gh-commit` extension (and its `opencode`).
 
 ## ghg-clone
 
@@ -424,6 +409,46 @@ pj-palette's background task sessions (`@pj_task`) are left out. Sessions are ta
 **`--dir DIR`** switches to, or starts in DIR, the session named after DIR's basename with dots removed (sessionx's rule).
 
 **Needs:** tmux, `jq`, `zoxide`.
+
+## topgrade-window
+
+```sh
+topgrade-window   # start topgrade as below and return
+```
+
+Runs [topgrade](../tools/topgrade.md) in a tmux window of its own, so the shell that started it (`chezmoi update`, [`update`](#update)) is free again at once:
+
+| Where | Runs in |
+| --- | --- |
+| Inside tmux | A background window named `topgrade` in the current session |
+| Outside tmux | A detached tmux session `topgrade` (`tmux attach -t topgrade`) |
+| No tmux | Inline on the terminal; without a terminal it warns and skips |
+
+A `topgrade` window or session that is already there is left to finish. The window runs `topgrade`, then prints `topgrade: every step OK` or `topgrade: failed steps (exit N); see the summary above` (also as a tmux message; topgrade's own desktop notification fires too) and stays open until Enter. topgrade asks for the sudo password at its start: switch to the window to type it. Without topgrade installed it warns and exits 0.
+
+**Needs:** `topgrade`; `tmux` for the window.
+
+**Used by:** [90-topgrade](../chezmoi/scripts.md#90-topgrade) and [`update`](#update).
+
+## update
+
+```sh
+update           # every layer, then topgrade, then reload
+update --apply   # apply every layer without pulling or upgrading, then reload
+update --list    # print "<command><TAB><source dir>" per layer
+```
+
+The one command for every update on this machine:
+
+1. **Every chezmoi layer**, in order: the dotfiles (`chezmoi`), then every `~/.local/bin/chezmoi-*` wrapper that runs `exec chezmoi` on a source of its own: `chezmoi-umbriel` (`~/.local/share/umbriel-desktop`) before `chezmoi-desktop` (the Omarchy [desktop layer](https://prad.codes/env/omarchy-desktop), `~/.local/share/omarchy-desktop`), since every desktop apply applies the Umbriel checkout as it is, then any other in name order. Per layer it runs `update --init --refresh-externals` when the source has a `.chezmoi.*.tmpl` (so the config is re-rendered from its template), else `update --refresh-externals`. It exports `UPDATE_DEFER_TOPGRADE=1`, so the dotfiles' [90-topgrade](../chezmoi/scripts.md#90-topgrade) does not start topgrade mid-way.
+2. **topgrade**, once every layer is applied, through [`topgrade-window`](#topgrade-window), so `update` returns without waiting for it.
+3. **Reload**: `tmux source-file ~/.config/tmux/tmux.conf` when a tmux server runs, and `pkill -USR2 -x ghostty` (Ghostty reloads its config on SIGUSR2, on Linux and macOS).
+
+With `--apply` it runs `init --apply` (or `apply` without a template) per layer instead, without pulling or upgrading, then reloads. A layer that fails is reported; the rest still run and the exit status is 1. The old `dotup` is removed by `.chezmoiremove`.
+
+**Needs:** `chezmoi`; the layer wrappers for the layers beyond the dotfiles; `topgrade-window` next to it.
+
+**Used by:** [`dotsync`](#dotsync) (`--list` for its repos, `--apply` as its last step).
 
 ## workmux-palette
 
