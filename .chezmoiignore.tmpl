@@ -53,15 +53,20 @@ key.txt.age
 {{-   end }}
 {{- end }}
 
+# Existing configs kept at `chezmoi init` (data.replace = false): their external
+# is skipped.
+{{- range $path, $value := (get . "replace" | default dict) }}
+{{-   if not $value }}
+{{ $path }}
+{{-   end }}
+{{- end }}
+
 # On Omarchy the tmux-palette colours follow the active theme: env/omarchy-desktop
 # links ~/.config/tmux-palette/theme.json to the theme's generated
 # tmux-palette.json. The cyberdream theme.json here is for every other machine.
 {{- if lookPath "omarchy" }}
 .config/tmux-palette/theme.json
 {{- end }}
-
-# Niri compositor hook kept in the fish config; never applied here
-.config/fish/auto-Niri.fish
 
 # Runtime/plugin state living inside managed trees — not managed
 .config/lazygit/.omc/**

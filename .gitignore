@@ -4,10 +4,6 @@
 /dot_config/fish/conf.d/secrets.fish
 /dot_config/fish/fish_variables
 
-# Beads / Dolt files (added by bd init)
-.dolt/
-*.db
-.beads-credential-key
 key.txt.age
 
 __pycache__/

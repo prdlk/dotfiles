@@ -1,0 +1,20 @@
+# Targets this repo used to write as real files (scripts, rendered templates)
+# or clones, and no longer manages. chezmoi removes them on apply. Retired
+# plain files were symlinks into this repo and are swept by
+# .chezmoiscripts/run_after_50-stale-links.sh.tmpl; they need no entry here.
+.local/bin/brave-new-tab
+.local/bin/c2p
+.local/bin/czs
+.local/bin/extract_agents
+.local/bin/fab
+.local/bin/gdc
+.local/bin/gh-sonr-org-migrate
+.local/bin/gh-wiki
+.local/bin/git-summary
+.local/bin/launch_omp_livediff_overlay
+.local/bin/lc-elir
+.local/bin/mdcp
+.local/bin/mdp
+.local/bin/yays
+.config/yazi.toml
+.config/bat/syntaxes/sublime-purescript-syntax

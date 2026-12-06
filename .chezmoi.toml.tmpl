@@ -1,4 +1,4 @@
-{{- /* chezmoi init asks two things, in this order:
+{{- /* chezmoi init asks everything up front, in this order; apply asks nothing:
 
 1. The master password, once per machine. It decrypts key.txt.age (the age
    identity, passphrase-encrypted and committed) to ~/.config/chezmoi/key.txt,
@@ -11,6 +11,13 @@
 2. Full or slim install, once per machine (data.install). Full installs all
    of .chezmoidata/packages.yaml; slim skips the cargo crates (servers).
    Without a terminal pass it: `--promptChoice 'Install=slim'`.
+3. For each existing config in the way of a git-repo external (a non-empty
+   directory or file that is not a checkout): replace it, the old copy kept
+   as <path>.bak-<time>, or keep it and skip that external (data.replace).
+   Asked once per path while it is in the way; default replace.
+4. The sudo password, on a machine's first init only, so the package install
+   (10-packages) does not ask mid-apply. Skipped as root, without sudo, when
+   sudo needs no password, and without a terminal.
 
 Name and email for git are .chezmoidata/user.yaml, not prompted. */ -}}
 {{- $identity := joinPath .chezmoi.homeDir ".config/chezmoi/key.txt" -}}
@@ -58,6 +65,47 @@ echo "Secrets skipped after three tries; run chezmoi init again to add them." >/
 ` .chezmoi.executable $identity $encrypted $recipient -}}
 {{- end -}}
 {{- $install := promptChoiceOnce . "install" "Install" (list "full" "slim") "full" -}}
+{{- /* 3. Existing configs in the way of a git-repo external: replace each (old
+copy kept) or keep it and skip that external. Asked once per path while it is
+in the way; 05-externals acts on the answers, .chezmoiignore.tmpl skips the
+kept ones. Private externals are left out without GitHub HTTPS credentials. */ -}}
+{{- $access := output "sh" "-c" "printf 'protocol=https\\nhost=github.com\\n\\n' | GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true SSH_ASKPASS=true git credential fill 2>/dev/null | grep -q '^password=.' && echo yes || true" | trim -}}
+{{- $skip := list -}}
+{{- if ne $access "yes" }}{{ $skip = (include (joinPath .chezmoi.sourceDir ".chezmoidata/externals.yaml") | fromYaml).privateExternals }}{{ end -}}
+{{- $files := glob (joinPath .chezmoi.sourceDir ".chezmoiexternals" "*.toml") -}}
+{{- if stat (joinPath .chezmoi.sourceDir ".chezmoiexternal.toml") -}}
+{{-   $files = append $files (joinPath .chezmoi.sourceDir ".chezmoiexternal.toml") -}}
+{{- end -}}
+{{- $replace := dict -}}
+{{- range $files -}}
+{{-   range $path, $ext := include . | fromToml -}}
+{{-     if and (eq (get $ext "type") "git-repo") (not (has $path $skip)) -}}
+{{-       $target := joinPath $.chezmoi.homeDir $path -}}
+{{-       $inTheWay := output "sh" "-c" `
+[ -e "$0" ] || [ -L "$0" ] || exit 0
+if [ -d "$0" ] && [ ! -L "$0" ]; then
+    [ -e "$0/.git" ] && exit 0
+    [ -z "$(ls -A "$0")" ] && exit 0
+fi
+echo yes` $target | trim -}}
+{{-       if $inTheWay -}}
+{{-         $_ := set $replace $path (promptBoolOnce $ (list "replace" $path) (printf "Replace %s with %s (old copy kept as %s.bak-<time>)" $target $ext.url $target) true) -}}
+{{-       end -}}
+{{-     end -}}
+{{-   end -}}
+{{- end -}}
+{{- /* 4. sudo, first init only: the package install (10-packages) would ask
+mid-apply otherwise. Skipped as root, without sudo, when sudo needs no
+password, and without a terminal. */ -}}
+{{- if not (hasKey . "install") -}}
+{{-   $_ := output "sh" "-c" `
+[ "$(id -u)" -eq 0 ] && exit 0
+command -v sudo >/dev/null 2>&1 || exit 0
+sudo -n true 2>/dev/null && exit 0
+(: </dev/tty) 2>/dev/null || exit 0
+echo "sudo, for the package install:" >/dev/tty
+sudo -v </dev/tty >/dev/tty 2>&1 || true` -}}
+{{- end -}}
 mode = "symlink"
 encryption = "age"
 
@@ -72,3 +120,10 @@ encryption = "age"
     # only): the servers. Asked once at `chezmoi init`, kept after; ask again
     # with `chezmoi init --prompt`.
     install = {{ $install | quote }}
+
+# Existing configs that were in the way of a git-repo external at init:
+# true = move aside and clone (05-externals), false = keep, external skipped.
+[data.replace]
+{{- range $path, $value := $replace }}
+    {{ $path | quote }} = {{ $value }}
+{{- end }}
