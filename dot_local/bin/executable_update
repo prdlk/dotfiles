@@ -18,7 +18,9 @@
 # A layer that fails is reported and the rest still run; the exit status is
 # then 1. topgrade reports in its own window.
 #
-# Usage: update           all of the above
+# Usage: update           all of the above (topgrade skipped within its 6h
+#                         cooldown after a run where every step passed)
+#        update --force   the same, topgrade even within the cooldown
 #        update --apply   apply every layer without pulling or upgrading,
 #                         then reload (dotsync)
 #        update --list    print "<command><TAB><source dir>" per layer
@@ -55,13 +57,17 @@ reload() {
 mode=update
 case $* in
 '') ;;
+--force)
+    TOPGRADE_FORCE=1
+    export TOPGRADE_FORCE
+    ;;
 --apply) mode=apply ;;
 --list)
     layers
     exit 0
     ;;
 *)
-    echo "usage: update [--apply | --list]" >&2
+    echo "usage: update [--force | --apply | --list]" >&2
     exit 2
     ;;
 esac

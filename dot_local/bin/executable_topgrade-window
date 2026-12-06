@@ -11,18 +11,26 @@
 # `tmux attach -t topgrade`). Without tmux: topgrade runs right here.
 # A `topgrade` window or session that is already there is left to finish.
 #
-# Usage: topgrade-window          start it as above
-#        topgrade-window --run    the window's own command
+# Cooldown: after a run where every step passed, the next start within
+# $TOPGRADE_COOLDOWN_HOURS (default 6) hours is skipped, since there is
+# nothing new to upgrade yet. A failed run sets no stamp, so the next one
+# always runs. `--force` (or TOPGRADE_FORCE=1, e.g. through `update --force`
+# or `TOPGRADE_FORCE=1 chezmoi update`) runs it anyway.
+#
+# Usage: topgrade-window [--force]   start it as above
+#        topgrade-window --run       the window's own command
 set -u
 
 name=topgrade
 self=$(cd "$(dirname "$0")" && pwd)/$(basename "$0")
+stamp="${XDG_STATE_HOME:-$HOME/.local/state}/topgrade/last-ok"
 
 run() {
     topgrade
     status=$?
     if [ "$status" -eq 0 ]; then
         msg="topgrade: every step OK"
+        mkdir -p "$(dirname "$stamp")" && date +%s >"$stamp"
     else
         msg="topgrade: failed steps (exit $status); see the summary above"
     fi
@@ -31,12 +39,31 @@ run() {
     return "$status"
 }
 
-if [ "${1:-}" = --run ]; then
+case ${1:-} in
+--run)
     run
     status=$?
     printf 'Enter closes this window. '
     read -r _
     exit "$status"
+    ;;
+--force) TOPGRADE_FORCE=1 ;;
+'') ;;
+*)
+    echo "usage: topgrade-window [--force]" >&2
+    exit 2
+    ;;
+esac
+
+if [ -z "${TOPGRADE_FORCE:-}" ] && [ -r "$stamp" ]; then
+    hours=${TOPGRADE_COOLDOWN_HOURS:-6}
+    last=$(cat "$stamp" 2>/dev/null)
+    case $last in '' | *[!0-9]*) last=0 ;; esac
+    age=$(($(date +%s) - last))
+    if [ "$age" -ge 0 ] && [ "$age" -lt $((hours * 3600)) ]; then
+        echo "$name: skipped, every step passed $((age / 60)) min ago (cooldown ${hours}h; --force runs it)"
+        exit 0
+    fi
 fi
 
 if ! command -v topgrade >/dev/null 2>&1; then
