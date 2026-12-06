@@ -1,0 +1,12 @@
+{{- /* The accent of host .host ("#rrggbb"): its .hosts entry
+(.chezmoidata/user.yaml), else one of cyberdream's accents but blue, picked
+by the cksum of the short name, exactly as ~/.local/bin/host-accent does at
+run time. Usage: {{ includeTemplate "host-accent" (dict "host" NAME "hosts" .hosts) }} */ -}}
+{{- $host := index (splitList "." .host) 0 -}}
+{{- if hasKey .hosts $host -}}
+{{-   index .hosts $host -}}
+{{- else -}}
+{{-   $palette := list "#ffbd5e" "#ff6e5e" "#5eff6c" "#f1ff5e" "#bd5eff" "#5ef1ff" "#ff5ef1" -}}
+{{-   $sum := output "sh" "-c" "printf %s \"$1\" | cksum" "sh" $host | splitList " " | first | atoi -}}
+{{-   index $palette (mod $sum (len $palette)) -}}
+{{- end -}}
