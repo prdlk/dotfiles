@@ -14,15 +14,3 @@ end
 command -v tv >/dev/null 2>&1; and tv init fish | source
 command -v starship >/dev/null 2>&1; and starship init fish | source
 command -v zoxide >/dev/null 2>&1; and zoxide init fish | source
-command -v entire >/dev/null 2>&1; and entire completion fish | source
-# television fuzzy finder — sourced BEFORE hishtory so hishtory keeps
-# ctrl-r; tv's default binds are curated in fish_user_key_bindings.
-command -v tv >/dev/null 2>&1; and tv init fish | source
-
-# hishtory shell history
-test -f ~/.hishtory/config.fish; and source ~/.hishtory/config.fish
-
-# unsloth studio python venv
-test -f ~/.unsloth/studio/unsloth_studio/bin/activate.fish
-    and source ~/.unsloth/studio/unsloth_studio/bin/activate.fish
-

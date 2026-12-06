@@ -2,7 +2,7 @@
 #   conf.d/00-path.fish          PATH entries
 #   conf.d/10-env.fish           environment + fish_greeting + fzf theme
 #   conf.d/20-aliases.fish       aliases
-#   conf.d/40-tools.fish         starship / zoxide / mise / hishtory init
+#   conf.d/40-tools.fish         starship / zoxide / mise init
 #   conf.d/50-terminal-title.fish tmux window title
 #   conf.d/secrets.fish          API keys (age-encrypted in the dotfiles)
 #   functions/                   one autoloaded function per file
