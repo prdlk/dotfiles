@@ -10,6 +10,10 @@
 # Ubuntu; on macOS the brew steps.
 
 [misc]
+# Keep going after a failed step instead of asking what to do; the summary at
+# the end lists every step's result.
+ask_retry = false
+
 # Steps that are not topgrade's job here:
 #   chezmoi      `chezmoi update` is what runs topgrade
 #   git_repos    the git checkouts in $HOME are chezmoi externals
