@@ -1,22 +1,36 @@
 #!/bin/sh
-# Make way for git-repo externals. chezmoi can only clone into a missing or
-# empty target, and only pull in a target that is already a checkout; a
-# directory with other content stops the apply (a fresh Omarchy install ships
-# its own ~/.config/kitty, omarchy, …). Asks nothing: it acts on the answers
-# `chezmoi init` recorded in data.replace. A target to replace is moved aside
-# to <target>.bak-<time> and the repo cloned there, so chezmoi finds a
-# checkout; a kept one is ignored (.chezmoiignore.tmpl) and not checked here;
-# one with no answer stops the apply. Runs before every apply; it only stats
-# directories unless one is in the way.
+# git-repo externals: make way for them on every apply, and sync them on
+# `chezmoi update`.
+#
+# Make way: chezmoi can only clone into a missing or empty target; a directory
+# with other content stops the apply (a fresh Omarchy install ships its own
+# configs). Asks nothing: it acts on the answers `chezmoi init` recorded in
+# data.replace. A target to replace is moved aside to <target>.bak-<time> and
+# the repo cloned there; a kept one is ignored (.chezmoiignore.tmpl) and not
+# checked here; one with no answer stops the apply.
+#
+# Sync: the externals have no refreshPeriod, so `chezmoi apply` only clones
+# missing ones and never pulls. Under `chezmoi update` this pulls every
+# checkout with its `pull.args` (--ff-only): a checkout that cannot
+# fast-forward (local commits, a conflicting dirty tree) stays as it is, with
+# a warning. `chezmoi apply --refresh-externals` pulls through chezmoi instead.
 set -eu
 
+update=''
+[ "${CHEZMOI_COMMAND:-}" = update ] && update=1
 conflicts=$(mktemp)
-trap 'rm -f "$conflicts"' EXIT
+pulls=$(mktemp)
+trap 'rm -f "$conflicts" "$pulls"' EXIT
+# check TARGET URL DECISION [PULL_ARG...]
 check() {
     target=$1 url=$2 decision=$3
+    shift 3
     [ -e "$target" ] || [ -L "$target" ] || return 0
     if [ -d "$target" ] && [ ! -L "$target" ]; then
-        [ -e "$target/.git" ] && return 0
+        if [ -e "$target/.git" ]; then
+            [ -z "$update" ] || printf '%s\t%s\n' "$target" "$*" >>"$pulls"
+            return 0
+        fi
         [ -z "$(ls -A "$target")" ] && return 0
     fi
     printf '%s\t%s\t%s\n' "$target" "$url" "$decision" >>"$conflicts"
@@ -37,29 +51,42 @@ check() {
 {{-       if hasKey $replace $path }}{{ $decision = ternary "replace" "keep" (index $replace $path) }}{{ end }}
 {{-       if ne $decision "keep" }}
 check {{ joinPath $.chezmoi.destDir $path | quote }} {{ $ext.url | quote }} {{ $decision | quote }}
+{{-         range (get (get $ext "pull" | default dict) "args" | default list) }} {{ . | quote }}{{ end }}
 {{-       end }}
 {{-     end }}
 {{-   end }}
 {{- end }}
 
-[ -s "$conflicts" ] || exit 0
-
-undecided=$(awk -F'\t' '$3 == "" { print $1 }' "$conflicts")
-if [ -n "$undecided" ]; then
-    echo "error: these git-repo external targets exist and are not checkouts:" >&2
-    printf '%s\n' "$undecided" | sed 's/^/  /' >&2
-    echo "Run chezmoi init to choose whether to replace each, then apply again." >&2
-    exit 1
-fi
-
-stamp=$(date +%Y%m%d-%H%M%S)
-while IFS="$(printf '\t')" read -r target url _; do
-    mv "$target" "$target.bak-$stamp"
-    if ! git clone --quiet "$url" "$target"; then
-        rm -rf "$target"
-        mv "$target.bak-$stamp" "$target"
-        echo "error: cloning $url failed; $target restored." >&2
+if [ -s "$conflicts" ]; then
+    undecided=$(awk -F'\t' '$3 == "" { print $1 }' "$conflicts")
+    if [ -n "$undecided" ]; then
+        echo "error: these git-repo external targets exist and are not checkouts:" >&2
+        printf '%s\n' "$undecided" | sed 's/^/  /' >&2
+        echo "Run chezmoi init to choose whether to replace each, then apply again." >&2
         exit 1
     fi
-    echo "$target: cloned $url (old copy in $target.bak-$stamp)"
-done <"$conflicts"
+
+    stamp=$(date +%Y%m%d-%H%M%S)
+    while IFS="$(printf '\t')" read -r target url _; do
+        mv "$target" "$target.bak-$stamp"
+        if ! git clone --quiet "$url" "$target"; then
+            rm -rf "$target"
+            mv "$target.bak-$stamp" "$target"
+            echo "error: cloning $url failed; $target restored." >&2
+            exit 1
+        fi
+        echo "$target: cloned $url (old copy in $target.bak-$stamp)"
+    done <"$conflicts"
+fi
+
+# The pull args are plain flags, split on spaces on purpose.
+while IFS="$(printf '\t')" read -r target args; do
+    before=$(git -C "$target" rev-parse --short HEAD 2>/dev/null || true)
+    # shellcheck disable=SC2086
+    if GIT_TERMINAL_PROMPT=0 git -C "$target" pull --quiet $args </dev/null; then
+        after=$(git -C "$target" rev-parse --short HEAD 2>/dev/null || true)
+        [ "$before" = "$after" ] || echo "$target: $before..$after"
+    else
+        echo "warning: $target: git pull $args failed; left as it was" >&2
+    fi
+done <"$pulls"

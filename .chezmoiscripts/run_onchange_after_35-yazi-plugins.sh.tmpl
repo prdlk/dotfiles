@@ -1,0 +1,14 @@
+#!/bin/sh
+# Install the yazi plugins pinned in dot_config/yazi/package.toml whenever it
+# changes. They land in ~/.config/yazi/plugins/, which chezmoi does not manage
+# (only the vendored bunny.yazi there comes from this repo).
+# package.toml hash: {{ include "dot_config/yazi/package.toml" | sha256sum }}
+set -eu
+command -v ya >/dev/null 2>&1 || exit 0
+[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/yazi/package.toml" ] || exit 0
+# ya's clone cache is disposable and clones made by an older ya can break a
+# newer one, so rebuild it once before giving up.
+ya pkg install || {
+	rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/yazi/packages"
+	ya pkg install
+}
