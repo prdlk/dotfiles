@@ -59,7 +59,7 @@ Names some installed package already provides are skipped on Arch, and yay is bo
 
 `packages.shared.cargo` lists `mandible` (the tmux-palette "mandible" item runs `~/.local/bin/mandible-pick`), `ytunnel` (the palette's ytunnel item) and `tmux-expose` (tmux's `prefix E`). [`run_onchange_after_15-tools.sh.tmpl`](scripts.md#15-tools) installs rustup when `cargo` is missing, then any crate `cargo install --list` lacks.
 
-`packages.shared.mise` lists the global mise tools on every OS: `ghq` (television's ghq-repos channel, nvim's project picker), `bun` (tmux-palette-plugin), `node` and `uv` (Neovim's language servers and Mason), omp as `github:can1357/oh-my-pi` (not in the mise registry, so it uses the GitHub-releases backend, which installs the release binary as `omp`), `workmux`, and `github:hiroaqii/gitframe` (the palette's gitframe item; release binaries for Linux x86_64 and macOS arm64). The same script runs `mise use -g` for each one not yet in the global config (`~/.config/mise/config.toml`, local per machine), then `mise install` on the list. On Ubuntu the `mise` specs of `packages.tools` entries without an `apt` key are added to the list. A tool already there keeps its pinned version; `mise upgrade` updates them.
+`packages.shared.mise` lists the global mise tools on every OS: `ghq` (television's ghq-repos channel, nvim's project picker), `bun` (tmux-palette-plugin), `node` (Neovim's mermaid validator; `npx` for the skills sync, [25-skills](scripts.md#25-skills)), `uv` (`pj` / `pj-palette` Python project tasks), omp as `github:can1357/oh-my-pi` (not in the mise registry, so it uses the GitHub-releases backend, which installs the release binary as `omp`), `workmux`, and `github:hiroaqii/gitframe` (the palette's gitframe item; release binaries for Linux x86_64 and macOS arm64). The same script runs `mise use -g` for each one not yet in the global config (`~/.config/mise/config.toml`, local per machine), then `mise install` on the list. On Ubuntu the `mise` specs of `packages.tools` entries without an `apt` key are added to the list. A tool already there keeps its pinned version; `mise upgrade` updates them.
 
 > [!NOTE]
 > On Arch, AUR packages need `yay` or `paru`. The package script bootstraps `yay` when neither exists; only when that is impossible (running as root with no repo shipping yay) does it print a warning listing the skipped AUR packages and continue.
@@ -73,8 +73,7 @@ The single source for aliases shared across shells. Each entry has a `section` a
 | Alias | Command |
 | --- | --- |
 | `e` | `nvim` |
-| `e.d` | `cd ~/.config/dotstate/storage/Rogz/.config && yazi` |
-| `e.f` | `cd ~/.config/fish && yazi` |
+| `e.f` | `cd ~/.local/share/chezmoi/dot_config/fish && yazi` |
 | `e.k` | `yazi ~/.config/kitty` |
 | `e.v` | `yazi ~/.config/nvim/lua` |
 | `e.y` | `yazi ~/.config/yazi` |
@@ -86,10 +85,7 @@ The single source for aliases shared across shells. Each entry has a `section` a
 | Alias | Command |
 | --- | --- |
 | `cdc` | `cd ~/.config && yazi` |
-| `cdd` | `cd ~/Developer && yazi` |
-| `cdk` | `cd ~/Documents/Knowledge && obsidian` |
 | `cdl` | `cd ~/.local && yazi` |
-| `cds` | `cd ~/.local/share/services && ls` |
 | `cdw` | `cd ~/Downloads && yazi` |
 
 ### Tools
@@ -103,9 +99,6 @@ The single source for aliases shared across shells. Each entry has a `section` a
 | `sm` | `sudo micro` |
 | `sd` | `ssh prad@<lan-host>` |
 | `oc` | `opencode` |
-| `dss` | `dotstate sync` |
-| `fabric` | `fabric-ai` |
-| `bk` | `bead-kanban` |
 | `lc` | `leetcode` |
 | `tk` | `task` |
 
@@ -150,19 +143,16 @@ See [bash and zsh](../shell/README.md) for the rest of those files.
 
 ### fish
 
-`dot_config/fish/conf.d/20-aliases.fish` is not a template. It is a hand-maintained plain file (symlinked into `~/.config/fish/conf.d/`) whose header says it is generated from the YAML; the YAML header likewise names a `20-aliases.fish.tmpl` that does not exist. The fish file has drifted from `aliases.yaml`:
+`dot_config/fish/conf.d/20-aliases.fish.tmpl` renders the same YAML into `~/.config/fish/conf.d/20-aliases.fish` (fish syntax: `alias name 'cmd'`), so fish and bash/zsh define the same aliases. Being a template it is written as a real file; edit the YAML, not the rendered file.
 
-| Alias | aliases.yaml (bash/zsh) | fish |
-| --- | --- | --- |
-| `e.d` | `cd ~/.config/dotstate/storage/Rogz/.config && yazi` | not defined |
-| `e.f` | `cd ~/.config/fish && yazi` | `cd ~/.local/share/chezmoi/dot_config/fish && yazi` |
-| `e.h` | not defined | `cd ~/.local/share/omarchy-desktop/dot_config/hypr && yazi` (the [desktop layer's](https://prad.codes/env/omarchy-desktop) Hyprland config) |
-| `e.k` | `yazi ~/.config/kitty` | ✓ |
-| `e.y` | `yazi ~/.config/yazi` | ✓ |
-| `e.t` | `nvim ~/.config/tmux/tmux.conf` | ✓ |
-| `cdd` | `cd ~/Developer && yazi` | not defined |
-| `,,` | not defined | `cd ~/.local/share/chezmoi && yazi` |
-| `..` | not defined | `cd ..` |
+After the generated block come the fish-only aliases:
+
+| Alias | Command |
+| --- | --- |
+| `vim` | `nvim` |
+| `e.h` | `cd ~/.local/share/omarchy-desktop/dot_config/hypr && yazi` (the [desktop layer's](https://prad.codes/env/omarchy-desktop) Hyprland config) |
+| `,,` | `cd ~/.local/share/chezmoi && yazi` |
+| `..` | `cd ..` |
 
 fish-only Bun aliases:
 
@@ -176,10 +166,10 @@ fish-only Bun aliases:
 | `bg` | `bun install -g` (shadows fish's `bg` job-control builtin) |
 | `bx` | `bunx` |
 
-Every other YAML alias (`e`, `e.v`, `hx`, `cdc`, `cdk`, `cdl`, `cds`, `cdw`, and the whole Tools section) is defined identically in fish. The file ends with the same extras as the sh version: `cpy`/`pst` clipboard detection, the `q` function, and, in interactive sessions only, `celar`/`claer` and `ls` → `eza --icons`. `clear` itself is an autoloaded function (`functions/clear.fish`), which is why it is not aliased. See [fish](../shell/fish.md).
+The file ends with the same extras as the sh version: `cpy`/`pst` clipboard detection, the `q` function, and, in interactive sessions only, `celar`/`claer` and `ls` → `eza --icons`. `clear` itself is an autoloaded function (`functions/clear.fish`), which is why it is not aliased. See [fish](../shell/fish.md).
 
 > [!TIP]
-> To add an alias for every shell, add it to `aliases.yaml` for bash/zsh and to `20-aliases.fish` by hand for fish.
+> To add an alias for every shell, add it to `aliases.yaml` and run `chezmoi apply`.
 
 ## skills.yaml
 

@@ -74,16 +74,16 @@ There are no machine roles. The OS decides, through the [`os-family` template](c
 | Package source in `packages.tools` | `arch`, `aur` | `brew`, `cask` | `apt`, else `mise` |
 | Package manager bootstrap | `yay` if no AUR helper | Homebrew | mise (`mise.run`) and the fish PPA |
 | Victor Mono Nerd Font | `ttf-victor-mono-nerd` package | `font-victor-mono-nerd-font` cask | Downloaded into `~/.local/share/fonts/VictorMonoNerdFont` |
-| Font cache | `fc-cache` | n/a | `fc-cache` |
+| Font cache | pacman's fontconfig hook | n/a | `fc-cache` after the download |
 | Omarchy desktop layer | Applied when `omarchy` is on `PATH` | Not applied | Not applied |
 
-Known gaps: no ghostty on Ubuntu 24.04; `mdcp` and the `cpy`/`pst` aliases use `wl-copy`/`wl-paste` (Wayland); lazygit's link opener is Omarchy-specific.
+Known gaps: no ghostty on Ubuntu 24.04; the `cpy`/`pst` aliases use `wl-copy`/`wl-paste` (Wayland); lazygit's link opener is Omarchy-specific.
 
 ## First apply
 
 1. **Prompts**
 
-   `.chezmoi.toml.tmpl` asks for the **master password** (while `~/.config/chezmoi/key.txt` is missing or is not the key for the configured recipient; three tries; enter skips the secrets), then **Install**: `full` (everything in `.chezmoidata/packages.yaml`) or `slim` (no cargo crates; the servers). Without a terminal pass `--promptChoice 'Install=slim'`. See [Configuration](chezmoi/config.md#prompts).
+   `.chezmoi.toml.tmpl` asks for the **master password** (while `~/.config/chezmoi/key.txt` is missing or is not the key for the configured recipient; three tries; enter skips the secrets), then **Install**: `full` (everything in `.chezmoidata/packages.yaml`) or `slim` (no cargo crates; the servers), then whether to **replace** each existing config in the way of an external (default yes; the old copy is kept as `<dir>.bak-<time>`), and on a first init the **sudo** password. Everything is asked here; the apply asks nothing. Without a terminal pass `--promptChoice 'Install=slim'`. See [Configuration](chezmoi/config.md#prompts).
 
 2. **Packages**
 
@@ -91,11 +91,11 @@ Known gaps: no ghostty on Ubuntu 24.04; `mdcp` and the `cpy`/`pst` aliases use `
 
 3. **Files and externals**
 
-   Configs are linked into `$HOME` (symlink mode). The neovim config and the kitty, television, yazi and omp configs are cloned as externals. Where something already sits at one of those paths (Omarchy ships its own `~/.config/kitty`, for example), `run_before_05-externals` asks whether to replace it (the old copy is kept as `<dir>.bak-<time>`); answering no aborts the apply. See [Externals and ignore rules](chezmoi/externals-and-ignore.md).
+   Configs are linked into `$HOME` (symlink mode). The neovim config and the kitty, television, yazi and omp configs are cloned as externals. Where something already sits at one of those paths (Omarchy ships its own `~/.config/kitty`, for example), `run_before_05-externals` acts on the init answer: replace moves it to `<dir>.bak-<time>` and clones, keep skips that external. A local file sitting where a managed link belongs is moved to `<file>.bak-<time>` and re-linked, and links to files removed from the repo are cleaned up. See [Externals and ignore rules](chezmoi/externals-and-ignore.md).
 
 4. **Post-apply scripts**
 
-   rustup and cargo crates, mise itself on Ubuntu, the global mise tools (`ghq`, `bun`, `node`, `uv`, omp, `workmux`), then gh extensions (from a fish session), skills, the bat cache, the font cache on Linux, the tmux plugins, yazi plugins, and on Omarchy the desktop layer. tpm arrives earlier as an external.
+   rustup and cargo crates, mise itself on Ubuntu, the global mise tools (`ghq`, `bun`, `node`, `uv`, omp, `workmux`), then gh extensions (from a fish session), skills, the tmux plugins and the bat cache; last, links left behind by files deleted from the repo are removed. tpm arrives earlier as an external. The desktop layer is applied by its own `chezmoi-desktop` (or `dotup`), never by this apply.
 
 > [!NOTE]
 > The gh extension script skips with a warning until `gh auth login` has run. A skipped run still exits 0, so a plain `chezmoi apply` does not retry it. See [Scripts](chezmoi/scripts.md#20-gh-extensions) for how to re-run it.
@@ -113,9 +113,9 @@ That clones the layer and applies it. The layer installs `~/.local/bin/chezmoi-d
 ## Updating
 
 ```sh
-chezmoi update   # git pull + apply
+dotup            # pull, re-render the config, refresh externals, apply: every layer
 chezmoi diff     # what apply would change
 ```
 
-`chezmoi update` touches only these dotfiles. On Omarchy, update the desktop layer with `chezmoi-desktop update`.
+[`dotup`](shell/scripts.md#dotup) updates these dotfiles, then the Umbriel and Omarchy desktop layers where installed, each with `update --init --refresh-externals`. `chezmoi update` alone touches only these dotfiles.
 

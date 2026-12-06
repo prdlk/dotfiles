@@ -2,14 +2,14 @@
 
 fish, bash, and zsh with shared aliases, the starship prompt, atuin history, and the ~/.local/bin scripts.
 
-fish is the main interactive shell. bash and zsh are set up to feel the same: they share aliases, the prompt, atuin history, and ports of the cd-style helper functions. Every other helper (`czs`, `gtm`, `yays`, `hermes`, `omp-continue`, `ai`, …) is a POSIX or bash script in `~/.local/bin`, so each has a single implementation that all three shells call.
+fish is the main interactive shell. bash and zsh are set up to feel the same: they share aliases, the prompt, atuin history, and ports of the cd-style helper functions. Every other helper (`gtm`, `hermes`, `omp-continue`, `ai`, …) is a POSIX or bash script in `~/.local/bin`, so each has a single implementation that all three shells call.
 
 | Page | Covers |
 | --- | --- |
-| [fish](fish.md) | `~/.config/fish`: `config.fish`, every `conf.d/` file (PATH, env, aliases, ssh-agent, tool init, secrets by name), vi-mode key bindings, the cyberdream theme, completions, the nvm.fish plugin, and every function in `functions/` |
+| [fish](fish.md) | `~/.config/fish`: `config.fish`, every `conf.d/` file (PATH, env, aliases, ssh-agent, tool init, secrets by name), vi-mode key bindings, the cyberdream theme, completions, and every function in `functions/` |
 | [bash and zsh](bash-zsh.md) | `~/.bashrc`, `~/.zshrc`, zsh and bash key bindings, `~/.config/shell/aliases.sh`, per-shell function ports |
 | [Aliases](aliases.md) | Every alias from `.chezmoidata/aliases.yaml` plus the fish-only and shell-specific ones |
-| [Scripts](scripts.md) | Every general-purpose executable in `~/.local/bin` (`pj`, `ghn`, `gop`, `czs`, `gtm`, `hermes`, `omp-continue`, `mtime-sort`, `atuin-pick`, …) |
+| [Scripts](scripts.md) | Every general-purpose executable in `~/.local/bin` (`pj`, `ghn`, `gop`, `dotup`, `gtm`, `hermes`, `omp-continue`, `mtime-sort`, `atuin-pick`, …) |
 | [Starship](starship.md) | `~/.config/starship.toml`: format, modules, symbols, cyberdream palette |
 | [atuin](atuin.md) | `~/.config/atuin`: history search settings, AI inline integration, cyberdream theme |
 
@@ -17,7 +17,7 @@ fish is the main interactive shell. bash and zsh are set up to feel the same: th
 
 | Concern | fish | bash | zsh |
 | --- | --- | --- | --- |
-| Aliases | `conf.d/20-aliases.fish` (hand-maintained) | `~/.config/shell/aliases.sh` (rendered from YAML) | same as bash |
+| Aliases | `conf.d/20-aliases.fish` (rendered from YAML) | `~/.config/shell/aliases.sh` (rendered from YAML) | same as bash |
 | Prompt | starship + transient prompt | starship | starship + transient prompt |
 | History | atuin | atuin | atuin, plus suvadu if installed |
 | Key bindings | vi mode plus custom binds | atuin defaults only | emacs keymap plus ports of the fish binds |

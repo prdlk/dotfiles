@@ -23,64 +23,60 @@ aliases:
 alias e='nvim'
 ```
 
-To add an alias for bash and zsh, add it to the YAML and run `chezmoi apply`.
-
-> [!NOTE]
-> The YAML and template comments say fish renders the same data through `fish/conf.d/20-aliases.fish.tmpl`. That template no longer exists. `dot_config/fish/conf.d/20-aliases.fish` is a plain, hand-maintained fish file, so a YAML change does not reach fish. The fish column below shows where the two sets differ.
+`dot_config/fish/conf.d/20-aliases.fish.tmpl` ranges over the same data to produce `~/.config/fish/conf.d/20-aliases.fish`, so every shell gets the same aliases. To add one, add it to the YAML and run `chezmoi apply`.
 
 ## Shared aliases
 
-A ✓ means the alias exists in that shell with the command shown. Where fish uses a different command, the fish command is shown instead.
+Defined in fish, bash and zsh.
 
 ### Editors / file managers
 
-| Alias | bash / zsh (YAML) | fish (`20-aliases.fish`) |
-| --- | --- | --- |
-| `e` | `nvim` | ✓ |
-| `e.d` | `cd ~/.config/dotstate/storage/Rogz/.config && yazi` | not defined |
-| `e.f` | `cd ~/.config/fish && yazi` | `cd ~/.local/share/chezmoi/dot_config/fish && yazi` |
-| `e.h` | not defined | `cd ~/.local/share/omarchy-desktop/dot_config/hypr && yazi` |
-| `e.k` | `yazi ~/.config/kitty` | ✓ |
-| `e.v` | `yazi ~/.config/nvim/lua` | ✓ |
-| `e.y` | `yazi ~/.config/yazi` | ✓ |
-| `e.t` | `nvim ~/.config/tmux/tmux.conf` | ✓ |
-| `hx` | `helix` | ✓ (listed under Tools in fish) |
+| Alias | Command |
+| --- | --- |
+| `e` | `nvim` |
+| `e.f` | `cd ~/.local/share/chezmoi/dot_config/fish && yazi` |
+| `e.k` | `yazi ~/.config/kitty` |
+| `e.v` | `yazi ~/.config/nvim/lua` |
+| `e.y` | `yazi ~/.config/yazi` |
+| `e.t` | `nvim ~/.config/tmux/tmux.conf` |
+| `hx` | `helix` |
 
-The fish `e.f`, `e.h`, and `e.k` aliases open source trees directly: `e.f` and `e.k` the chezmoi source, `e.h` the Hyprland config in the desktop layer's checkout (`~/.local/share/omarchy-desktop`, [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop)). In symlink mode, `~/.config/<tool>` files are symlinks into those trees, so both versions edit the same files. yazi is an external checkout in `~/.config`, so `e.y` opens it there; `~/.config/tmux/tmux.conf` is a symlink into this repo.
+`e.f` opens the fish config in the chezmoi source; in symlink mode `~/.config/fish` files are symlinks into it, so both edit the same files. kitty, nvim and yazi are external checkouts in `~/.config`; `~/.config/tmux/tmux.conf` is a symlink into this repo.
 
 ### Quick directory jumps
 
-| Alias | bash / zsh (YAML) | fish |
-| --- | --- | --- |
-| `cdc` | `cd ~/.config && yazi` | ✓ |
-| `cdd` | `cd ~/Developer && yazi` | not defined |
-| `cdk` | `cd ~/Documents/Knowledge && obsidian` | ✓ |
-| `cdl` | `cd ~/.local && yazi` | ✓ |
-| `cds` | `cd ~/.local/share/services && ls` | ✓ |
-| `cdw` | `cd ~/Downloads && yazi` | ✓ |
-| `,,` | not defined | `cd ~/.local/share/chezmoi && yazi` |
+| Alias | Command |
+| --- | --- |
+| `cdc` | `cd ~/.config && yazi` |
+| `cdl` | `cd ~/.local && yazi` |
+| `cdw` | `cd ~/Downloads && yazi` |
 
 ### Tools
 
-| Alias | Command | fish |
-| --- | --- | --- |
-| `dd` | `lazydocker` | ✓ |
-| `gg` | `lazygit` | ✓ |
-| `ff` | `exec fish` | ✓ |
-| `npx` | `bunx` | ✓ |
-| `sm` | `sudo micro` | ✓ |
-| `sd` | `ssh prad@<lan-host>` (a machine on the local network) | ✓ |
-| `oc` | `opencode` | ✓ |
-| `dss` | `dotstate sync` | ✓ |
-| `fabric` | `fabric-ai` | ✓ |
-| `bk` | `bead-kanban` | ✓ |
-| `lc` | `leetcode` | ✓ |
-| `tk` | `task` | ✓ |
-| `..` | not defined | `cd ..` |
+| Alias | Command |
+| --- | --- |
+| `dd` | `lazydocker` |
+| `gg` | `lazygit` |
+| `ff` | `exec fish` |
+| `npx` | `bunx` |
+| `sm` | `sudo micro` |
+| `sd` | `ssh prad@<lan-host>` (a machine on the local network) |
+| `oc` | `opencode` |
+| `lc` | `leetcode` |
+| `tk` | `task` |
 
 `dd` shadows coreutils `dd` in interactive shells. Use `command dd` for the real one.
 
 ## fish-only aliases
+
+In `20-aliases.fish.tmpl` after the generated block.
+
+| Alias | Command |
+| --- | --- |
+| `vim` | `nvim` |
+| `e.h` | `cd ~/.local/share/omarchy-desktop/dot_config/hypr && yazi` (the Hyprland config in the [desktop layer](https://prad.codes/env/omarchy-desktop)'s checkout) |
+| `,,` | `cd ~/.local/share/chezmoi && yazi` |
+| `..` | `cd ..` |
 
 ### Bun
 
@@ -98,7 +94,7 @@ The fish `e.f`, `e.h`, and `e.k` aliases open source trees directly: `e.f` and `
 
 ## Shell-specific extras
 
-All three shells define these outside the YAML: in `20-aliases.fish` for fish, and in the tail of `aliases.sh.tmpl` for bash and zsh.
+All three shells define these outside the YAML: in `20-aliases.fish.tmpl` for fish, and in the tail of `aliases.sh.tmpl` for bash and zsh.
 
 | Name | Kind | Definition |
 | --- | --- | --- |
@@ -118,4 +114,4 @@ The following are functions or scripts, not aliases, and are documented elsewher
 
 - `c`, `cd`, `y`/`yy`, `clip-last`, `ghg`, `ghn`, `gho`: per-shell functions ([fish](fish.md#functions), [bash and zsh](bash-zsh.md#per-shell-functions)).
 - `pnpmf`, `pnpmfd`, `pnpmfr`, `pnpmfw`, `pnpmfx`: fish workspace helpers ([fish](fish.md#pnpm-filterfish)).
-- `ai`, `pj`, `gop`, `fab`, `gdc`, and the other `~/.local/bin` tools: [Scripts](scripts.md).
+- `ai`, `pj`, `gop`, `dotup`, and the other `~/.local/bin` tools: [Scripts](scripts.md).

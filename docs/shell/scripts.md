@@ -20,7 +20,7 @@ A script runs as a child process, and a child cannot change its parent shell's w
 
 For `ghg` and `ghn`, the work lives in a script that prints a directory on stdout (and everything else on stderr). The shell function captures that path and cds into it. `ghg`'s script is named `ghg-clone` because an unrelated cargo binary already uses the name `ghg`. `gho` has no script: the function reads the path from `tv ghq-repos` ([television](../tools/television.md#ghq-repos)).
 
-Only the helpers in the table above are shell functions; every other helper, including the former fish functions (`czs`, `gtm`, `yays`, `hermes`, `omp-continue`, …), is a script here, so fish, bash and zsh run the same one. See [fish functions](fish.md#functions).
+Only the helpers in the table above are shell functions; every other helper, including the former fish functions (`gtm`, `hermes`, `omp-continue`, …), is a script here, so fish, bash and zsh run the same one. See [fish functions](fish.md#functions).
 
 ## Overview
 
@@ -28,30 +28,18 @@ Only the helpers in the table above are shell functions; every other helper, inc
 | --- | --- | --- |
 | [`ai`](#ai) | sh | Pick an AI CLI with gum and launch it |
 | [`atuin-pick`](#atuin-pick) | python3 | atuin history picker for a kitty or tmux split |
-| [`brave-new-tab`](#brave-new-tab) | sh | Open a URL in a new Brave Origin tab |
-| [`c2p`](#c2p) | sh | code2prompt with an fzf-picked template |
-| [`czs`](#czs) | sh | chezmoi sync: re-add drifted files, commit and push the source repo |
-| [`dotsync`](#dotsync) | sh | Commit, rebase and push every config repo, then `chezmoi apply` |
-| [`extract_agents`](#extract_agents) | sh | Copy all `AGENTS.md` files into a directory tree |
-| [`fab`](#fab) | sh | fzf picker for Fabric patterns |
-| [`gdc`](#gdc) | sh | Discard all git changes after confirmation |
-| [`gh-sonr-org-migrate`](#gh-sonr-org-migrate) | bash | Consolidate `*sonr*` GitHub orgs into `sonr-io` |
-| [`gh-wiki`](#gh-wiki) | bash | Clone a GitHub wiki and build one PDF from its pages |
+| [`dotsync`](#dotsync) | sh | Commit, rebase and push every config repo, then `dotup --apply` |
+| [`dotup`](#dotup) | sh | Update every chezmoi layer: pull, re-render the config, refresh externals, apply |
 | [`ghg-clone`](#ghg-clone) | sh | `ghq get` and print the clone path |
 | [`ghn`](#ghn) | sh | Create a private repo, clone it, print the path |
 | [`ghostty-ssh`](#ghostty-ssh) | sh | Ghostty window on another host's tmux session, tinted with its accent |
 | [`ghqsync`](#ghqsync) | sh | Commit, rebase and push every ghq clone we can push to |
-| [`git-summary`](#git-summary) | sh | Aggregate a repo's `AGENTS.md` files with code2prompt |
 | [`goliath`](#goliath) | sh | Shell or command on goliath over plain ssh to its tailnet address |
 | [`gop`](#gop) | sh | Open the current repo's web page |
 | [`gtm`](#gtm) | bash | Migrate GitHub repos to a prad.codes (Gitea) org |
 | [`hermes`](#hermes) | sh | Run hermes on goliath; the desktop app runs locally against it |
 | [`host-accent`](#host-accent) | sh | A remote host's accent colors; `--tmux` sets tmux's tab accent over ssh |
-| [`launch_omp_livediff_overlay`](#launch_omp_livediff_overlay) | sh | omp overlay plus a livediff split in kitty |
-| [`lc-elir`](#lc-elir) | sh | Run `/leetcode-eli5` via omp on picked solutions |
 | [`mandible-pick`](#mandible-pick) | bash | fzf-pick a command, then open it in mandible |
-| [`mdcp`](#mdcp) | sh | Fetch a URL as Markdown, copy it, preview it |
-| [`mdp`](#mdp) | sh | fzf Markdown picker with mdfried preview |
 | [`mtime-sort`](#mtime-sort) | sh + perl | Sort path lines newest-first by mtime |
 | [`omp-continue`](#omp-continue) | sh | nvim + `omp --continue` + treemux tmux layout for this directory |
 | [`omp-session`](#omp-session) | python3 | Resume or start omp for the current repo; backend of the `omp-sessions` cable |
@@ -60,7 +48,6 @@ Only the helpers in the table above are shell functions; every other helper, inc
 | [`ssh-tmux`](#ssh-tmux) | sh | ssh to a host and attach to (or create) its tmux session |
 | [`tmux-sessions`](#tmux-sessions) | bash | Session/window/ssh-host/zoxide switcher as a tmux-palette source |
 | [`workmux-palette`](#workmux-palette) | bash | workmux agents and worktrees as a tmux-palette source |
-| [`yays`](#yays) | sh | `yay -S` with only the sudo prompt |
 | [`yazi-nvim-open`](#yazi-nvim-open) | sh | yazi opener that targets the host Neovim |
 
 ## ai
@@ -87,56 +74,16 @@ It is written for launch contexts where atuin's shell init never ran. It runs `a
 
 **Needs:** `python3`, `atuin`, `fish`.
 
-## brave-new-tab
-
-```sh
-brave-new-tab <url>
-```
-
-Runs `brave-origin --new-tab <url>` detached with `setsid -f`. With Brave Origin running, the URL opens as a tab in its last active window; otherwise Brave Origin starts with it. Exits 2 unless given exactly one argument.
-
-A URL without a scheme gets one from its host (port and path ignored): `localhost`, `*.localhost`, `*.local`, and `127.*` get `http://`, everything else `https://`. URLs containing `://`, and `about:` URLs, pass through unchanged.
-
-| Argument | Opens |
-| --- | --- |
-| `example.com/path` | `https://example.com/path` |
-| `localhost:3000` | `http://localhost:3000` |
-| `printer.local` | `http://printer.local` |
-| `http://example.com` | `http://example.com` |
-
-**Needs:** `brave-origin` (`brave-origin-bin`), `setsid` (util-linux).
-
-## c2p
-
-```sh
-c2p
-```
-
-Lists `*.hbs` files under `~/.config/code2prompt` with `fd`, lets you pick one with fzf, and `exec`s `code2prompt --template <file>`.
-
-**Needs:** `fd`, `fzf`, `code2prompt`.
-
-## czs
-
-```sh
-czs                 # every managed file
-czs ~/.config/fish  # scope status and re-add to targets
-```
-
-Prints `chezmoi status` and runs `chezmoi re-add` for drifted files (templates are never overwritten), commits the source repo (`chezmoi source-path`) if dirty, then `git pull --rebase --autostash` and `git push` when ahead of upstream, including leftovers from a failed push. Messages print with a `chs:` prefix.
-
-**Needs:** `chezmoi`, `git`.
-
 ## dotsync
 
 ```sh
-dotsync          # sync every repo, then chezmoi apply
+dotsync          # sync every repo, then dotup --apply
 dotsync --list   # print the repos it would sync
 ```
 
 Brings every config repo on the machine in line with its remote in one pass.
 
-**Repos.** The dotfiles source (`chezmoi source-path`), the [desktop layer](https://prad.codes/env/omarchy-desktop) source when `chezmoi-desktop` and `~/.local/share/omarchy-desktop` exist, and the `git-repo` externals of both whose origin sits next to one of those sources: same GitHub owner as [prdlk/dotfiles](https://github.com/prdlk/dotfiles) or same Gitea org as env/omarchy-desktop. On an Omarchy machine that is kitty, nvim, television, yazi, `~/.omp` and `~/.config/omarchy`; third-party externals (tpm, the bat syntax, agent-root, freellmapi) are left to chezmoi's own pull. Submodules (the desktop layer's `dot_config/hypr`) are synced deepest first, before their parent, so the parent commits the new pointer.
+**Repos.** The chezmoi sources [`dotup --list`](#dotup) prints (the dotfiles, and where installed the Umbriel layer `~/.local/share/umbriel-desktop` and the [desktop layer](https://prad.codes/env/omarchy-desktop) `~/.local/share/omarchy-desktop`), and the `git-repo` externals of each whose origin sits next to one of those sources: same GitHub owner as [prdlk/dotfiles](https://github.com/prdlk/dotfiles) or same Gitea org as env/omarchy-desktop. On an Omarchy machine that is kitty, nvim, television, yazi, `~/.omp` and `~/.config/omarchy`; third-party externals (tpm, agent-root, freellmapi) are left to chezmoi's own pull. Submodules (the desktop layer's `dot_config/hypr`) are synced deepest first, before their parent, so the parent commits the new pointer.
 
 **Per repo**, in order:
 
@@ -146,82 +93,27 @@ Brings every config repo on the machine in line with its remote in one pass.
 4. `git pull --rebase`. On a conflict the rebase is aborted and the repo is left with its local commits.
 5. `git push` when ahead.
 
-Then `chezmoi apply`, which on Omarchy also applies the desktop layer. Every skipped or failed repo is reported on stderr and makes the exit status 1; the other repos still sync.
+Then `dotup --apply`, which applies every layer. Every skipped or failed repo is reported on stderr and makes the exit status 1; the other repos still sync.
 
 It is not named `sync`: `~/.local/bin` precedes `/usr/bin` on `PATH`, and coreutils `sync` flushes disks for scripts such as `omarchy-provision-hardware`.
 
-**Needs:** `git`, `chezmoi`, `gh` with the `prdlk/gh-commit` extension (and its `opencode`).
+**Needs:** `git`, `chezmoi`, `dotup` next to it, `gh` with the `prdlk/gh-commit` extension (and its `opencode`).
 
-## extract_agents
-
-```sh
-extract_agents <output-dir>
-```
-
-Creates `<output-dir>` and copies every `AGENTS.md` below the current directory into it with `cp --parents`, keeping the relative paths.
-
-**Needs:** `fd`, GNU `cp` (`--parents`).
-
-## fab
+## dotup
 
 ```sh
-fab
-some-command | fab
+dotup           # pull and apply every layer
+dotup --apply   # apply every layer without pulling
+dotup --list    # print "<command><TAB><source dir>" per layer
 ```
 
-Reads `~/.config/fabric/pattern_explainations.json`. fzf lists pattern names, the preview pane (right, 60%, wrapped) shows each description, and <kbd>ctrl-/</kbd> toggles the preview. The picked pattern runs as `fabric-ai --pattern <name>`, falling back to `fabric` if `fabric-ai` is not installed. Piped stdin is buffered to a temp file and fed to the pattern; the temp file is removed on exit.
+Updates every chezmoi layer of the machine, in order: the dotfiles (`chezmoi`), then where installed the Umbriel session layer (`chezmoi-umbriel`, `~/.local/share/umbriel-desktop`) and the Omarchy [desktop layer](https://prad.codes/env/omarchy-desktop) (`chezmoi-desktop`, `~/.local/share/omarchy-desktop`). Umbriel comes before the desktop layer because every desktop apply applies the Umbriel checkout as it is.
 
-**Needs:** `jq`, `fzf`, `fabric-ai` or `fabric`, and the pattern JSON.
+Per layer it runs `update --init --refresh-externals` when the source has a `.chezmoi.*.tmpl` (so the config is re-rendered from its template), else `update --refresh-externals`. With `--apply` it runs `init --apply` or `apply` instead, without pulling. A layer that fails is reported; the rest still run and the exit status is 1.
 
-## gdc
+**Needs:** `chezmoi`; the layer commands for the layers beyond the dotfiles.
 
-```sh
-gdc
-```
-
-Asks `gum confirm "Discard all uncommitted changes? This is irreversible."`. On yes, runs `git reset --hard HEAD` and `git clean -fd`.
-
-**Needs:** `gum`, `git`.
-
-## gh-sonr-org-migrate
-
-```sh
-gh-sonr-org-migrate
-```
-
-Its flow:
-
-1. **Preflight**
-
-   Checks that `gh`, `gum`, and `jq` exist and that `gh auth status` succeeds.
-
-2. **Discover**
-
-   Lists your GitHub orgs whose login contains `sonr`, excluding the target `sonr-io`. You pick which to migrate with `gum choose --no-limit`.
-
-3. **Transfer**
-
-   For each repo in each org, runs `gh api -X POST repos/<org>/<repo>/transfer -f new_owner=sonr-io`. If the name already exists in `sonr-io`, `gum input` asks for a new name (default `<org>-<repo>`). An empty name skips the repo.
-
-4. **Settle**
-
-   Waits 30 seconds (`gum spin`), because GitHub transfers are asynchronous.
-
-5. **Delete**
-
-   For every selected org that had no failed transfers and now has zero repos, asks `gum confirm` and then `gh api -X DELETE orgs/<org>`.
-
-**Needs:** `gh` authenticated as owner of every org involved, `gum`, `jq`.
-
-## gh-wiki
-
-```sh
-gh-wiki <wiki url> [-o OUTPUT.pdf] [-t TEMPLATE] [-d] [-k]
-```
-
-Shallow-clones the wiki (a plain repo URL becomes its `.wiki.git` URL) into `/tmp`, then joins `Home.md` first and the other pages alphabetically (`_*` pages skipped) into one document, one chapter per page, and renders it with pandoc: table of contents, numbered sections, title page, `-t` template (default `eisvogel` from `~/.local/share/pandoc/templates`; the pandoc default when missing). The PDF defaults to `<repo>-wiki.pdf` in the current directory. `-d` renders with the `pandoc/extra` Docker image instead of the local pandoc; `-k` keeps the clone. No URL prints usage.
-
-**Needs:** `git`, `gum`, and either `pandoc` with `xelatex` or `tectonic`, or `docker` (`-d`).
+**Used by:** [`dotsync`](#dotsync) (`--list` for its repos, `--apply` as its last step).
 
 ## ghg-clone
 
@@ -286,16 +178,6 @@ ghqsync --list   # print the repos it would sync
 
 **Needs:** `git`, `ghq`, `gh` with the `prdlk/gh-commit` extension (and its `opencode`).
 
-## git-summary
-
-```sh
-git-summary [code2prompt flags…]
-```
-
-From anywhere inside a git repo, runs `code2prompt <repo-root> --include AGENTS.md --include "**/AGENTS.md" --template ~/.config/code2prompt/agents-md.hbs`. Extra flags such as `--output-file` or `--tokens` are passed through.
-
-**Needs:** `git`, `code2prompt`, and the `agents-md.hbs` template.
-
 ## goliath
 
 ```sh
@@ -356,26 +238,6 @@ The accent of a remote host, matched by short name (up to the first dot). The kn
 
 **Needs:** `cksum`; `tmux` for `--tmux`.
 
-## launch_omp_livediff_overlay
-
-```sh
-launch_omp_livediff_overlay
-```
-
-Inside kitty with remote control enabled, runs `kitty @ launch --type=overlay-main --cwd=current omp`, then opens `livediff` in a `vsplit` next to that window with `--keep-focus`. It relies on `$KITTY_LISTEN_ON` rather than a hard-coded socket, because kitty appends `-PID` to `listen_on` socket names. It exits with an error if the variable is unset.
-
-**Needs:** kitty with `allow_remote_control`/`listen_on` ([kitty](../terminal/kitty.md)), `omp` ([AI agents](../ai/README.md)), `livediff`.
-
-## lc-elir
-
-```sh
-lc-elir [root]
-```
-
-Finds numbered LeetCode solution files (`^\d+\..+\.(js|ts)$`, for example `1365.some-slug.js`) under `root` (default `.`). fzf multi-selects them, showing the last three path segments with a `bat` preview of the first 40 lines. Each pick runs `omp -p "/leetcode-eli5 <file>"`.
-
-**Needs:** `fd`, `fzf`, `bat`, `omp`, and the `/leetcode-eli5` omp command.
-
 ## mandible-pick
 
 ```sh
@@ -387,26 +249,6 @@ mandible-pick
 **Used by:** the tmux-palette **mandible** item (alias `man`), which runs it in a popup. See [tmux](../terminal/tmux.md#command-palette).
 
 **Needs:** `mandible`, `fzf` 0.51+ (`--with-shell`, `transform`, `accept-or-print-query`).
-
-## mdcp
-
-```sh
-mdcp <url>
-```
-
-Fetches the URL as Markdown with `curl.md`, copies it with `wl-copy`, then pastes it back with `wl-paste` into `mdfried` for a rendered preview.
-
-**Needs:** `curl.md`, `mdfried`, and `wl-clipboard` (`wl-copy`/`wl-paste`, Wayland). It does not work on macOS.
-
-## mdp
-
-```sh
-mdp
-```
-
-Lists `*.md` files up to 3 directories deep with `fd`. fzf shows an `mdfried` preview (right, 60%, wrapped), and the pick opens in `mdfried`.
-
-**Needs:** `fd`, `fzf`, `mdfried`.
 
 ## mtime-sort
 
@@ -623,16 +465,6 @@ With no arguments it prints palette items as JSON, grouped by category:
 **`--popup DIR CMD…`** runs CMD in DIR in a full-width popup below the tab bar ([`popup-full.sh`](../terminal/tmux.md#popups); argv form, so nothing is re-parsed by a shell or by tmux formats). The popup closes when CMD succeeds; on failure it shows `[exit N]` and waits for a key. **`--do DIR CMD…`** runs CMD in place and shows the last output line as a tmux message when it fails.
 
 **Needs:** tmux, `jq`, `git`, `gum`, `workmux`.
-
-## yays
-
-```sh
-yays <pkg>…
-```
-
-Arch: `sudo -v` first, then `yay -S --answerclean None --answerdiff None --answeredit None --noconfirm --sudoloop`, so the only prompt is the sudo password. `--noconfirm` takes pacman's defaults (proceed yes, removing a conflicting package no, which aborts). No arguments: usage, exit 2.
-
-**Needs:** `yay`, `sudo`.
 
 ## yazi-nvim-open
 

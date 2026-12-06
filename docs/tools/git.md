@@ -107,9 +107,7 @@ These git-adjacent commands live in `~/.local/bin` and the shell function direct
 
 | Command | What it does |
 | --- | --- |
-| `gdc` | Asks for confirmation with `gum confirm`, then runs `git reset --hard HEAD` and `git clean -fd`. |
 | `gop` | Opens a repo's web page for any forge whose layout is `https://<host>/<owner>/<repo>`; defaults to `origin`, then `upstream`. Also the <kbd>ctrl-b</kbd> action of the `ghq-repos` [television](television.md#ghq-repos) cable. |
-| `git-summary` | Aggregates every `AGENTS.md` in the current repo through `code2prompt`. |
 | `ghg` / `ghg-clone` | `ghq get` a repo and `cd` into the clone; sets up a prad.codes pull mirror (your GitHub repos) or GitHub push mirror (prad.codes repos) when none exists. |
 | `ghn` | Creates a private repo on prad.codes (via `gt`) or github.com (via `gh`), clones it with ghq, and `cd`s into it. |
 | `gho` | Picks a ghq repo or Obsidian vault with the `ghq-repos` [television](television.md#ghq-repos) cable and `cd`s into it. |

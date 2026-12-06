@@ -34,7 +34,6 @@ Config lives in two places. Check which one before editing.
 |`~/.config/tmux/plugins/tpm`|tmux-plugins/tpm|`.chezmoiexternal.toml`|
 |`~/.config/tmux/plugins/treemux`|prdlk/treemux|`.chezmoiexternal.toml` (refreshPeriod 8h; fork tmux.conf relies on)|
 |`~/.config/tmux/plugins/tmux-palette-plugin`|prdlk/tmux-palette-plugin|`.chezmoiexternal.toml` (refreshPeriod 8h; fork)|
-|`~/.config/bat/syntaxes/sublime-purescript-syntax`|tellnobody1/…|`.chezmoiexternal.toml`|
 
 These stay on their GitHub URLs; they are separate repos, not part of this one. Ghostty (`dot_config/ghostty`), tmux (`dot_config/tmux`) and tmux-palette (`dot_config/tmux-palette`) are local files here, not externals.
 
@@ -50,7 +49,7 @@ Pulling a remote change before the refresh window: `chezmoi apply --refresh-exte
 2. Add `.chezmoiexternals/<app>.toml` copying `kitty.toml`.
 3. `git rm -r dot_config/<app>`; drop any `<app>`-specific lines from `.chezmoiignore.tmpl` / `.gitignore`.
 4. `mv ~/.config/<app> /tmp/bak && chezmoi apply --force ~/.config/<app>`; diff against the repo, then delete the backup.
-5. Update `docs/` (the tool's page, `docs/terminal/README.md` or sibling index, `docs/chezmoi/externals-and-ignore.md`) and any alias pointing at the old source path (`dot_config/fish/conf.d/20-aliases.fish`, `.chezmoidata/aliases.yaml`).
+5. Update `docs/` (the tool's page, `docs/terminal/README.md` or sibling index, `docs/chezmoi/externals-and-ignore.md`) and any alias pointing at the old source path (`.chezmoidata/aliases.yaml`, which also renders fish's `20-aliases.fish.tmpl`; fish-only aliases are in that template).
 
 Moving one back in is the reverse: copy the tracked files into `dot_config/<app>` (with `executable_` prefixes), `git rm` the `.toml`, move the checkout's `.git` aside, `chezmoi apply --force ~/.config/<app>`.
 

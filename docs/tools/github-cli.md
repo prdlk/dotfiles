@@ -154,5 +154,5 @@ PR diffs are paged through [delta](git.md).
 ## Other integrations
 
 - [Lazygit](lazygit.md) custom commands call `gh repo sync && gh clean-branches --force`, `gh commit`, `gh pr create --fill -w`, `gh dash`, and `gh browse`.
-- `ghn` creates github.com repos with `gh`, and `gh-sonr-org-migrate` scripts gh for an org migration.
+- `ghn` creates github.com repos with `gh`.
 - The tmux window-name map gives `gh` its own Nerd Font icon.

@@ -4,7 +4,7 @@ The git repos chezmoi clones into $HOME, the pull arguments every external uses,
 
 ## .chezmoiexternal.toml
 
-Externals are content chezmoi fetches instead of storing in the repo. Every entry is a `git-repo` external: chezmoi runs `git clone` when the target directory is missing. Because they are real git checkouts, they are never symlinked into the source tree. A target that already exists without being a checkout (Omarchy's stock `~/.config/kitty`, for example) would stop the apply; [`05-externals`](scripts.md#05-externals) asks to move it aside and clones the repo in its place first.
+Externals are content chezmoi fetches instead of storing in the repo. Every entry is a `git-repo` external: chezmoi runs `git clone` when the target directory is missing. Because they are real git checkouts, they are never symlinked into the source tree. A target that already exists without being a checkout (Omarchy's stock `~/.config/kitty`, for example) would stop the apply; `chezmoi init` asks whether to replace it ([Config](config.md#existing-configs)); on yes, [`05-externals`](scripts.md#05-externals) moves it aside and clones the repo in its place first, on no the external is skipped.
 
 **.chezmoiexternal.toml**
 
@@ -13,12 +13,6 @@ Externals are content chezmoi fetches instead of storing in the repo. Every entr
     type = "git-repo"
     url = "https://github.com/prdlk/nvim.git"
     [".config/nvim".pull]
-        args = ["--ff-only", "--no-rebase"]
-
-[".config/bat/syntaxes/sublime-purescript-syntax"]
-    type = "git-repo"
-    url = "https://github.com/tellnobody1/sublime-purescript-syntax.git"
-    [".config/bat/syntaxes/sublime-purescript-syntax".pull]
         args = ["--ff-only", "--no-rebase"]
 
 [".config/tmux/plugins/tpm"]
@@ -31,7 +25,6 @@ Externals are content chezmoi fetches instead of storing in the repo. Every entr
 | Target | Repo | Used by |
 | --- | --- | --- |
 | `~/.config/nvim` | [prdlk/nvim](https://github.com/prdlk/nvim) | Neovim config, kept in its own repo (the omp pane split, buffer bindings) |
-| `~/.config/bat/syntaxes/sublime-purescript-syntax` | [tellnobody1/sublime-purescript-syntax](https://github.com/tellnobody1/sublime-purescript-syntax) | PureScript syntax for bat, compiled into bat's cache by the [bat cache scripts](scripts.md#build-bat-cache) |
 | `~/.config/tmux/plugins/tpm` | [tmux-plugins/tpm](https://github.com/tmux-plugins/tpm) | tmux plugin manager, run from the bottom of `tmux.conf` ([tmux](../terminal/tmux.md)). Cloned into `~/.config/tmux/plugins/`, a directory chezmoi otherwise ignores |
 | `~/.config/tmux/plugins/treemux` | [prdlk/treemux](https://github.com/prdlk/treemux) | The tree sidebar: full-height column, `@treemux-tree-width '15%'` (percent widths are this fork's) |
 | `~/.config/tmux/plugins/tmux-palette-plugin` | [prdlk/tmux-palette-plugin](https://github.com/prdlk/tmux-palette-plugin) | The command palette, with the fork's custom-palette `query` item |
@@ -96,13 +89,17 @@ docs
 
 Files at the source root that would otherwise land in `$HOME` as `~/README.md` or `~/docs`. This covers the repo README, the agent instruction files, and these docs.
 
-### Niri compositor hook in the fish config
+### Existing configs kept at init
 
 ```txt
-.config/fish/auto-Niri.fish
+{{- range $path, $value := (get . "replace" | default dict) }}
+{{-   if not $value }}
+{{ $path }}
+{{-   end }}
+{{- end }}
 ```
 
-`dot_config/fish/auto-Niri.fish` is a compositor auto-start hook for niri machines, kept from the fish repo this config came from. It is ignored on every machine.
+Every external target answered "keep" at `chezmoi init` (`data.replace` false). chezmoi leaves the existing directory alone and skips that external.
 
 ### Runtime and plugin state inside managed trees
 

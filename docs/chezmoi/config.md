@@ -6,7 +6,7 @@ The .chezmoi.toml.tmpl config template, its master password prompt, the os-famil
 
 ## Prompts
 
-`chezmoi init` asks two things: the master password, then **Install**, `full` or `slim`. There is no per-package picker.
+`chezmoi init` asks everything up front, so `chezmoi apply` never stops to ask: the master password, **Install** (`full` or `slim`), whether to replace each existing config in the way of an external, and on a first init the sudo password. There is no per-package picker.
 
 ### Install
 
@@ -18,6 +18,19 @@ Asked once per machine (`promptChoiceOnce`), stored as `data.install`, kept on l
 | `slim` | All but the `packages.shared.cargo` crates (`mandible`, `ytunnel`, `tmux-expose`: rustup plus three builds, palette items only). What the servers run |
 
 Without a terminal, pass it: `chezmoi init --apply --promptChoice 'Install=slim' https://github.com/prdlk/dotfiles.git`. Independently of the choice, a machine without GitHub HTTPS credentials leaves out the private externals (`.chezmoidata/externals.yaml`: kitty, television, yazi, omp), and one without the master password leaves out the encrypted files.
+
+### Existing configs
+
+For every `git-repo` external whose target exists and is not a checkout (a non-empty directory or a file; Omarchy ships its own `~/.config/kitty`, for example), init asks `Replace <target> with <url> (old copy kept as <target>.bak-<time>)`, default yes. Asked once per path while it is in the way, stored in `[data.replace]` (`"<path>" = true|false`). Private externals are not asked about without GitHub HTTPS credentials.
+
+- `true`: [05-externals](scripts.md#05-externals) moves the old copy aside and clones the repo on the next apply.
+- `false`: the path is listed in `.chezmoiignore.tmpl` and that external is skipped.
+
+A target that gets in the way after init stops the apply with a message to run `chezmoi init` again.
+
+### sudo
+
+On a machine's first init only (no `install` recorded yet), init runs `sudo -v` so the package install does not ask mid-apply. Skipped as root, without sudo, when sudo needs no password, and without a terminal.
 
 ### Master password
 
@@ -77,7 +90,7 @@ Add a secret with `chezmoi add --encrypt <file>`: the source gets an `encrypted_
 
 ## Template data
 
-`.chezmoidata/*.yaml` is merged into the template data (`.name` and `.email` from `user.yaml`, `.packages`, `.aliases`, `.skills`; see [Data files](data.md)), next to built-ins such as `.chezmoi.os` and `.chezmoi.osRelease`. The config has no `[data]` section.
+`.chezmoidata/*.yaml` is merged into the template data (`.name` and `.email` from `user.yaml`, `.packages`, `.aliases`, `.skills`; see [Data files](data.md)), next to built-ins such as `.chezmoi.os` and `.chezmoi.osRelease`. The config's own `[data]` holds `install` and the `replace` table ([Prompts](#prompts)).
 
 | Variable | Consumed by | Use |
 | --- | --- | --- |
@@ -85,7 +98,6 @@ Add a secret with `chezmoi add --encrypt <file>`: the source gets an `encrypted_
 | `.email` | `dot_gitconfig.tmpl` | `[user] email` in `~/.gitconfig` |
 | `os-family` | `run_onchange_before_10-packages.sh.tmpl` | Chooses pacman + AUR, Homebrew or apt |
 | `os-family` | `run_onchange_after_15-tools.sh.tmpl` | Installs mise on Ubuntu and adds the `mise` specs of `packages.tools`; sources Homebrew's environment on macOS |
-| `.chezmoi.os` | `run_onchange_after_40-post.sh.tmpl` | `fc-cache` on `linux` only |
 | `.chezmoi.osRelease` | `.chezmoitemplates/os-family` | `id` and `idLike` pick the family |
 
 **dot_gitconfig.tmpl**

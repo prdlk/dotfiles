@@ -1,8 +1,8 @@
 # LeetCode
 
-The LeetCode CLI's local state directory, and the lc-elir helper that sends solutions to omp.
+The LeetCode CLI's local state directory.
 
-`~/.leetcode` is the state directory of a terminal LeetCode client, [night-slayer18/leetcode-cli](https://github.com/night-slayer18/leetcode-cli), invoked as `leetcode`. It is local to each machine: the repo no longer tracks it (it used to, as `dot_leetcode/`), so the CLI creates and rewrites ordinary files there and nothing shows up as a diff. The repo still ships the helper that feeds solution files to omp prompt commands.
+`~/.leetcode` is the state directory of a terminal LeetCode client, [night-slayer18/leetcode-cli](https://github.com/night-slayer18/leetcode-cli), invoked as `leetcode`. It is local to each machine: the repo no longer tracks it (it used to, as `dot_leetcode/`), so the CLI creates and rewrites ordinary files there and nothing shows up as a diff.
 
 | | |
 | --- | --- |
@@ -77,29 +77,3 @@ The other workspace files start empty: `collab.json` has `"session": null`, `tim
 | `version-cache.json` | Last update check time, latest known version, and whether it has breaking changes. |
 
 The CLI rewrites these as it runs.
-
-## lc-elir
-
-`lc-elir [root]` picks LeetCode solution files with fzf and runs the omp `/leetcode-eli5` command on each one.
-
-| | |
-| --- | --- |
-| Source | `dot_local/bin/executable_lc-elir` (POSIX sh) |
-| Target | `~/.local/bin/lc-elir` |
-| Needs | `fd`, `fzf`, `bat`, `omp` |
-
-1. **Find candidates**
-
-   `fd --type f '^\d+\..+\.(js|ts)$'` under `root` (default `.`) matches numbered problem files such as `1365.some-slug.js`.
-
-2. **Pick**
-
-   `fzf --multi` with prompt `eli5> `, showing the last three path segments (`--delimiter=/ --with-nth=-3..`). The right-hand 60% preview shows the first 40 lines through `bat --color=always --line-range=:40`.
-
-3. **Run**
-
-   For each selected file it prints a separator line, then runs `omp -p "/leetcode-eli5 <file>"`. It exits 1 if nothing was picked.
-
-## omp commands
-
-`lc-elir` runs the `/leetcode-eli5` omp command, which lives in `~/.omp/agent/commands/` and is not managed by this repo.

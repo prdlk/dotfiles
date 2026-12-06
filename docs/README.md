@@ -41,7 +41,6 @@ That command installs chezmoi, clones [prdlk/dotfiles](https://github.com/prdlk/
   - [bat](tools/bat.md)
   - [television](tools/television.md)
   - [Topgrade](tools/topgrade.md)
-  - [drydock](tools/drydock.md)
   - [LeetCode](tools/leetcode.md)
 - [AI agents](ai/README.md): Claude Code, omp, and the shared agent skill library.
   - [Overview](ai/README.md)

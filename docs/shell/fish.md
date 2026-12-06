@@ -7,29 +7,16 @@ fish is the primary interactive shell. The config is split into autoloaded files
 | Source (repo) | Target |
 | --- | --- |
 | `dot_config/fish/config.fish` | `~/.config/fish/config.fish` |
-| `dot_config/fish/conf.d/*.fish` | `~/.config/fish/conf.d/` |
+| `dot_config/fish/conf.d/*.fish`, `conf.d/20-aliases.fish.tmpl` | `~/.config/fish/conf.d/` |
 | `dot_config/fish/functions/*.fish` | `~/.config/fish/functions/` |
 | `dot_config/fish/completions/*.fish` | `~/.config/fish/completions/` |
 | `dot_config/fish/themes/cyberdream.theme` | `~/.config/fish/themes/cyberdream.theme` |
-| `dot_config/fish/fish_plugins` | `~/.config/fish/fish_plugins` |
 
-`dot_config/fish` is part of this repo (it used to be the [prdlk/fish](https://github.com/prdlk/fish) submodule); edit and commit it here. None of these files are templates. chezmoi runs in symlink mode, so each target is a symlink back into the source tree and edits to `~/.config/fish/...` land in the repo directly. `~/.config/fish/fish_variables` (universal variables, including the selected theme) is listed in `.chezmoiignore.tmpl` and stays local to each machine. `~/.config/fish/conf.d/secrets.fish` is local-only: it is listed in `.chezmoiignore.tmpl` and in the root `.gitignore`, and never committed.
+`dot_config/fish` is part of this repo (it used to be the [prdlk/fish](https://github.com/prdlk/fish) submodule); edit and commit it here. Only `20-aliases.fish.tmpl` is a template (rendered from `.chezmoidata/aliases.yaml`, written as a real file). chezmoi runs in symlink mode, so every other target is a symlink back into the source tree and edits to `~/.config/fish/...` land in the repo directly. `~/.config/fish/fish_variables` (universal variables, including the selected theme) is listed in `.chezmoiignore.tmpl` and stays local to each machine. `~/.config/fish/conf.d/secrets.fish` is local-only: it is listed in `.chezmoiignore.tmpl` and in the root `.gitignore`, and never committed.
 
 ## Installation
 
-`fish` is in `.chezmoidata/packages.yaml` under `packages.tools` (pacman, Homebrew, or apt through the fish 4 PPA on Ubuntu); `.chezmoiscripts/run_onchange_before_10-packages.sh.tmpl` installs it. The tools that fish initializes (starship, zoxide, atuin, fzf, gum, yazi, television, mise) come from the same manifest, except eza, which is used when present but not installed by this repo; Bun is a global mise tool (`packages.shared.mise`) and rustup comes from [15-tools](../chezmoi/scripts.md#15-tools). envman, and the Go, Android, and Foundry toolchains are not in the manifest; fish initializes each one only if it is present.
-
-### Plugins
-
-`fish_plugins` is a [fisher](https://github.com/jorgebucaran/fisher) manifest with one entry:
-
-**~/.config/fish/fish_plugins**
-
-```text
-jorgebucaran/nvm.fish
-```
-
-The plugin's files are committed to the repo (`conf.d/nvm.fish`, `functions/nvm.fish`, `functions/_nvm_*.fish`, `completions/nvm.fish`), so fish has `nvm` without fisher. The plugin stores Node builds in `$XDG_DATA_HOME/nvm` (default `~/.local/share/nvm`) and downloads from `https://nodejs.org/dist`. If `nvm_default_version` is set, it runs `nvm use --silent $nvm_default_version` in each interactive shell.
+`fish` is in `.chezmoidata/packages.yaml` under `packages.tools` (pacman, Homebrew, or apt through the fish 4 PPA on Ubuntu); `.chezmoiscripts/run_onchange_before_10-packages.sh.tmpl` installs it. The tools that fish initializes (starship, zoxide, atuin, fzf, gum, yazi, television, mise) come from the same manifest, except eza, which is used when present but not installed by this repo; Bun is a global mise tool (`packages.shared.mise`) and rustup comes from [15-tools](../chezmoi/scripts.md#15-tools). The Go and Android toolchains are not in the manifest; fish initializes each one only if it is present.
 
 ## Startup order
 
@@ -39,18 +26,14 @@ fish sources `conf.d/*.fish` in name order and then `config.fish`. The numbered 
 | --- | --- |
 | `00-path.fish` | `PATH` entries and `PNPM_HOME` |
 | `10-env.fish` | Non-secret environment, greeting, fzf colors |
-| `20-aliases.fish` | Aliases, clipboard aliases, `q`, typo guards |
+| `20-aliases.fish` | Aliases (rendered from `aliases.yaml`), clipboard aliases, `q`, typo guards |
 | `30-ssh-agent.fish` | One ssh-agent shared across shells, with `id_ed25519` loaded |
 | `40-tools.fish` | mise, television, starship, zoxide |
 | `50-terminal-title.fish` | tmux/screen window name from `$PWD` |
-| `inir-env.fish` | `INIR_VENV` and `ILLOGICAL_IMPULSE_VIRTUAL_ENV` → `~/.local/state/quickshell/.venv` |
-| `inir-path.fish` | Prepends `~/.local/bin` to `PATH` if missing |
-| `nvm.fish` | nvm.fish plugin events and default-version activation |
 | `opencode-background-subagents.fish` | `OPENCODE_EXPERIMENTAL_BACKGROUND_SUBAGENTS=true`, `OPENCODE_ENABLE_EXA=1` |
 | `pnpm-filter.fish` | `pnpmf*` workspace helpers |
 | `rustup.fish` | Sources `~/.cargo/env.fish` |
 | `secrets.fish` | API credentials (names below) |
-| `uv.env.fish` | Sources `~/.local/bin/env.fish` (written by the uv installer) |
 
 ### 00-path.fish
 
@@ -58,13 +41,12 @@ Runs for every shell, including non-interactive ones, so scripts get the same `P
 
 | Entry | Position |
 | --- | --- |
-| `~/.local/bin` | prepended first, so `40-tools.fish` finds a `mise` installed by `mise.run` (Ubuntu); `inir-path.fish` adds it again only if missing |
+| `~/.local/bin` | prepended first, so `40-tools.fish` finds a `mise` installed by `mise.run` (Ubuntu) |
 | Homebrew's prefix (`brew shellenv fish`, macOS) | evaluated next |
-| `~/.bun/bin`, `~/.local/share/go/bin`, `~/.maestro/bin`, `~/.grok/bin`, `~/.opencode/bin` | prepended |
-| `~/.foundry/bin` | appended |
+| `~/.bun/bin`, `~/.cache/.bun/bin`, `~/.local/share/go/bin` | prepended |
 | `~/.local/share/android-sdk/platform-tools`, `cmdline-tools/latest/bin`, `emulator` | prepended (ahead of the legacy AUR `/opt/android-sdk/tools`) |
-| `~/local/share/pnpm` | appended (note the missing dot; this path does not match `PNPM_HOME`) |
 | `$PNPM_HOME/bin` | prepended; `PNPM_HOME=~/.local/share/pnpm` |
+| `~/.lmstudio/bin` | appended (LM Studio CLI) |
 
 `~/.cargo/bin` comes from `rustup.fish`. `40-tools.fish` runs `mise activate fish` only when `mise` is on `PATH`.
 
@@ -117,13 +99,13 @@ set -gx FZF_DEFAULT_OPTS "
 
 ### 20-aliases.fish
 
-Editor, Bun, directory-jump, and tool aliases, followed by:
+Rendered from `20-aliases.fish.tmpl`: the `.chezmoidata/aliases.yaml` aliases, then the fish-only ones (`vim`, `e.h`, `,,`, `..`, Bun), followed by:
 
 - `cpy`/`pst`: `wl-copy`/`wl-paste` when `wl-copy` exists (Wayland; not defined on macOS).
 - `q`: exits the shell. If `$YAZI_ID` is set and `ya` exists, it first runs `ya emit quit` so the yazi that spawned the shell quits too.
 - Interactive only: `celar` and `claer` → `clear`, and `ls` → `eza --icons` when eza is installed. `clear` itself is not aliased, because an alias would shadow `functions/clear.fish`.
 
-The full list is on the [Aliases](aliases.md) page. This file is plain fish, not rendered from `.chezmoidata/aliases.yaml`, so its alias set differs from bash/zsh in a few places.
+The full list is on the [Aliases](aliases.md) page. Edit the YAML (or the template for fish-only aliases), not the rendered file.
 
 ### 30-ssh-agent.fish
 
@@ -169,11 +151,8 @@ The header comment says the file should stay empty, but it holds the following:
 
 1. **Starship with transient prompt.** `starship_transient_prompt_func` renders `starship module character` and `starship_transient_rprompt_func` renders `starship module time`. Then `starship init fish | source` and `enable_transience` run, so past prompts collapse to `❯` with the time on the right. See [Starship](starship.md).
 2. **Bottom-pinned prompt.** In interactive shells with `FISH_BOTTOM_PROMPT=1`, `tput cup $LINES 0` moves the cursor to the last row. The comment calls `1` the default, but `10-env.fish` sets `0`, so the prompt stays at the top unless you export `FISH_BOTTOM_PROMPT=1`.
-3. `fish_add_path ~/.grok/bin` (grok installer block).
-4. Sources `~/.config/envman/load.fish` if it is non-empty.
-5. **atuin.** Interactive shells run `atuin init fish | source`. See [atuin](atuin.md).
-6. `fish_add_path ~/.cmux/bin` and `~/.cache/.bun/bin`.
-7. A copy of the `_atuin_ai_question_mark` function that `atuin ai init fish` used to emit (atuin 18.21 removed that command), followed by `bind "?" _atuin_ai_question_mark`.
+3. **atuin.** Interactive shells run `atuin init fish | source`. See [atuin](atuin.md).
+4. A copy of the `_atuin_ai_question_mark` function that `atuin ai init fish` used to emit (atuin 18.21 removed that command), followed by `bind "?" _atuin_ai_question_mark`.
 
 ## Key bindings
 
@@ -254,24 +233,17 @@ The prompt shows `❮` in green in vi normal mode (starship's `vimcmd_symbol`).
 
 | File | Command | Mechanism |
 | --- | --- | --- |
-| `ccc.fish` | `ccc` | Typer-generated: calls `ccc` with `_CCC_COMPLETE=complete_fish` |
 | `ghn.fish` | `ghn` | First argument: `<org>/` for every prad.codes and github.com org from `ghn --orgs`, cached in `$__ghn_orgs_cache` for the shell's lifetime |
 | `grok.fish` | `grok` | Static clap-style completion script (global options, subcommands) |
 | `mise.fish` | `mise` | `mise completion fish \| source` (generated at load time) |
-| `nvm.fish` | `nvm` | From the nvm.fish plugin |
 | `omp.fish` | `omp` | `omp completions fish \| source` (generated at load time) |
-| `ostt.fish` | `ostt` | Static clap-style completion script |
 
 ## Functions
 
-Every file in `functions/` is autoloaded by name. Only helpers that must change the shell's own directory or read its history, fish-specific hooks, the key-binding handlers and nvm.fish stay functions; see [Scripts](scripts.md#why-some-helpers-are-shell-functions). Everything else is a script in `~/.local/bin`, the same in every shell: `ai`, `c2p`, `czs`, `extract_agents`, `fab`, `gdc`, `gh-sonr-org-migrate`, `gh-wiki`, `git-summary`, `gtm`, `hermes`, `launch_omp_livediff_overlay`, `lc-elir`, `mdcp`, `mdp`, `omp-continue`, `yays` ([Scripts](scripts.md)), and `cp-appid` from the [desktop layer](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/scripts.md#cp-appid).
+Every file in `functions/` is autoloaded by name. Only helpers that must change the shell's own directory or read its history, fish-specific hooks, and the key-binding handlers stay functions; see [Scripts](scripts.md#why-some-helpers-are-shell-functions). Everything else is a script in `~/.local/bin`, the same in every shell: `ai`, `gtm`, `hermes`, `omp-continue` ([Scripts](scripts.md)), and `cp-appid` from the [desktop layer](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/scripts.md#cp-appid).
 
 | Function | Purpose |
 | --- | --- |
-| `_nvm_index_update` | nvm.fish internal: downloads `index.tab` from `$nvm_mirror` into `$nvm_data/.index` |
-| `_nvm_list` | nvm.fish internal: lists installed Node versions plus `system` |
-| `_nvm_version_activate` | nvm.fish internal: sets `nvm_current_version` and prepends its `bin` to `PATH` |
-| `_nvm_version_deactivate` | nvm.fish internal: removes a version's `bin` from `PATH` |
 | `_gho_bind` | <kbd>ctrl-o</kbd> handler: `gho`, then cursor fix and repaint (see [Key bindings](#key-bindings)) |
 | `_pj_bind` | <kbd>ctrl-p</kbd> handler: `pj` with `PJ_STATE`, then cursor fix and repaint. `--quiet` sets `PJ_QUIET=1` |
 | `_jobs_bind` | <kbd>ctrl-z</kbd> handler: `fg` the only job or pick one from the `jobs` cable (see [Key bindings](#key-bindings)) |
@@ -287,8 +259,7 @@ Every file in `functions/` is autoloaded by name. Only helpers that must change 
 | `ghg <repo>` | `ghg-clone <repo>` (ghq get), cd into the clone, `clear`, `onefetch` |
 | `ghn <org>/<name>` | Runs `~/.local/bin/ghn` to create and clone a private repo, then cds into it. <kbd>Tab</kbd> completes the org |
 | `gho` | `tv ghq-repos --inline` (repo/vault picker); returns if nothing was picked, else cds into the result, `clear`, and `onefetch` inside git repos |
-| `nvm` | nvm.fish: `install`, `use`, `list`, `list-remote`, `current`, `uninstall`. Reads `.nvmrc`/`.node-version` |
 | `y` | yazi with `--cwd-file`, then cd to the directory yazi exited in |
 | `yy` | Same as `y`. Used by the <kbd>ctrl-f</kbd> bind |
 
-Functions defined inside `conf.d/` and `config.fish` rather than `functions/`: `q` (20-aliases), `terminal_title` (50-terminal-title), the `pnpmf*` helpers and `__pnpm_pick_pkg` (pnpm-filter), the `_nvm_install`/`_nvm_update`/`_nvm_uninstall` event handlers (nvm), and `starship_transient_prompt_func`, `starship_transient_rprompt_func`, and `_atuin_ai_question_mark` (config.fish).
+Functions defined inside `conf.d/` and `config.fish` rather than `functions/`: `q` (20-aliases), `terminal_title` (50-terminal-title), the `pnpmf*` helpers and `__pnpm_pick_pkg` (pnpm-filter), and `starship_transient_prompt_func`, `starship_transient_rprompt_func`, and `_atuin_ai_question_mark` (config.fish).

@@ -24,16 +24,15 @@ bash is part of the base system. zsh is in `.chezmoidata/packages.yaml` for Arch
 
 Interactive shells only (`[[ $- != *i* ]] && return`). In order:
 
-1. **PATH.** Prepends `~/.local/bin` if missing, sources `~/.cargo/env` if present, evaluates `brew shellenv` when Homebrew is installed (macOS), runs `mise activate bash` when mise is installed, and appends `~/.maestro/bin` if it exists. Exports `GHQ_ROOT` and `CODE_ROOT` as `~/Code`.
+1. **PATH.** Prepends `~/.local/bin` if missing, sources `~/.cargo/env` if present, evaluates `brew shellenv` when Homebrew is installed (macOS), and runs `mise activate bash` when mise is installed. Exports `GHQ_ROOT` and `CODE_ROOT` as `~/Code`.
 2. **Go.** `GOPATH=~/.local/share/go`, `GOBIN=$GOPATH/bin`, and `GOBIN` prepended to `PATH`. mise provides `GOROOT`. The same two values are also in `~/.config/go/env` (`dot_config/go/env.tmpl`), Go's own config file, so every `go` invocation uses them even without these variables (cron, `sudo -u`, `env -i`, GUI apps).
 3. **Android SDK.** `ANDROID_HOME` and `ANDROID_SDK_ROOT` set to `~/.local/share/android-sdk`. `platform-tools`, `cmdline-tools/latest/bin`, and `emulator` are prepended if they exist, so they win over the legacy AUR tools `/etc/profile.d/android-sdk.sh` appends. `JAVA_HOME` points at JDK 17 (`/usr/lib/jvm/java-17-openjdk`) when it is installed, for Gradle/AGP builds. `PI_BASH_NO_CI=1` stops omp's bash tool from exporting `CI=true` into agent shells (CI mode turns off Metro's file watching). Exports `GITHUB_TOKEN` from `gh auth token` unless it is already set, and every variable in `~/.config/free-router/env` (`FREE_ROUTER_PORT`, `FREE_ROUTER_API_KEY`) if that file exists. The file comes from the [desktop layer](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/free-router.md), so it only exists on Omarchy machines.
 4. **Aliases.** Sources `~/.config/shell/aliases.sh`.
 5. **Functions.** Sources every `~/.config/bash/functions/*.bash`.
-6. **Flyline.** If `~/.local/lib/libflyline.so` exists, loads it with `enable -f … flyline` for richer line editing.
-7. Sources `~/.config/envman/load.sh` if it is non-empty.
-8. **Prompt.** `eval "$(starship init bash)"` if starship is installed.
-9. **television.** `eval "$(tv init bash)"` if `tv` is installed (the `_tv` completion), then sources `~/.config/bash/keybinds.bash`.
-10. **atuin.** `eval "$(atuin init bash)"` if atuin is installed (the package's binary; see [atuin](atuin.md#installation)). atuin comes after tv, so it keeps <kbd>ctrl-r</kbd> and <kbd>up</kbd>.
+6. **Prompt.** `eval "$(starship init bash)"` if starship is installed.
+7. **television.** `eval "$(tv init bash)"` if `tv` is installed (the `_tv` completion), then sources `~/.config/bash/keybinds.bash`.
+8. **atuin.** `eval "$(atuin init bash)"` if atuin is installed (the package's binary; see [atuin](atuin.md#installation)). atuin comes after tv, so it keeps <kbd>ctrl-r</kbd> and <kbd>up</kbd>.
+9. **LM Studio.** Appends `~/.lmstudio/bin` to `PATH` if it exists.
 
 ## ~/.zshrc
 
@@ -44,12 +43,12 @@ Interactive shells only (`[[ $- != *i* ]] && return`). In order:
 5. Sources every `~/.config/zsh/functions/*.zsh`.
 6. Sources `~/.config/zsh/keybinds.zsh`.
 7. `eval "$(suv init zsh)"` if suvadu is installed.
-8. Sources `~/.config/envman/load.sh` if it is non-empty.
-9. **Prompt.** If starship is installed: `eval "$(starship init zsh)"`, `ZLE_RPROMPT_INDENT=0` (the right-prompt clock sits flush with the edge), and a transient prompt. A `line-finish` zle hook swaps `PROMPT`/`RPROMPT` to the `transient` and `transient_right` starship profiles (`❯`, colored by the last exit status, and the time) and redraws, so past prompts collapse as in fish; a `precmd` hook restores the full prompt. Starship's zsh init also sets `PROMPT2`, the `∙` continuation prompt for unfinished lines. See [Starship](starship.md#shell-integration).
+8. **Prompt.** If starship is installed: `eval "$(starship init zsh)"`, `ZLE_RPROMPT_INDENT=0` (the right-prompt clock sits flush with the edge), and a transient prompt. A `line-finish` zle hook swaps `PROMPT`/`RPROMPT` to the `transient` and `transient_right` starship profiles (`❯`, colored by the last exit status, and the time) and redraws, so past prompts collapse as in fish; a `precmd` hook restores the full prompt. Starship's zsh init also sets `PROMPT2`, the `∙` continuation prompt for unfinished lines. See [Starship](starship.md#shell-integration).
    **Window title.** A `precmd` hook ports `fish_title`: it sets the terminal title to `%~`, prefixed with the first 10 characters of the hostname over SSH, and inside tmux also sets the window name (`ESC k`), like fish's `50-terminal-title.fish`. Unlike fish's `prompt_pwd`, the path is not abbreviated.
-10. `eval "$(tv init zsh)"` if `tv` is installed (<kbd>ctrl-t</kbd> smart autocomplete).
-11. **Syntax highlighting.** Sources the first `zsh-syntax-highlighting.zsh` found in `/usr/share/zsh/plugins/zsh-syntax-highlighting/` (Arch), `/usr/share/zsh-syntax-highlighting/` (Ubuntu), or `$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/` (Homebrew). The comment says this must stay last, because it wraps every zle widget defined before it.
-12. **atuin.** `eval "$(atuin init zsh)"` if atuin is installed. This line comes after the syntax-highlighting block, so despite the comment, syntax highlighting is not actually last. atuin loads after tv, so it keeps <kbd>ctrl-r</kbd>.
+9. `eval "$(tv init zsh)"` if `tv` is installed (<kbd>ctrl-t</kbd> smart autocomplete).
+10. **Syntax highlighting.** Sources the first `zsh-syntax-highlighting.zsh` found in `/usr/share/zsh/plugins/zsh-syntax-highlighting/` (Arch), `/usr/share/zsh-syntax-highlighting/` (Ubuntu), or `$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/` (Homebrew). The comment says this must stay last, because it wraps every zle widget defined before it.
+11. **atuin.** `eval "$(atuin init zsh)"` if atuin is installed. This line comes after the syntax-highlighting block, so despite the comment, syntax highlighting is not actually last. atuin loads after tv, so it keeps <kbd>ctrl-r</kbd>.
+12. **LM Studio.** Appends `~/.lmstudio/bin` to `PATH` if it exists.
 
 ## zsh key bindings
 
@@ -153,4 +152,4 @@ Each directory holds one function per file. bash and zsh source every file at st
 | `gho` | `dir=$(tv ghq-repos --inline)`, return if empty, cd into it, `clear`, and `onefetch` if it is a git repo. No cursor handling; bash <kbd>ctrl-o</kbd> does not call it |
 | `yy [args]` | `yazi --cwd-file=<tmp>`, then cd to the directory written there if it changed |
 
-The `ghg` helper script is named `ghg-clone` because an unrelated cargo binary already uses the name `ghg`. The [Scripts](scripts.md#why-some-helpers-are-shell-functions) page explains why these helpers are shell functions and not scripts. Every other helper (`czs`, `gtm`, `yays`, `hermes`, `omp-continue`, `ai`, `mdp`, …) is a script in `~/.local/bin` and works the same in bash, zsh and fish ([Scripts](scripts.md)).
+The `ghg` helper script is named `ghg-clone` because an unrelated cargo binary already uses the name `ghg`. The [Scripts](scripts.md#why-some-helpers-are-shell-functions) page explains why these helpers are shell functions and not scripts. Every other helper (`gtm`, `hermes`, `omp-continue`, `ai`, `dotup`, …) is a script in `~/.local/bin` and works the same in bash, zsh and fish ([Scripts](scripts.md)).
