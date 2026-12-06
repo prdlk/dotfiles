@@ -1,10 +1,17 @@
+{{- $accent := includeTemplate "host-accent" (dict "host" .chezmoi.hostname "hosts" .hosts) -}}
 "$schema" = 'https://starship.rs/config-schema.json'
+# Rendered from dot_config/starship.toml.tmpl per machine; edit that.
 
-# No palette: every style is an ANSI name (blue, purple, bright-black, ...), so
-# the prompt takes the terminal's 16 colours. On Omarchy those come from the
-# active theme's colors.toml (Ghostty includes the generated ghostty.conf, tmux
-# panes get the OSC palette), so cyberdream draws neon and Hazy Peak graphite
-# with its #c67777 red, and a theme switch recolours the prompt with no edit.
+# No palette: every style but the host's is an ANSI name (blue, purple,
+# bright-black, ...), so the prompt takes the terminal's 16 colours. On
+# Omarchy those come from the active theme's colors.toml (Ghostty includes the
+# generated ghostty.conf, tmux panes get the OSC palette), so cyberdream draws
+# neon and Hazy Peak graphite with its #c67777 red, and a theme switch
+# recolours the prompt with no edit.
+#
+# The user and host (shown over ssh, and the user as root) take this machine's
+# accent, {{ $accent }} for {{ .chezmoi.hostname }}: the colour of its Ghostty ssh window
+# and remote tmux tabs (`hosts` in .chezmoidata/user.yaml, host-accent).
 
 format = """
 $username\
@@ -26,6 +33,12 @@ right_format = """$time"""
 [profiles]
 transient = "$character"
 transient_right = "$time"
+
+[username]
+style_user = "bold {{ $accent }}"
+
+[hostname]
+style = "bold {{ $accent }}"
 
 [directory]
 style = "blue"
