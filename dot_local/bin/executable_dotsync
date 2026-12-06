@@ -1,22 +1,23 @@
 #!/bin/sh
 # dotsync: sync every config repo of this machine with its remote, then apply.
 #
-# Repos: the dotfiles source (chezmoi), the Omarchy desktop layer source
-# (chezmoi-desktop, when installed) and the git-repo externals of both whose
-# origin lives next to one of those two sources (same GitHub owner / Gitea
-# org), so third-party externals (tpm, agent-root, ...) are only pulled by
-# chezmoi, never pushed. Submodules of a repo are synced before the repo.
+# Repos: the chezmoi sources `dotup --list` prints (the dotfiles and, where
+# installed, the Umbriel and Omarchy desktop layers) and the git-repo
+# externals of each whose origin lives next to one of those sources (same
+# GitHub owner / Gitea org), so third-party externals (tpm, agent-root, ...)
+# are only pulled by chezmoi, never pushed. Submodules of a repo are synced
+# before the repo.
 #
 # Per repo: uncommitted changes are committed with `gh commit --auto`
 # (generated messages), then `git pull --rebase` and `git push` when ahead.
 # A repo that cannot be synced cleanly (detached HEAD, no upstream, rebase
 # conflict, failed push) is left as it was and reported; the exit status is
-# then 1. Finally `chezmoi apply` (which applies the desktop layer on Omarchy).
+# then 1. Finally `dotup --apply`, which applies every layer.
 #
 # Named dotsync, not sync: ~/.local/bin precedes /usr/bin on PATH and
 # coreutils `sync` flushes disks for scripts such as omarchy-provision-hardware.
 #
-# Usage: dotsync          sync all, then chezmoi apply
+# Usage: dotsync          sync all, then dotup --apply
 #        dotsync --list   print the repos it would sync
 
 failed=0
@@ -27,11 +28,8 @@ fail() { printf 'dotsync: %s\n' "$*" >&2; failed=1; }
 norm() { printf '%s\n' "$1" | sed -E 's#^[a-z+]+://##; s#^[^@/]+@##; s#:#/#; s#\.git$##'; }
 origin() { git -C "$1" remote get-url origin 2>/dev/null; }
 
-sources=$(chezmoi source-path)
-if command -v chezmoi-desktop >/dev/null 2>&1 && [ -d "$HOME/.local/share/omarchy-desktop/.git" ]; then
-    sources="$sources
-$(chezmoi-desktop source-path)"
-fi
+dotup=$(dirname "$0")/dotup
+sources=$("$dotup" --list | cut -f2)
 
 # Remote prefixes counted as ours: the parent of each source's origin.
 own=$(printf '%s\n' "$sources" | while read -r s; do
@@ -45,10 +43,9 @@ is_own() {
 }
 
 externals() {
-    chezmoi managed --include=externals --path-style=absolute
-    if command -v chezmoi-desktop >/dev/null 2>&1 && [ -d "$HOME/.local/share/omarchy-desktop/.git" ]; then
-        chezmoi-desktop managed --include=externals --path-style=absolute
-    fi
+    "$dotup" --list | cut -f1 | while read -r cmd; do
+        "$cmd" managed --include=externals --path-style=absolute
+    done
 }
 
 # Every repo, submodules (deepest first) before their parent.
@@ -124,6 +121,6 @@ IFS='
 for r in $list; do sync_repo "$r"; done
 unset IFS
 
-say "chezmoi apply"
-chezmoi apply || fail "chezmoi apply failed"
+say "dotup --apply"
+"$dotup" --apply || fail "apply failed"
 exit "$failed"

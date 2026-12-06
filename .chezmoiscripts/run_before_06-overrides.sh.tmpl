@@ -1,0 +1,37 @@
+#!/bin/sh
+# Local overrides of linked configs. In symlink mode every plain file of this
+# repo is a link in $HOME; a tool that rewrites its config replaces the link
+# with a regular file, and chezmoi then stops to ask. This moves such a file to
+# <file>.bak-<time> (or just drops it when it equals the repo's) and puts the
+# link back, exactly as chezmoi would write it, so the apply has nothing to
+# ask. Runs before every apply; one `git ls-files` and a stat per file.
+set -eu
+
+src={{ .chezmoi.sourceDir | quote }}
+dest={{ .chezmoi.destDir | quote }}
+# A machine without git yet (first apply, before 10-packages) has no links.
+command -v git >/dev/null 2>&1 || exit 0
+
+stamp=$(date +%Y%m%d-%H%M%S)
+git -C "$src" ls-files -- 'dot_*' | while IFS= read -r f; do
+    # Only plain files are links: templates, encrypted files and anything
+    # under another chezmoi attribute are real files that chezmoi writes.
+    case "/$f" in
+    *.tmpl | *.age) continue ;;
+    */after_* | */before_* | */create_* | */empty_* | */encrypted_* | */exact_* | */executable_* | */external_* | */literal_* | */modify_* | */once_* | */onchange_* | */private_* | */readonly_* | */remove_* | */run_* | */symlink_*) continue ;;
+    esac
+{{- if lookPath "omarchy" }}
+    # Ignored on Omarchy (.chezmoiignore.tmpl): the desktop layer links it.
+    [ "$f" = dot_config/tmux-palette/theme.json ] && continue
+{{- end }}
+    target="$dest/$(printf '%s\n' "$f" | sed 's#^dot_#.#; s#/dot_#/.#g')"
+    [ -f "$target" ] && [ ! -L "$target" ] || continue
+    if cmp -s "$target" "$src/$f"; then
+        rm -f "$target"
+    else
+        mv "$target" "$target.bak-$stamp"
+        echo "$target: local copy kept as $target.bak-$stamp"
+    fi
+    ln -s "$src/$f" "$target"
+    echo "$target: linked to the dotfiles again"
+done

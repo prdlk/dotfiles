@@ -151,6 +151,7 @@ if [ ! -d "$fonts" ]; then
     mkdir -p "$fonts"
     curl -fsSL https://github.com/ryanoasis/nerd-fonts/releases/latest/download/VictorMono.tar.xz |
         tar -xJ -C "$fonts"
+    if command -v fc-cache >/dev/null 2>&1; then fc-cache -f "$fonts" >/dev/null || true; fi
 fi
 
 {{ else -}}

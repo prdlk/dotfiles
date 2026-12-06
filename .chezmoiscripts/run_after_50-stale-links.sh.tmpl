@@ -1,0 +1,23 @@
+#!/bin/sh
+# Links left behind by files deleted from this repo. chezmoi never removes a
+# target whose source is gone, so in symlink mode the old link stays, pointing
+# at nothing. After every apply this removes each dangling link into the
+# source directory, and its directory when that leaves it empty. Scans $HOME's
+# top level, ~/.config, ~/.local/bin and ~/.ssh (well under a second).
+set -eu
+
+src={{ .chezmoi.sourceDir | quote }}
+dest={{ .chezmoi.destDir | quote }}
+
+{
+    find "$dest" -maxdepth 1 -type l -lname "$src/*"
+    for dir in .config .local/bin .ssh; do
+        if [ -d "$dest/$dir" ]; then find "$dest/$dir" -xdev -type l -lname "$src/*"; fi
+    done
+} 2>/dev/null | while IFS= read -r link; do
+    [ -e "$link" ] && continue
+    rm -f "$link"
+    echo "removed stale link $link"
+    dir=$(dirname "$link")
+    while [ "$dir" != "$dest" ] && rmdir "$dir" 2>/dev/null; do dir=$(dirname "$dir"); done
+done

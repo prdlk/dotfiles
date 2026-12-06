@@ -2,22 +2,24 @@
 # Make way for git-repo externals. chezmoi can only clone into a missing or
 # empty target, and only pull in a target that is already a checkout; a
 # directory with other content stops the apply (a fresh Omarchy install ships
-# its own ~/.config/kitty, omarchy, …). For each such target, ask
-# whether to replace it: yes moves it aside to <target>.bak-<time> and clones
-# the repo there, so chezmoi finds a checkout; no aborts the apply. Runs
-# before every apply; it only stats directories unless one is in the way.
+# its own ~/.config/kitty, omarchy, …). Asks nothing: it acts on the answers
+# `chezmoi init` recorded in data.replace. A target to replace is moved aside
+# to <target>.bak-<time> and the repo cloned there, so chezmoi finds a
+# checkout; a kept one is ignored (.chezmoiignore.tmpl) and not checked here;
+# one with no answer stops the apply. Runs before every apply; it only stats
+# directories unless one is in the way.
 set -eu
 
 conflicts=$(mktemp)
 trap 'rm -f "$conflicts"' EXIT
 check() {
-    target=$1 url=$2
+    target=$1 url=$2 decision=$3
     [ -e "$target" ] || [ -L "$target" ] || return 0
     if [ -d "$target" ] && [ ! -L "$target" ]; then
         [ -e "$target/.git" ] && return 0
         [ -z "$(ls -A "$target")" ] && return 0
     fi
-    printf '%s\t%s\n' "$target" "$url" >>"$conflicts"
+    printf '%s\t%s\t%s\n' "$target" "$url" "$decision" >>"$conflicts"
 }
 {{- /* The private externals are ignored without GitHub access (see
 .chezmoiignore.tmpl), so a directory in their place is none of ours there. */}}
@@ -27,36 +29,31 @@ check() {
 {{- if stat (joinPath .chezmoi.sourceDir ".chezmoiexternal.toml") }}
 {{-   $files = append $files (joinPath .chezmoi.sourceDir ".chezmoiexternal.toml") }}
 {{- end }}
+{{- $replace := get . "replace" | default dict }}
 {{- range $files }}
 {{-   range $path, $ext := include . | fromToml }}
 {{-     if and (eq (get $ext "type") "git-repo") (not (has $path $skip)) }}
-check {{ joinPath $.chezmoi.destDir $path | quote }} {{ $ext.url | quote }}
+{{-       $decision := "" }}
+{{-       if hasKey $replace $path }}{{ $decision = ternary "replace" "keep" (index $replace $path) }}{{ end }}
+{{-       if ne $decision "keep" }}
+check {{ joinPath $.chezmoi.destDir $path | quote }} {{ $ext.url | quote }} {{ $decision | quote }}
+{{-       end }}
 {{-     end }}
 {{-   end }}
 {{- end }}
 
 [ -s "$conflicts" ] || exit 0
 
-# A subshell: a failed redirect on the special builtin `:` would end this shell.
-if ! ( : </dev/tty ) 2>/dev/null; then
+undecided=$(awk -F'\t' '$3 == "" { print $1 }' "$conflicts")
+if [ -n "$undecided" ]; then
     echo "error: these git-repo external targets exist and are not checkouts:" >&2
-    cut -f1 "$conflicts" | sed 's/^/  /' >&2
-    echo "Run chezmoi apply in a terminal to be asked about each, or move them aside." >&2
+    printf '%s\n' "$undecided" | sed 's/^/  /' >&2
+    echo "Run chezmoi init to choose whether to replace each, then apply again." >&2
     exit 1
 fi
 
 stamp=$(date +%Y%m%d-%H%M%S)
-while IFS="$(printf '\t')" read -r target url; do
-    printf '%s exists and is not a git checkout. Replace it with %s (old copy kept as %s.bak-%s)? [y/N] ' \
-        "$target" "$url" "$target" "$stamp" >/dev/tty
-    read -r answer </dev/tty || answer=''
-    case $answer in
-    [yY]*) ;;
-    *)
-        echo "error: kept $target; chezmoi cannot apply its external. Move it aside or answer y, then apply again." >&2
-        exit 1
-        ;;
-    esac
+while IFS="$(printf '\t')" read -r target url _; do
     mv "$target" "$target.bak-$stamp"
     if ! git clone --quiet "$url" "$target"; then
         rm -rf "$target"
