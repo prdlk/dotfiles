@@ -7,8 +7,7 @@ aliases:
   - section: "Editors / file managers"
     items:
       - { name: "e", cmd: "nvim" }
-      - { name: "e.d", cmd: "cd ~/.config/dotstate/storage/Rogz/.config && yazi" }
-      - { name: "e.f", cmd: "cd ~/.config/fish && yazi" }
+      - { name: "e.f", cmd: "cd ~/.local/share/chezmoi/dot_config/fish && yazi" }
       - { name: "e.k", cmd: "yazi ~/.config/kitty" }
       - { name: "e.v", cmd: "yazi ~/.config/nvim/lua" }
       - { name: "e.y", cmd: "yazi ~/.config/yazi" }
@@ -17,10 +16,7 @@ aliases:
   - section: "Quick directory jumps"
     items:
       - { name: "cdc", cmd: "cd ~/.config && yazi" }
-      - { name: "cdd", cmd: "cd ~/Developer && yazi" }
-      - { name: "cdk", cmd: "cd ~/Documents/Knowledge && obsidian" }
       - { name: "cdl", cmd: "cd ~/.local && yazi" }
-      - { name: "cds", cmd: "cd ~/.local/share/services && ls" }
       - { name: "cdw", cmd: "cd ~/Downloads && yazi" }
   - section: "Tools"
     items:
@@ -31,8 +27,5 @@ aliases:
       - { name: "sm", cmd: "sudo micro" }
       - { name: "sd", cmd: "ssh prad@192.168.1.68" }
       - { name: "oc", cmd: "opencode" }
-      - { name: "dss", cmd: "dotstate sync" }
-      - { name: "fabric", cmd: "fabric-ai" }
-      - { name: "bk", cmd: "bead-kanban" }
       - { name: "lc", cmd: "leetcode" }
       - { name: "tk", cmd: "task" }

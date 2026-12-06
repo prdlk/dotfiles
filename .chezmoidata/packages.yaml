@@ -79,8 +79,9 @@ packages:
       - ghq
       # tmux-palette-plugin runs on bun
       - bun
-      # Neovim: language servers, Mason, the mermaid renderer
+      # Neovim's mermaid validator; npx for the skills sync (25-skills)
       - node
+      # pj / pj-palette (prefix t): Python project tasks run through uv
       - uv
       # omp: prebuilt release binaries; not in the mise registry
       - github:can1357/oh-my-pi
