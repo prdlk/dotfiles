@@ -1,0 +1,42 @@
+[mgr]
+ratio = [2, 3, 5]
+
+[opener]
+play = [{ run = "mpv %s", orphan = true, for = "unix" }]
+edit = [
+	# routes into the host nvim when run inside its terminal ($NVIM set);
+	# plain blocking nvim otherwise. Lives in ~/.local/bin (yazi doesn't
+	# expand $HOME here). %s = selected/hovered paths (yazi interpolation).
+	{ run = 'yazi-nvim-open %s', block = true, for = "unix" },
+]
+open = [
+	{ run = "xdg-open %s1", desc = "Open", for = "linux" },
+	{ run = "open %s1", desc = "Open", for = "macos" },
+]
+# leaf takes one file, hence %s1; full-screen TUI, hence block.
+leaf = [{ run = 'leaf open %s1', block = true, desc = "leaf", for = "unix" }]
+
+[open]
+prepend_rules = [
+	{ url = "*.{md,markdown}", use = ["leaf", "edit", "open"] },
+	{ url = "*.{pdf,epub}", use = ["leaf", "open"] },
+]
+
+# Preview pane: leaf for md/pdf/epub (plugins/leaf.yazi snapshots its TUI);
+# listed first so it beats the text/* bat rule for markdown.
+[[plugin.prepend_previewers]]
+url = "*.{md,markdown}"
+run = "leaf"
+
+[[plugin.prepend_previewers]]
+mime = "application/{pdf,epub+zip}"
+run = "leaf"
+
+# bat for other text-like files
+[[plugin.prepend_previewers]]
+mime = "text/*"
+run = 'piper -- bat -p --theme=ansi --color=always --terminal-width=$w "$1"'
+
+[[plugin.prepend_previewers]]
+mime = "application/{mbox,javascript,wine-extension-ini}"
+run = 'piper -- bat -p --theme=ansi --color=always --terminal-width=$w "$1"'

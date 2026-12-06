@@ -1,0 +1,16 @@
+[metadata]
+name = "fonts"
+description = "List installed system fonts"
+requirements = ["fc-list"]
+
+[source]
+command = "fc-list --format='%{family}\n' | sort -uf"
+
+[preview]
+command = "fc-list '{}' --format='%{file}\n%{style}\n%{family}\n' | head -20"
+
+[ui.preview_panel]
+border_type = "none"
+scrollbar = false
+padding = { left = 2, right = 1, top = 0, bottom = 0 }
+size = 70

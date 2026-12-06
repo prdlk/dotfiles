@@ -1,0 +1,17 @@
+[metadata]
+name = "alias"
+description = "A channel to select from shell aliases"
+
+[source]
+# you may need to adjust the command depending on your shell
+command = "$SHELL -ic 'alias'"
+output = "{split:=:0}"
+
+[preview]
+command = "$SHELL -ic 'alias' | grep -E '^(alias )?{split:=:0}='"
+
+[ui.preview_panel]
+border_type = "none"
+scrollbar = false
+padding = { left = 2, right = 1, top = 0, bottom = 0 }
+size = 30

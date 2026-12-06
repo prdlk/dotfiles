@@ -1,0 +1,20 @@
+# [services.gdrive-personal]
+# type = "sftp"
+# host = "127.0.0.1"
+# port = 2221
+# user = "yazi"
+# password = "yazi"
+#
+# [services.gdrive-sonr]
+# type = "sftp"
+# host = "127.0.0.1"
+# port = 2222
+# user = "yazi"
+# password = "yazi"
+#
+# [services.gdrive-hyperauth]
+# type = "sftp"
+# host = "127.0.0.1"
+# port = 2223
+# user = "yazi"
+# password = "yazi"
