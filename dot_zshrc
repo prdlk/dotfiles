@@ -20,7 +20,6 @@ for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
 done
 unset _brew
 command -v mise >/dev/null 2>&1 && eval "$(mise activate zsh)"
-[ -d "$HOME/.maestro/bin" ] && PATH="$PATH:$HOME/.maestro/bin"
 
 # Go — GOPATH/GOBIN under ~/.local/share to keep $HOME clean.
 # GOROOT is provided by mise (toolchain lives under ~/.local/share/mise).
@@ -79,9 +78,6 @@ fi
 # suvadu shell history
 command -v suv >/dev/null 2>&1 && eval "$(suv init zsh)"
 
-# Generated for envman. Do not edit.
-[ -s "$HOME/.config/envman/load.sh" ] && . "$HOME/.config/envman/load.sh"
-
 # Prompt — starship, consistent with fish
 if command -v starship >/dev/null 2>&1; then
     eval "$(starship init zsh)"
@@ -134,19 +130,5 @@ unset _zsh_hl
 # atuin comes from the package manager (/usr/bin); see ~/.bashrc.
 command -v atuin >/dev/null 2>&1 && eval "$(atuin init zsh)"
 
-# >>> termium >>>
-case ":$PATH:" in *:'/home/prad/.local/bin':*) ;; *) export PATH='/home/prad/.local/bin':"$PATH" ;; esac
-# <<< termium <<<
-
-# Added by LM Studio CLI (lms)
-export PATH="$PATH:/home/prad/.lmstudio/bin"
-# End of LM Studio CLI section
-
-# >>> open-knowledge cli >>>
-# ! Contents within this block are managed by OpenKnowledge. Do not edit.
-# ! Delete this whole block to opt out — OpenKnowledge will not re-add it.
-[ -f "$HOME/.ok/env.sh" ] && . "$HOME/.ok/env.sh"
-# <<< open-knowledge cli <<<
-
-# Added by Antigravity CLI installer
-export PATH="/home/prad/.local/bin:$PATH"
+# LM Studio CLI (lms)
+[ -d "$HOME/.lmstudio/bin" ] && PATH="$PATH:$HOME/.lmstudio/bin"

@@ -19,7 +19,6 @@ for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
 done
 unset _brew
 command -v mise >/dev/null 2>&1 && eval "$(mise activate bash)"
-[ -d "$HOME/.maestro/bin" ] && PATH="$PATH:$HOME/.maestro/bin"
 
 # Go — GOPATH/GOBIN under ~/.local/share to keep $HOME clean.
 # GOROOT is provided by mise (toolchain lives under ~/.local/share/mise).
@@ -72,12 +71,6 @@ if [ -d "$HOME/.config/bash/functions" ]; then
     unset _f
 fi
 
-# Flyline — enhanced Bash line editing (machine-optional, guarded)
-[ -f "$HOME/.local/lib/libflyline.so" ] && enable -f "$HOME/.local/lib/libflyline.so" flyline
-
-# Generated for envman. Do not edit.
-[ -s "$HOME/.config/envman/load.sh" ] && . "$HOME/.config/envman/load.sh"
-
 # Prompt — starship, consistent with fish
 command -v starship >/dev/null 2>&1 && eval "$(starship init bash)"
 
@@ -92,21 +85,5 @@ command -v tv >/dev/null 2>&1 && eval "$(tv init bash)"
 # the history DB the newer daemon had migrated.
 command -v atuin >/dev/null 2>&1 && eval "$(atuin init bash)"
 
-# >>> termium >>>
-case ":$PATH:" in *:'/home/prad/.local/bin':*) ;; *) export PATH='/home/prad/.local/bin':"$PATH" ;; esac
-# <<< termium <<<
-
-# Added by LM Studio CLI (lms)
-export PATH="$PATH:/home/prad/.lmstudio/bin"
-# End of LM Studio CLI section
-
-# >>> open-knowledge cli >>>
-# ! Contents within this block are managed by OpenKnowledge. Do not edit.
-# ! Delete this whole block to opt out — OpenKnowledge will not re-add it.
-[ -f "$HOME/.ok/env.sh" ] && . "$HOME/.ok/env.sh"
-# <<< open-knowledge cli <<<
-
-eval "$(mise activate bash)"
-
-# Added by Antigravity CLI installer
-export PATH="/home/prad/.local/bin:$PATH"
+# LM Studio CLI (lms)
+[ -d "$HOME/.lmstudio/bin" ] && PATH="$PATH:$HOME/.lmstudio/bin"

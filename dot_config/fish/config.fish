@@ -26,23 +26,11 @@ enable_transience
 # functions/clear.fish and the ctrl-l binding re-pin it after clearing.
 status is-interactive; and test "$FISH_BOTTOM_PROMPT" = 1; and tput cup $LINES 0
 
-# >>> grok installer >>>
-fish_add_path $HOME/.grok/bin
-# <<< grok installer <<<
-
-# Generated for envman. Do not edit.
-test -s ~/.config/envman/load.fish; and source ~/.config/envman/load.fish
-
 if status is-interactive
     atuin init fish | source
     # atuin 18.21 dropped `atuin ai init`; the `?` binding it used to emit is
     # copied below as _atuin_ai_question_mark.
 end
-
-# cmux
-fish_add_path "/home/prad/.cmux/bin"
-fish_add_path "/home/prad/.cache/.bun/bin"
-
 
 # Question mark at start of line - natural language mode
 function _atuin_ai_question_mark
@@ -91,13 +79,3 @@ end
 
 # Set up keybindings
 bind "?" _atuin_ai_question_mark
-
-# Added by LM Studio CLI (lms)
-set -gx PATH $PATH /home/prad/.lmstudio/bin
-# End of LM Studio CLI section
-
-mise activate fish | source
-
-
-# Added by Antigravity CLI installer
-set -gx PATH "/home/prad/.local/bin" $PATH

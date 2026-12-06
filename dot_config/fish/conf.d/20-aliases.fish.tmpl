@@ -1,17 +1,19 @@
-# Aliases — generated from .chezmoidata/aliases.yaml (shared with bash/zsh
-# via ~/.config/shell/aliases.sh). Add shell-agnostic aliases in the YAML;
-# fish-only bits live below the generated block.
+# Aliases. The first block is generated from .chezmoidata/aliases.yaml (shared
+# with bash/zsh through ~/.config/shell/aliases.sh): edit the YAML, not this
+# file. Fish-only aliases follow it.
+{{- range .aliases }}
 
-# Editors / file managers
-alias e nvim
+# {{ .section }}
+{{- range .items }}
+alias {{ .name }} '{{ .cmd }}'
+{{- end }}
+{{- end }}
+
+# Fish only
 alias vim nvim
-alias e.f 'cd ~/.local/share/chezmoi/dot_config/fish && yazi'
 alias e.h 'cd ~/.local/share/omarchy-desktop/dot_config/hypr && yazi'
-alias e.k 'yazi ~/.config/kitty'
-alias e.n 'yazi ~/.local/share/chezmoi/dot_config/niri'
-alias e.y 'yazi ~/.config/yazi'
-alias e.t 'nvim ~/.config/tmux/tmux.conf'
-alias e.v 'yazi ~/.config/nvim/lua'
+alias ,, 'cd ~/.local/share/chezmoi && yazi'
+alias .. 'cd ..'
 
 # Bun
 alias br 'bun run'
@@ -21,31 +23,6 @@ alias br.t 'bun run test'
 alias bi 'bun install'
 alias bg 'bun install -g'
 alias bx 'bunx'
-
-# Quick directory jumps
-alias cdc 'cd ~/.config && yazi'
-alias ,, 'cd ~/.local/share/chezmoi && yazi'
-alias cdk 'cd ~/Documents/Knowledge && obsidian'
-alias cdl 'cd ~/.local && yazi'
-alias cds 'cd ~/.local/share/services && ls'
-alias cdw 'cd ~/Downloads && yazi'
-
-# Tools
-alias hx helix
-alias dd lazydocker
-alias gg lazygit
-alias ff 'exec fish'
-alias npx bunx
-alias sm 'sudo micro'
-alias sd 'ssh prad@192.168.1.68'
-alias oc opencode
-alias dss 'dotstate sync'
-alias fabric fabric-ai
-alias bk bead-kanban
-alias sua 'shelly upgrade-all -n'
-alias lc leetcode
-alias tk task
-alias .. 'cd ..'
 
 # Clipboard
 if command -v wl-copy >/dev/null 2>&1
