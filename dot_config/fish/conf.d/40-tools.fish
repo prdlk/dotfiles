@@ -1,16 +1,46 @@
 # Tool initialization.
-# mise provides tool shims, so activate it for every shell (scripts included).
-command -q mise; and mise activate fish | source
 
-# Everything below spawns subprocesses or only matters for a prompt —
-# skip it for non-interactive shells to keep scripts fast.
+# mise. Arch's mise package ships vendor_conf.d/mise-activate.fish, which
+# activates it a second time (another hook-env run) unless this is 0.
+set -g MISE_FISH_AUTO_ACTIVATE 0
+if command -q mise
+    if set -q __MISE_SESSION __MISE_ORIG_PATH; and status is-interactive
+        # Under an activated environment (the desktop session's login shell
+        # exports it): only define mise's hooks, from a cached `mise activate`
+        # made in a clean environment minus its PATH lines, and let hook-env
+        # keep the inherited state when nothing differs (~2 ms, against ~12
+        # for activate plus a forced hook-env).
+        set -l deps (command -s mise) ~/.config/mise/config.toml /etc/mise/config.toml /etc/mise/conf.d/*.toml
+        _cached_source -d$deps -x '^set -gx (PATH|__MISE_ORIG_PATH) ' -x '^__mise_env_eval --force$' \
+            -- env -u __MISE_SESSION -u __MISE_DIFF -u __MISE_ORIG_PATH -u MISE_SHELL mise activate fish
+        and __mise_env_eval
+        or mise activate fish | source
+    else if status is-interactive; or status is-login
+        # Full activation: per-directory tools and [env] (login shells hand
+        # their environment to the desktop session).
+        mise activate fish | source
+    else if not set -q __MISE_SESSION
+        # Scripts started outside an activated shell: tools through the shims
+        # (what `mise activate fish --shims` prints), no hook-env. Under an
+        # activated shell the inherited PATH already has the tools.
+        set -l data $MISE_DATA_DIR
+        if test -z "$data"
+            set data $HOME/.local/share/mise
+            set -q XDG_DATA_HOME; and set data $XDG_DATA_HOME/mise
+        end
+        fish_add_path --global --move --path $data/shims
+    end
+end
+
+# Everything below only matters for a prompt; scripts skip it.
 status is-interactive; or return
 
 # Material You terminal colors generated from the wallpaper (quickshell).
-if test -f ~/.local/state/quickshell/user/generated/terminal/sequences.txt
-    cat ~/.local/state/quickshell/user/generated/terminal/sequences.txt
-end
+set -l sequences ~/.local/state/quickshell/user/generated/terminal/sequences.txt
+test -f $sequences; and string collect -N <$sequences
 
-command -v tv >/dev/null 2>&1; and tv init fish | source
-command -v starship >/dev/null 2>&1; and starship init fish | source
-command -v zoxide >/dev/null 2>&1; and zoxide init fish | source
+# Init scripts are cached (functions/_cached_source.fish): no tool runs here
+# unless it was upgraded or its config changed. starship is initialized in
+# config.fish, atuin after tv so its ctrl-r wins.
+_cached_source -d ~/.config/television/config.toml -- tv init fish
+_cached_source -- zoxide init fish

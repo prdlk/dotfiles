@@ -50,11 +50,31 @@ set -gx PI_BASH_NO_CI 1
 set -gx GITEA_LOGIN prad.codes
 set -gx GITLAB_HOST git.sonr.org
 
-# GITHUB_TOKEN from gh's keyring login — never stored on disk. An inherited
-# value wins, so nested shells skip the gh call.
+# GITHUB_TOKEN from gh's keyring login. An inherited value wins, so nested
+# shells skip all this. `gh auth token` takes 20-40 ms, so its answer is kept
+# in $XDG_RUNTIME_DIR (tmpfs, private, gone at logout; never on disk) with the
+# mtime of gh's hosts.yml, which every login/logout/switch rewrites.
 if not set -q GITHUB_TOKEN; and command -q gh
-    set -l _gh_token (gh auth token 2>/dev/null)
-    test -n "$_gh_token"; and set -gx GITHUB_TOKEN $_gh_token
+    set -l gh_dir $HOME/.config/gh
+    set -q XDG_CONFIG_HOME; and set gh_dir $XDG_CONFIG_HOME/gh
+    set -q GH_CONFIG_DIR; and set gh_dir $GH_CONFIG_DIR
+    set -l stamp (path mtime -- $gh_dir/hosts.yml)
+    set -l cache
+    test -n "$XDG_RUNTIME_DIR" -a -n "$stamp"; and set cache $XDG_RUNTIME_DIR/fish-gh-token
+    set -l cached
+    test -n "$cache"; and test -r $cache; and read -la cached <$cache
+    if test "$cached[1]" = "$stamp" -a -n "$cached[2]"
+        set -gx GITHUB_TOKEN $cached[2]
+    else
+        set -l token (gh auth token 2>/dev/null)
+        if test -n "$token"
+            set -gx GITHUB_TOKEN $token
+            if test -n "$cache"
+                printf '%s %s\n' $stamp $token >$cache
+                command chmod 600 $cache
+            end
+        end
+    end
 end
 
 # free-router (localhost freellmapi): FREE_ROUTER_PORT, FREE_ROUTER_API_KEY.
@@ -66,9 +86,6 @@ if test -r ~/.config/free-router/env
     end
     set -e _line
 end
-
-set -gx EDITOR nvim
-set -gx VISUAL nvim
 
 test -x /usr/bin/brave-origin; and set -gx BROWSER /usr/bin/brave-origin
 test -x /usr/bin/chromium; and set -gx CHROME_EXECUTABLE /usr/bin/chromium

@@ -1,36 +1,39 @@
-# Aliases. The first block is generated from .chezmoidata/aliases.yaml (shared
-# with bash/zsh through ~/.config/shell/aliases.sh): edit the YAML, not this
-# file. Fish-only aliases follow it.
-{{- range .aliases }}
+# Aliases. The shared sections are generated from .chezmoidata/aliases.yaml
+# (also rendered for bash/zsh into ~/.config/shell/aliases.sh): edit the YAML,
+# not this file. Fish-only aliases are the list right below.
+#
+# Each alias is written as the function `alias` would define, without calling
+# `alias`: that builtin wrapper costs ~0.2 ms per alias at every startup.
+{{- $fish := list
+  (dict "section" "Fish only" "items" (list
+    (dict "name" "vim" "cmd" "nvim")
+    (dict "name" "e.h" "cmd" "cd ~/.local/share/omarchy-desktop/dot_config/hypr && yazi")
+    (dict "name" ",," "cmd" "cd ~/.local/share/chezmoi && yazi")
+    (dict "name" ".." "cmd" "cd ..")))
+  (dict "section" "Bun" "items" (list
+    (dict "name" "br" "cmd" "bun run")
+    (dict "name" "br.d" "cmd" "bun run dev")
+    (dict "name" "br.b" "cmd" "bun run build")
+    (dict "name" "br.t" "cmd" "bun run test")
+    (dict "name" "bi" "cmd" "bun install")
+    (dict "name" "bg" "cmd" "bun install -g")
+    (dict "name" "bx" "cmd" "bunx"))) }}
+{{- range concat .aliases $fish }}
 
 # {{ .section }}
 {{- range .items }}
-alias {{ .name }} '{{ .cmd }}'
+{{- $q := .cmd | replace "\\" "\\\\" | replace "'" "\\'" }}
+function {{ .name }} --wraps '{{ $q }}' --description 'alias {{ .name }} {{ $q }}'; {{ .cmd }} $argv; end
 {{- end }}
 {{- end }}
-
-# Fish only
-alias vim nvim
-alias e.h 'cd ~/.local/share/omarchy-desktop/dot_config/hypr && yazi'
-alias ,, 'cd ~/.local/share/chezmoi && yazi'
-alias .. 'cd ..'
-
-# Bun
-alias br 'bun run'
-alias br.d 'bun run dev'
-alias br.b 'bun run build'
-alias br.t 'bun run test'
-alias bi 'bun install'
-alias bg 'bun install -g'
-alias bx 'bunx'
 
 # Clipboard
-if command -v wl-copy >/dev/null 2>&1
-    alias cpy wl-copy
-    alias pst wl-paste
-else if command -v pbcopy >/dev/null 2>&1
-    alias cpy pbcopy
-    alias pst pbpaste
+if command -q wl-copy
+    function cpy --wraps wl-copy --description 'alias cpy wl-copy'; wl-copy $argv; end
+    function pst --wraps wl-paste --description 'alias pst wl-paste'; wl-paste $argv; end
+else if command -q pbcopy
+    function cpy --wraps pbcopy --description 'alias cpy pbcopy'; pbcopy $argv; end
+    function pst --wraps pbpaste --description 'alias pst pbpaste'; pbpaste $argv; end
 end
 
 # q exits the shell; if this shell was spawned from yazi's own `q` bind
@@ -47,9 +50,9 @@ end
 if status is-interactive
     # `clear` is functions/clear.fish (kitty scrollback + bottom-pinned
     # prompt) — don't alias it here, an alias would shadow the autoload.
-    alias celar clear
-    alias claer clear
-    if command -v eza >/dev/null 2>&1
-        alias ls 'eza --icons'
+    function celar --wraps clear --description 'alias celar clear'; clear $argv; end
+    function claer --wraps clear --description 'alias claer clear'; clear $argv; end
+    if command -q eza
+        function ls --wraps 'eza --icons' --description 'alias ls eza --icons'; eza --icons $argv; end
     end
 end

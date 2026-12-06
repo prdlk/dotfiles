@@ -1,8 +1,6 @@
 function fish_user_key_bindings
-    # Vi mode first: it rebinds the preset tables and (on first activation)
-    # re-triggers this function via the fish_key_bindings handler, so custom
-    # binds must come after it to land on top.
-    fish_vi_key_bindings
+    # Vi mode is fish_key_bindings (config.fish): fish loads the vi preset
+    # tables, then calls this function, so the binds below land on top.
     # No visual mode: `v` in normal mode (the only key that enters it) does
     # nothing.
     bind --preset -e -M default v
