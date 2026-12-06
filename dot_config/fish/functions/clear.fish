@@ -7,5 +7,5 @@ function clear --wraps clear --description 'clear screen + kitty scrollback, pro
     printf '\033[2J\033[3J\033[1;1H'
     # Re-pin only when the bottom prompt is enabled (FISH_BOTTOM_PROMPT=0
     # keeps the default top prompt).
-    test "$FISH_BOTTOM_PROMPT" = 1; and tput cup $LINES 0
+    test "$FISH_BOTTOM_PROMPT" = 1; and printf '\e[%d;1H' $LINES
 end

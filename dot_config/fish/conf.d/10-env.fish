@@ -1,10 +1,11 @@
 # Environment — non-secret. Secrets live in conf.d/secrets.fish (age-encrypted in the dotfiles).
 set -g fish_greeting
 
-# Bottom-pinned prompt toggle (config.fish + functions/clear.fish).
-# 1 = pin prompt to the bottom of the terminal, 0 = default top prompt.
-# Respects an inherited value, so `FISH_BOTTOM_PROMPT=0 fish` opts out.
-set -q FISH_BOTTOM_PROMPT; or set -gx FISH_BOTTOM_PROMPT 0
+# Bottom-pinned prompt (config.fish + functions/clear.fish): 1, the default,
+# pins the prompt to the bottom row of the terminal; 0 keeps it at the top.
+# An inherited value wins, so `FISH_BOTTOM_PROMPT=0 fish` opts out; not
+# exported, so the default never leaks into the session or child shells.
+set -q FISH_BOTTOM_PROMPT; or set -g FISH_BOTTOM_PROMPT 1
 
 # GPU (ROCm / HIP) — used by ML scripts, so set unconditionally.
 set -gx HSA_OVERRIDE_GFX_VERSION 11.5.0
@@ -78,8 +79,9 @@ if not set -q GITHUB_TOKEN; and command -q gh
 end
 
 # free-router (localhost freellmapi): FREE_ROUTER_PORT, FREE_ROUTER_API_KEY.
-# KEY=VALUE file shared with free-router.service and bash/zsh; age-encrypted
-# in the dotfiles, so present only on Omarchy machines given the master password.
+# KEY=VALUE file shared with free-router.service and bash/zsh; it comes from
+# the Omarchy desktop layer (age-encrypted there), so only Omarchy machines
+# given the master password have it.
 if test -r ~/.config/free-router/env
     for _line in (string match -rv '^\s*(#|$)' < ~/.config/free-router/env)
         set -gx (string split -m1 = -- $_line)

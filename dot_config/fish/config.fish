@@ -28,8 +28,8 @@ end
 _cached_source -- starship init fish --print-full-init
 enable_transience
 
-# Pin the prompt to the bottom of the terminal (FISH_BOTTOM_PROMPT=1; the
-# default from conf.d/10-env.fish is 0, the normal top prompt).
+# Pin the prompt to the bottom of the terminal (FISH_BOTTOM_PROMPT=1, the
+# default from conf.d/10-env.fish; 0 keeps the normal top prompt).
 # functions/clear.fish and the ctrl-l binding re-pin it after clearing.
 test "$FISH_BOTTOM_PROMPT" = 1; and printf '\e[%d;1H' $LINES
 
