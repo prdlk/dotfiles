@@ -19,7 +19,7 @@ fish is the main interactive shell. bash and zsh are set up to feel the same: th
 | --- | --- | --- | --- |
 | Aliases | `conf.d/20-aliases.fish` (hand-maintained) | `~/.config/shell/aliases.sh` (rendered from YAML) | same as bash |
 | Prompt | starship + transient prompt | starship | starship + transient prompt |
-| History | atuin (hishtory also sourced if installed) | atuin | atuin, plus suvadu if installed |
+| History | atuin | atuin | atuin, plus suvadu if installed |
 | Key bindings | vi mode plus custom binds | atuin defaults only | emacs keymap plus ports of the fish binds |
 | cd-style helpers | `functions/*.fish` | `~/.config/bash/functions/*.bash` | `~/.config/zsh/functions/*.zsh` |
 | Directory jumping | `cd` wrapper with zoxide fallback, `zoxide init` | `cd` wrapper | `cd` wrapper |

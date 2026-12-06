@@ -17,7 +17,7 @@ fish is the primary interactive shell. The config is split into autoloaded files
 
 ## Installation
 
-`fish` is in `.chezmoidata/packages.yaml` under `packages.tools` (pacman, Homebrew, or apt through the fish 4 PPA on Ubuntu); `.chezmoiscripts/run_onchange_before_10-packages.sh.tmpl` installs it. The tools that fish initializes (starship, zoxide, atuin, fzf, gum, yazi, television, mise) come from the same manifest, except eza, which is used when present but not installed by this repo; Bun is a global mise tool (`packages.shared.mise`) and rustup comes from [15-tools](../chezmoi/scripts.md#15-tools). hishtory, envman, and the Go, Android, and Foundry toolchains are not in the manifest; fish initializes each one only if it is present.
+`fish` is in `.chezmoidata/packages.yaml` under `packages.tools` (pacman, Homebrew, or apt through the fish 4 PPA on Ubuntu); `.chezmoiscripts/run_onchange_before_10-packages.sh.tmpl` installs it. The tools that fish initializes (starship, zoxide, atuin, fzf, gum, yazi, television, mise) come from the same manifest, except eza, which is used when present but not installed by this repo; Bun is a global mise tool (`packages.shared.mise`) and rustup comes from [15-tools](../chezmoi/scripts.md#15-tools). envman, and the Go, Android, and Foundry toolchains are not in the manifest; fish initializes each one only if it is present.
 
 ### Plugins
 
@@ -41,7 +41,7 @@ fish sources `conf.d/*.fish` in name order and then `config.fish`. The numbered 
 | `10-env.fish` | Non-secret environment, greeting, fzf colors |
 | `20-aliases.fish` | Aliases, clipboard aliases, `q`, typo guards |
 | `30-ssh-agent.fish` | One ssh-agent shared across shells, with `id_ed25519` loaded |
-| `40-tools.fish` | mise, television, starship, zoxide, entire, hishtory, unsloth |
+| `40-tools.fish` | mise, television, starship, zoxide |
 | `50-terminal-title.fish` | tmux/screen window name from `$PWD` |
 | `inir-env.fish` | `INIR_VENV` and `ILLOGICAL_IMPULSE_VIRTUAL_ENV` → `~/.local/state/quickshell/.venv` |
 | `inir-path.fish` | Prepends `~/.local/bin` to `PATH` if missing |
@@ -137,10 +137,7 @@ Then, in any interactive shell with an agent, an agent holding no identities (`s
 - Interactive only, in order:
   1. Print `~/.local/state/quickshell/user/generated/terminal/sequences.txt` if present. These are escape sequences that apply wallpaper-generated Material You terminal colors from quickshell.
   2. `tv init fish` (television), if installed.
-  3. `starship init fish`, `zoxide init fish`, and `entire completion fish`, each only if installed.
-  4. `tv init fish` a second time. The comment says it runs before hishtory so hishtory keeps <kbd>ctrl-r</kbd>.
-  5. Source `~/.hishtory/config.fish` if present.
-  6. Activate the unsloth studio venv (`~/.unsloth/studio/unsloth_studio/bin/activate.fish`) if present.
+  3. `starship init fish` and `zoxide init fish`, each only if installed.
 
 atuin is initialized later, in `config.fish`, and binds <kbd>ctrl-r</kbd> itself.
 

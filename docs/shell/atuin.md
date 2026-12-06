@@ -29,7 +29,7 @@ chezmoi runs in symlink mode, but `private_` files are written as real files, so
 | bash | end of `~/.bashrc` | `eval "$(atuin init bash)"` |
 | zsh | end of `~/.zshrc` | `eval "$(atuin init zsh)"` |
 
-In fish, `40-tools.fish` sources hishtory before atuin, but atuin's init runs later in `config.fish` and takes <kbd>ctrl-r</kbd>. zsh also loads `suv init zsh` (suvadu) if installed.
+In fish, atuin's init runs in `config.fish`, after `conf.d/`, and takes <kbd>ctrl-r</kbd>. zsh also loads `suv init zsh` (suvadu) if installed.
 
 ### Key bindings
 
