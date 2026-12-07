@@ -106,7 +106,7 @@ Every external target answered "keep" at `chezmoi init` (`data.replace` false). 
 | `.config/fish/fish_variables` | fish universal variables, rewritten by fish at runtime |
 | `.config/nvim/lazy-lock.json` | lazy.nvim lockfile inside the nvim external |
 | `.config/nvim/.git`, `.config/nvim/.git/**` | The external's git metadata |
-| `.config/nvim/.omc/**`, `.config/nvim/.crush/**`, `.config/nvim/.understand-anything/**` | Agent tool state inside the nvim checkout |
+| `.config/nvim/.omc/**`, `.config/nvim/.understand-anything/**` | Agent tool state inside the nvim checkout |
 
 `.gitignore` covers the source side of the same problem: `dot_config/lazygit/dot_omc` and `__pycache__/` never get committed even though symlink mode lets tools write into the source tree.
 

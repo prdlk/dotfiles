@@ -37,7 +37,6 @@ Only the helpers in the table above are shell functions; every other helper, inc
 | [`gtm`](#gtm) | bash | Migrate GitHub repos to a prad.codes (Gitea) org |
 | [`hermes`](#hermes) | sh | Run hermes on goliath; the desktop app runs locally against it |
 | [`host-accent`](#host-accent) | sh | A remote host's accent colors; `--tmux` sets tmux's tab accent over ssh |
-| [`mandible-pick`](#mandible-pick) | bash | fzf-pick a command, then open it in mandible |
 | [`mtime-sort`](#mtime-sort) | sh + perl | Sort path lines newest-first by mtime |
 | [`omp-continue`](#omp-continue) | sh | nvim + `omp --continue` + treemux tmux layout for this directory |
 | [`omp-session`](#omp-session) | python3 | Resume or start omp for the current repo; backend of the `omp-sessions` cable |
@@ -213,18 +212,6 @@ The accent of a remote host, matched by short name (up to the first dot). The kn
 The pinned hosts are not hardcoded: `dot_local/bin/executable_host-accent.tmpl` renders its case arms from `hosts` in `.chezmoidata/user.yaml`, and `.chezmoitemplates/host-accent` applies the same rule at apply time, which colours starship's user@host with this machine's accent ([user.yaml](../chezmoi/data.md#useryaml), [Starship](starship.md)). Add a host there, not in the script. Being a template, `~/.local/bin/host-accent` is a rendered copy.
 
 **Needs:** `cksum`; `tmux` for `--tmux`.
-
-## mandible-pick
-
-```sh
-mandible-pick
-```
-
-`mandible` (installed with cargo, `~/.cargo/bin`) needs a tool to open, so this asks for one first. fzf lists the executables installed in the `PATH` directories, without shell builtins, keywords, or aliases. <kbd>enter</kbd> opens the highlighted command. If the query contains a space (`git remote add`) or matches nothing, <kbd>enter</kbd> uses it exactly as typed, so mandible opens at that subcommand path. Then it `exec`s `mandible <tool> [subcommand…]`. <kbd>esc</kbd> exits quietly. The command list is built with a bash loop rather than GNU `find -printf`.
-
-**Used by:** the tmux-palette **mandible** item (alias `man`), which runs it in a popup. See [tmux](../terminal/tmux.md#command-palette).
-
-**Needs:** `mandible`, `fzf` 0.51+ (`--with-shell`, `transform`, `accept-or-print-query`).
 
 ## mtime-sort
 

@@ -38,7 +38,6 @@ See [externals and ignore rules](../chezmoi/externals-and-ignore.md) for how che
 | `.config/nvim/lazy-lock.json` | lazy.nvim lockfile, rewritten on plugin updates |
 | `.config/nvim/.git`, `.config/nvim/.git/**` | the checkout's own git metadata |
 | `.config/nvim/.omc/**` | agent tooling state |
-| `.config/nvim/.crush/**` | agent tooling state |
 | `.config/nvim/.understand-anything/**` | agent tooling state |
 
 ## Integrations in this repo

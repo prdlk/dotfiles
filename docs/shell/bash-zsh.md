@@ -18,7 +18,7 @@ bash and zsh are set up so a shell other than fish feels the same: the same alia
 
 ## Installation
 
-bash is part of the base system. zsh is in `.chezmoidata/packages.yaml` for Arch and Ubuntu (macOS ships it), alongside `zsh-syntax-highlighting`, `starship`, `atuin`, `zoxide` and `eza`. `suvadu` (the `suv` history tool) is used when present but not installed by this repo.
+bash is part of the base system. zsh is not installed by this repo: `~/.zshrc` serves macOS's zsh or one installed by hand, and its syntax-highlighting step uses `zsh-syntax-highlighting` only if it is present. `starship`, `atuin`, `zoxide` and `eza` come from `.chezmoidata/packages.yaml`. `suvadu` (the `suv` history tool) is used when present but not installed by this repo.
 
 ## ~/.bashrc
 
@@ -32,7 +32,6 @@ Interactive shells only (`[[ $- != *i* ]] && return`). In order:
 6. **Prompt.** `eval "$(starship init bash)"` if starship is installed.
 7. **television.** `eval "$(tv init bash)"` if `tv` is installed (the `_tv` completion), then sources `~/.config/bash/keybinds.bash`.
 8. **atuin.** `eval "$(atuin init bash)"` if atuin is installed (the package's binary; see [atuin](atuin.md#installation)). atuin comes after tv, so it keeps <kbd>ctrl-r</kbd> and <kbd>up</kbd>.
-9. **LM Studio.** Appends `~/.lmstudio/bin` to `PATH` if it exists.
 
 ## ~/.zshrc
 
@@ -46,9 +45,8 @@ Interactive shells only (`[[ $- != *i* ]] && return`). In order:
 8. **Prompt.** If starship is installed: `eval "$(starship init zsh)"`, `ZLE_RPROMPT_INDENT=0` (the right-prompt clock sits flush with the edge), and a transient prompt. A `line-finish` zle hook swaps `PROMPT`/`RPROMPT` to the `transient` and `transient_right` starship profiles (`❯`, colored by the last exit status, and the time) and redraws, so past prompts collapse as in fish; a `precmd` hook restores the full prompt. Starship's zsh init also sets `PROMPT2`, the `∙` continuation prompt for unfinished lines. See [Starship](starship.md#shell-integration).
    **Window title.** A `precmd` hook ports `fish_title`: it sets the terminal title to `%~`, prefixed with the first 10 characters of the hostname over SSH, and inside tmux also sets the window name (`ESC k`), like fish's `50-terminal-title.fish`. Unlike fish's `prompt_pwd`, the path is not abbreviated.
 9. `eval "$(tv init zsh)"` if `tv` is installed (<kbd>ctrl-t</kbd> smart autocomplete).
-10. **Syntax highlighting.** Sources the first `zsh-syntax-highlighting.zsh` found in `/usr/share/zsh/plugins/zsh-syntax-highlighting/` (Arch), `/usr/share/zsh-syntax-highlighting/` (Ubuntu), or `$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/` (Homebrew). The comment says this must stay last, because it wraps every zle widget defined before it.
+10. **Syntax highlighting.** If installed, sources the first `zsh-syntax-highlighting.zsh` found in `/usr/share/zsh/plugins/zsh-syntax-highlighting/` (Arch), `/usr/share/zsh-syntax-highlighting/` (Ubuntu), or `$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/` (Homebrew). The comment says this must stay last, because it wraps every zle widget defined before it.
 11. **atuin.** `eval "$(atuin init zsh)"` if atuin is installed. This line comes after the syntax-highlighting block, so despite the comment, syntax highlighting is not actually last. atuin loads after tv, so it keeps <kbd>ctrl-r</kbd>.
-12. **LM Studio.** Appends `~/.lmstudio/bin` to `PATH` if it exists.
 
 ## zsh key bindings
 

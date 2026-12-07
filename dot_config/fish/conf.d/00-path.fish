@@ -25,4 +25,3 @@ fish_add_path $HOME/.local/share/android-sdk/emulator
 # pnpm
 set -gx PNPM_HOME $HOME/.local/share/pnpm
 fish_add_path $PNPM_HOME/bin
-fish_add_path -a $HOME/.lmstudio/bin

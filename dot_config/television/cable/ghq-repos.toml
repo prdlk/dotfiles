@@ -5,7 +5,7 @@ ghq repositories (plus the chezmoi source tree) and Obsidian vaults, newest
 git activity first. Enter prints the directory; the gho shell function (ctrl-o
 in fish, zsh and bash) cds into it.
 """
-requirements = ["ghq", "fd", "git", "serie", "onefetch", "mtime-sort"]
+requirements = ["ghq", "fd", "git", "lazygit", "onefetch", "mtime-sort"]
 
 # Entries are "<name>\t<absolute path>": the name is what you fuzzy-match, the
 # path is what enter prints. ctrl-s cycles repos → vaults.
@@ -35,9 +35,8 @@ shell = "bash"
 display = "{split:\\t:0}"
 output = "{split:\\t:1}"
 
-# Two previews, ctrl-f cycles: commit graph (default), then onefetch. serie
-# itself cannot draw here -- it is a fullscreen TUI that paints the graph with
-# kitty images and has no print mode -- so ctrl-g (history) opens it.
+# Two previews, ctrl-f cycles: commit graph (default), then onefetch. ctrl-g
+# (history) opens the full log in lazygit.
 [preview]
 command = [
   '''
@@ -79,9 +78,9 @@ shell = "bash"
 mode = "fork"
 
 [actions.history]
-description = "Browse the commit graph in serie"
-# Fork: quitting serie (q) returns to the picker. /dev/tty for the same reason
-# as edit; serie also needs a real tty to detect kitty graphics.
-command = "cd '{split:\\t:1}' && [ -e .git ] && serie </dev/tty >/dev/tty"
+description = "Browse the commit log in lazygit"
+# Fork: quitting lazygit (q) returns to the picker. /dev/tty for the same
+# reason as edit.
+command = "cd '{split:\\t:1}' && [ -e .git ] && lazygit log </dev/tty >/dev/tty"
 shell = "bash"
 mode = "fork"

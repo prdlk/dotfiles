@@ -43,7 +43,6 @@ The `cargo` step runs `cargo install-update -a` (from `cargo-update`, which uses
 | `uv`, `typst` | their self-update would overwrite mise's installs; mise upgrades them (this also skips `uv tool upgrade`) |
 | `yazi` | `ya pkg upgrade` rewrites `dot_config/yazi/package.toml`; bump plugin revisions there instead |
 | `mise` (Omarchy) | `omarchy update` already runs `mise up` |
-| `hyprpm` | no Hyprland plugins are installed; `hyprpm update` only failed |
 | `hermes_agent` | `hermes update` stays manual on every host: goliath runs the Hermes gateway, and elsewhere `~/.local/bin/hermes` only proxies to it |
 | `system` (macOS) | see above |
 

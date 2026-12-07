@@ -19,6 +19,7 @@
 .config/yazi.toml
 .local/bin/dotup
 .config/bat/syntaxes/sublime-purescript-syntax
+.local/bin/mandible-pick
 {{- /* The Ghostty scripts moved to the Omarchy desktop layer, which writes them
 on Omarchy machines; elsewhere they are left over. */}}
 {{- if not (lookPath "omarchy") }}

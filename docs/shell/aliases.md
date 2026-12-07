@@ -39,7 +39,6 @@ Defined in fish, bash and zsh.
 | `e.v` | `yazi ~/.config/nvim/lua` |
 | `e.y` | `yazi ~/.config/yazi` |
 | `e.t` | `nvim ~/.config/tmux/tmux.conf` |
-| `hx` | `helix` |
 
 `e.f` opens the fish config in the chezmoi source; in symlink mode `~/.config/fish` files are symlinks into it, so both edit the same files. kitty, nvim and yazi are external checkouts in `~/.config`; `~/.config/tmux/tmux.conf` is a symlink into this repo.
 
@@ -59,7 +58,6 @@ Defined in fish, bash and zsh.
 | `gg` | `lazygit` |
 | `ff` | `exec fish` |
 | `npx` | `bunx` |
-| `sm` | `sudo micro` |
 | `sd` | `ssh prad@<lan-host>` (a machine on the local network) |
 | `oc` | `opencode` |
 | `lc` | `leetcode` |

@@ -88,16 +88,16 @@ Entries are `name<TAB>path`: tv shows and matches the name and prints the path. 
 
 **Preview.** Two commands; <kbd>ctrl-f</kbd> cycles. The default is the commit graph for git directories: `git log --graph --all`, newest 300 commits, as short hash, relative date, subject and refs. The second is `onefetch --no-art`. Non-git directories show `eza --tree --level 2` (falling back to `ls -la`) in both.
 
-[serie](https://github.com/lusingander/serie) cannot draw inside the preview pane: it is a fullscreen TUI that paints its graph with kitty images and has no print mode. <kbd>ctrl-g</kbd> opens it instead.
+<kbd>ctrl-g</kbd> opens the full history in `lazygit log`.
 
 | Key | Action |
 | --- | --- |
 | <kbd>enter</kbd> | Print the path. The `gho` function cds into it, clears, and runs `onefetch` in git repos |
 | <kbd>ctrl-e</kbd> | `edit`: `cd <path> && nvim .` on `/dev/tty` |
 | <kbd>ctrl-b</kbd> | `browse`: `cd <path> && gop` in fork mode, so tv stays open ([gop](../shell/scripts.md#gop)) |
-| <kbd>ctrl-g</kbd> | `history`: `serie` on `/dev/tty` in fork mode for git directories; <kbd>q</kbd> returns to the picker |
+| <kbd>ctrl-g</kbd> | `history`: `lazygit log` on `/dev/tty` in fork mode for git directories; quitting lazygit returns to the picker |
 
-**Needs:** `ghq`, `fd`, `git`, `serie`, `onefetch`, `mtime-sort`.
+**Needs:** `ghq`, `fd`, `git`, `lazygit`, `onefetch`, `mtime-sort`.
 
 ### git-files
 

@@ -129,6 +129,3 @@ unset _zsh_hl
 
 # atuin comes from the package manager (/usr/bin); see ~/.bashrc.
 command -v atuin >/dev/null 2>&1 && eval "$(atuin init zsh)"
-
-# LM Studio CLI (lms)
-[ -d "$HOME/.lmstudio/bin" ] && PATH="$PATH:$HOME/.lmstudio/bin"

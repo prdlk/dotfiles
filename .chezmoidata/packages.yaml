@@ -27,14 +27,10 @@ packages:
     - {arch: gnupg, brew: gnupg, apt: gnupg} # 40-gpg-import (the keys in ~/.gnupg)
     # shells tmux starts (the login shell) and their prompt and history
     - {arch: fish, brew: fish, apt: fish} # Ubuntu: ppa:fish-shell/release-4 (noble's archive has 3.7)
-    - {arch: zsh, apt: zsh} # macOS ships zsh
-    - {arch: zsh-syntax-highlighting, brew: zsh-syntax-highlighting, apt: zsh-syntax-highlighting} # sourced last in ~/.zshrc
     - {arch: starship, brew: starship, mise: starship}
     - {arch: atuin, brew: atuin, mise: atuin} # also the palette's Shell History
     - {arch: zoxide, brew: zoxide, apt: zoxide} # the shells' cd
     - {arch: eza, brew: eza, apt: eza} # the interactive `ls` alias; ghq-repos channel preview
-    - {arch: micro, brew: micro, apt: micro} # the `sm` alias
-    - {arch: helix} # the `hx` alias calls `helix`, Arch's name for it (Homebrew and mise install `hx`)
     # the editor and the multiplexer
     - {arch: neovim, brew: neovim, mise: "aqua:neovim/neovim"}
     - {arch: tmux, brew: tmux, mise: tmux} # noble's 3.4 rejects tmux.conf's extended-keys-format (3.5+); mise: static tmux/tmux-builds
@@ -57,17 +53,13 @@ packages:
     - {arch: mpv, brew: mpv, apt: mpv}
     - {arch: btop, brew: btop, apt: btop}
     - {arch: television, brew: television, mise: television}
-    - {arch: serie, brew: serie, mise: "aqua:lusingander/serie"} # television's ghq-repos channel
     - {arch: onefetch, brew: onefetch, mise: onefetch} # ghq-repos channel, ghg/gho
     - {arch: gum, brew: gum, mise: gum} # prompts in the shell scripts and the workmux palette
     # the rest of the tmux palette's items and scripts
-    - {arch: systemctl-tui, mise: "aqua:rgwood/systemctl-tui"} # Linux only: macOS has no systemd
-    - {arch: cloudflared, brew: cloudflared, mise: "aqua:cloudflare/cloudflared"} # ytunnel runs the tunnels with it
     - {arch: python, apt: python3} # atuin-pick; macOS: python3 from the Xcode CLT
     # git and the forges (gitconfig pagers, lazygit's keys, ghn/gtm)
     - {arch: github-cli, brew: gh, mise: gh}
     - {arch: git-delta, brew: git-delta, apt: git-delta}
-    - {arch: diffnav, brew: diffnav, mise: "aqua:dlvhdr/diffnav"}
     - {arch: gitea-cli, brew: gitea-cli} # `gt`; no apt package or mise spec, on Ubuntu use upstream's install script
     # chezmoi update's package upgrade (.chezmoiscripts/run_after_90-topgrade.sh)
     - {aur: topgrade, brew: topgrade, mise: topgrade}
@@ -83,12 +75,8 @@ packages:
       # topgrade's cargo step: `cargo install-update -a`, which uses binstall
       - cargo-binstall
       - cargo-update
-      # the palette's mandible and ytunnel items, tmux's prefix E
-      - mandible
-      - ytunnel
+      # tmux's prefix E
       - tmux-expose
-      # lazygit's livediff custom command
-      - livediff
     # global mise tools on every OS: `mise use -g <tool>`
     # (run_onchange_after_15-tools). Registry short names where mise has one
     # (`mise registry <tool>`), else a backend spec; written to
@@ -106,6 +94,3 @@ packages:
       - github:can1357/oh-my-pi
       # workmux: worktree + tmux session per agent (~/.config/workmux, prefix w)
       - workmux
-      # gitframe: the palette's gitframe item (release binaries: Linux x86_64,
-      # macOS arm64)
-      - github:hiroaqii/gitframe

@@ -36,4 +36,4 @@ On macOS, bash, zsh and fish put Homebrew on `PATH` (`brew shellenv`), and bash 
 
 ## Packages
 
-`.chezmoidata/packages.yaml` supplies the shell tooling through the OS package manager (pacman, Homebrew or apt; mise for Ubuntu tools apt lacks): `fish`, `zsh`, `zsh-syntax-highlighting`, `starship`, `atuin`, `zoxide`, `eza`, `micro`, `helix` (Arch), `fzf`, `fd`, `ripgrep`, `bat`, `jq`, `gum`, `yazi`, and `lazygit`. `suvadu` is used when present but not installed by this repo. See [chezmoi scripts](../chezmoi/scripts.md).
+`.chezmoidata/packages.yaml` supplies the shell tooling through the OS package manager (pacman, Homebrew or apt; mise for Ubuntu tools apt lacks): `fish`, `starship`, `atuin`, `zoxide`, `eza`, `fzf`, `fd`, `ripgrep`, `bat`, `jq`, `gum`, `yazi`, and `lazygit`. zsh is not installed by this repo; `~/.zshrc` serves macOS's zsh or one installed by hand. `suvadu` is used when present but not installed by this repo. See [chezmoi scripts](../chezmoi/scripts.md).

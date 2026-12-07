@@ -12,7 +12,6 @@ aliases:
       - { name: "e.v", cmd: "yazi ~/.config/nvim/lua" }
       - { name: "e.y", cmd: "yazi ~/.config/yazi" }
       - { name: "e.t", cmd: "nvim ~/.config/tmux/tmux.conf" }
-      - { name: "hx", cmd: "helix" }
   - section: "Quick directory jumps"
     items:
       - { name: "cdc", cmd: "cd ~/.config && yazi" }
@@ -24,7 +23,6 @@ aliases:
       - { name: "gg", cmd: "lazygit" }
       - { name: "ff", cmd: "exec fish" }
       - { name: "npx", cmd: "bunx" }
-      - { name: "sm", cmd: "sudo micro" }
       - { name: "sd", cmd: "ssh prad@192.168.1.68" }
       - { name: "oc", cmd: "opencode" }
       - { name: "lc", cmd: "leetcode" }

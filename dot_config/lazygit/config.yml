@@ -500,10 +500,6 @@ customCommands:
     context: "files"
     command: "git {{if .SelectedFile.HasUnstagedChanges}} add {{else}} reset {{end}} {{.SelectedFile.Name | quote}}"
     description: "Toggle file staged"
-  - key: "L"
-    context: "files"
-    command: "livediff"
-    output: terminal
   - key: "<c-d>"
     context: "files"
     command: "gh dash"

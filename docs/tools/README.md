@@ -10,7 +10,7 @@ Packages come from `.chezmoidata/packages.yaml` and are installed by `run_onchan
 
 | Page | Tool | Source in repo | Theme |
 | --- | --- | --- | --- |
-| [Git](git.md) | git, delta, diffnav, git-split-diffs | `dot_gitconfig.tmpl` | delta colors hand-tuned (dark) |
+| [Git](git.md) | git, delta, git-split-diffs | `dot_gitconfig.tmpl` | delta colors hand-tuned (dark) |
 | [GitHub CLI](github-cli.md) | gh, gh extensions, gh-dash | `dot_config/gh/`, `dot_config/gh-dash/` | gh-dash defaults |
 | [Neovim](neovim.md) | nvim (AstroNvim) | external repo via `.chezmoiexternal.toml` | managed in the nvim repo |
 | [Yazi](yazi.md) | yazi file manager | `dot_config/yazi/` | yazi's built-in theme (cyberdream, cherry-blossom, ii-auto flavors shipped, none selected) |
@@ -35,7 +35,7 @@ These packages are declared in `.chezmoidata/packages.yaml` but have no config f
 
 | Tool | Role | Wired in |
 | --- | --- | --- |
-| `fzf` | Fuzzy finder | `FZF_DEFAULT_OPTS` in `dot_config/fish/conf.d/10-env.fish` (rounded border, cyberdream colors: highlight `#5ef1ff`, pointer `#ffaecf`, marker `#5eff6c`). Used by `~/.local/bin` scripts (`gtm`, `mandible-pick`), the desktop layer's `cp-appid`, and as `fuzzy_cmd` of the yazi bunny plugin. The shell pickers (`gho`, `pj`, <kbd>ctrl-e</kbd>) use [television](television.md). |
+| `fzf` | Fuzzy finder | `FZF_DEFAULT_OPTS` in `dot_config/fish/conf.d/10-env.fish` (rounded border, cyberdream colors: highlight `#5ef1ff`, pointer `#ffaecf`, marker `#5eff6c`). Used by `~/.local/bin` scripts (`gtm`), the desktop layer's `cp-appid`, and as `fuzzy_cmd` of the yazi bunny plugin. The shell pickers (`gho`, `pj`, <kbd>ctrl-e</kbd>) use [television](television.md). |
 | `fd` | File finder | `cp-appid` (desktop layer). |
 | `ripgrep` | Content search | `cp-appid` (desktop layer), Neovim. |
 | `zoxide` | Frecency `cd` | `zoxide init fish` in `conf.d/40-tools.fish`; the `cd` function in fish/bash/zsh falls back to `zoxide query` when the argument is not a directory, and `ghg-clone` registers new clones. |
@@ -44,10 +44,10 @@ These packages are declared in `.chezmoidata/packages.yaml` but have no config f
 | `gum` | Shell prompts and pickers | `ghn` (host and org pickers), `gtm`, `ai`, fish's pnpm helpers. |
 | `unzip` | Archive extraction | Mason (Neovim) unpacks language servers with it. |
 | `ttf-victor-mono-nerd` / `font-victor-mono-nerd-font` | Nerd Font | Terminal font. See [Terminal](../terminal/README.md). |
-| `mandible`, `tmux-expose`, `livediff`, `cargo-binstall`, `cargo-update` | Declared under `packages.shared.cargo` | Installed by [`15-tools`](../chezmoi/scripts.md#15-tools) with `cargo binstall` (prebuilt binaries where available), after rustup and cargo-binstall when missing; topgrade's cargo step upgrades them (`cargo install-update -a`). `mandible` backs the tmux-palette "mandible" item via `~/.local/bin/mandible-pick`; `tmux-expose` is the session exposé on tmux `prefix E`; `livediff` is lazygit's livediff command. |
-| `systemctl-tui`, `cloudflared`, `ytunnel`, `gitframe`, `python` | tmux palette items and scripts | [tmux palette](../terminal/tmux.md#command-palette) items **systemctl-tui** (Linux only; not installed on macOS), **ytunnel** (cargo crate; runs its tunnels with `cloudflared`), **gitframe** (mise `github:hiroaqii/gitframe`), and `atuin-pick` (`python` on Arch, `python3` on Ubuntu). See [packages.yaml](../chezmoi/data.md#packagesyaml). |
+| `tmux-expose`, `cargo-binstall`, `cargo-update` | Declared under `packages.shared.cargo` | Installed by [`15-tools`](../chezmoi/scripts.md#15-tools) with `cargo binstall` (prebuilt binaries where available), after rustup and cargo-binstall when missing; topgrade's cargo step upgrades them (`cargo install-update -a`). `tmux-expose` is the session exposé on tmux `prefix E`. |
+| `python` | tmux palette scripts | [tmux palette](../terminal/tmux.md#command-palette) script `atuin-pick` (`python` on Arch, `python3` on Ubuntu). See [packages.yaml](../chezmoi/data.md#packagesyaml). |
 
 Tools with their own pages in other sections: [fish](../shell/fish.md), [starship](../shell/starship.md), and [atuin](../shell/atuin.md) under Shell; [tmux](../terminal/tmux.md) under Terminal. The terminals ([kitty](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/kitty.md), [Ghostty](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/ghostty.md)) are in the desktop layer.
 
 > [!NOTE]
-> Everything the configs here call is installed, including `eza` (the `ls` alias), `micro` (`sm`), `helix` (`hx`, Arch only), `zsh-syntax-highlighting`, yazi's preview backends and opener (`ffmpeg`, `7zip`, `poppler`, `resvg`, `imagemagick` where the OS has v7, `mpv`), and lazygit's `livediff` (a cargo crate, skipped by a `slim` install). One is not: `leaf` (a yazi opener); install it by hand if wanted. Optional television channels (docker, cargo, brew, …) need their tool too. See [Packages](../chezmoi/data.md#packagesyaml).
+> Everything the configs here call is installed, including `eza` (the `ls` alias), yazi's preview backends and opener (`ffmpeg`, `7zip`, `poppler`, `resvg`, `imagemagick` where the OS has v7, `mpv`), and `onefetch` (the ghq-repos channel). One is not: `leaf` (a yazi opener); install it by hand if wanted. Optional television channels (docker, cargo, brew, …) need their tool too. See [Packages](../chezmoi/data.md#packagesyaml).

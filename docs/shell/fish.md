@@ -45,7 +45,6 @@ Runs for every shell, including non-interactive ones, so scripts get the same `P
 | `~/.bun/bin`, `~/.cache/.bun/bin`, `~/.local/share/go/bin` | prepended |
 | `~/.local/share/android-sdk/platform-tools`, `cmdline-tools/latest/bin`, `emulator` | prepended (ahead of the legacy AUR `/opt/android-sdk/tools`) |
 | `$PNPM_HOME/bin` | prepended; `PNPM_HOME=~/.local/share/pnpm` |
-| `~/.lmstudio/bin` | appended (LM Studio CLI) |
 
 `~/.cargo/bin` comes from `rustup.fish`. `40-tools.fish` activates mise only when `mise` is on `PATH`.
 

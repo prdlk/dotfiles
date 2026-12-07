@@ -59,7 +59,7 @@ Moving one back in is the reverse: copy the tracked files into `dot_config/<app>
 
 ## Packages: everything the configs call
 
-`.chezmoidata/packages.yaml` is the install manifest: every tool this repo configures, and everything its configs call from aliases, key bindings, palette items and openers (yazi's previewers and `mpv`, `eza` for `ls`, `micro`, `helix`, `zsh-syntax-highlighting`, …), plus what the install scripts themselves use. Everything in it is installed by `chezmoi apply`, except that `chezmoi init`'s Install choice `slim` (servers) skips `packages.shared.cargo`; there is no per-package picker. When a config starts calling a new binary, declare it in the same change. Optional extras a config only offers (television channels for docker, cargo, brew, …) are not listed. Terminals and desktop apps belong to the desktop layer's manifest.
+`.chezmoidata/packages.yaml` is the install manifest: every tool this repo configures, and everything its configs call from aliases, key bindings, palette items and openers (yazi's previewers and `mpv`, `eza` for `ls`, …), plus what the install scripts themselves use. Everything in it is installed by `chezmoi apply`, except that `chezmoi init`'s Install choice `slim` (servers) skips `packages.shared.cargo`; there is no per-package picker. When a config starts calling a new binary, declare it in the same change. Optional extras a config only offers (television channels for docker, cargo, brew, …) are not listed. Terminals and desktop apps belong to the desktop layer's manifest.
 
 `packages.tools` has one entry per package, saying how each OS gets it (`10-packages`).
 

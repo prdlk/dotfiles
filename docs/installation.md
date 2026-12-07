@@ -88,7 +88,7 @@ There are no machine roles. The OS decides, through the [`os-family` template](c
 | Font cache | pacman's fontconfig hook | n/a | `fc-cache` after the download |
 | Omarchy desktop layer | Applied when `omarchy` is on `PATH` | Not applied | Not applied |
 
-Known gaps: the `cpy`/`pst` aliases use `wl-copy`/`wl-paste` (Wayland); lazygit's link opener is Omarchy-specific; `helix` is installed on Arch only. The terminals (Ghostty, kitty) come with the [desktop layer](#omarchy-desktop-layer), not these dotfiles.
+Known gaps: the `cpy`/`pst` aliases use `wl-copy`/`wl-paste` (Wayland) and lazygit's link opener is Omarchy-specific. The terminals (Ghostty, kitty) come with the [desktop layer](#omarchy-desktop-layer), not these dotfiles.
 
 ## First apply
 

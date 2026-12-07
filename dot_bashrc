@@ -84,6 +84,3 @@ command -v tv >/dev/null 2>&1 && eval "$(tv init bash)"
 # standalone install there shadowed it on PATH and its older schema rejected
 # the history DB the newer daemon had migrated.
 command -v atuin >/dev/null 2>&1 && eval "$(atuin init bash)"
-
-# LM Studio CLI (lms)
-[ -d "$HOME/.lmstudio/bin" ] && PATH="$PATH:$HOME/.lmstudio/bin"

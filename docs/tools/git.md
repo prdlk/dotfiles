@@ -2,14 +2,14 @@
 
 Global git config with templated identity, three diff pagers, an nvim difftool, and gh/gt credential helpers.
 
-Git's global config is a single chezmoi template. It sets the commit identity from chezmoi data, routes diffs through diffnav and git-split-diffs, styles delta for the tools that call it, and delegates HTTPS credentials to `gh` and `gt`.
+Git's global config is a single chezmoi template. It sets the commit identity from chezmoi data, pages diffs through delta and git-split-diffs, styles delta, and delegates HTTPS credentials to `gh` and `gt`.
 
 | | |
 | --- | --- |
 | Source | `dot_gitconfig.tmpl` |
 | Target | `~/.gitconfig` |
 | Type | Template (rendered, so it is written as a regular file, not a symlink) |
-| Packages | `git`, `git-delta`, `diffnav` (pacman) |
+| Packages | `git`, `git-delta` |
 
 > [!WARNING]
 > `git-split-diffs` (the `core.pager`) is not declared in `packages.yaml`; install it separately.
@@ -32,7 +32,7 @@ Three pagers are configured, each for a different path:
 
 | Setting | Value | Applies to |
 | --- | --- | --- |
-| `pager.diff` | `diffnav` | `git diff`: file-tree diff viewer built on delta |
+| `pager.diff` | `delta` | `git diff`: side-by-side, syntax-highlighted diff |
 | `core.pager` | `git-split-diffs --color`, piped into `less -+LFX` | Every other paged command (`git log -p`, `git show`, ...) |
 | `[split-diffs] min-line-width` | `40` | git-split-diffs side-by-side threshold |
 | `[split-diffs] theme-name` | `dark` | git-split-diffs theme |
@@ -41,7 +41,7 @@ Three pagers are configured, each for a different path:
 
 ### delta styling
 
-The `[delta]` section is not a pager setting; delta reads it whenever it runs. Here that means diffnav and [lazygit](lazygit.md). Layout lives in `[delta]`. Colors live in two features: `features = dark` makes `[delta "dark"]` the default, and `--features=light` on the command line selects `[delta "light"]` instead. On Omarchy, lazygit passes `--features=<theme mode>`, so diffs follow the theme there. diffnav always gets `dark`.
+The `[delta]` section is not a pager setting; delta reads it whenever it runs. Here that means `git diff` and [lazygit](lazygit.md). Layout lives in `[delta]`. Colors live in two features: `features = dark` makes `[delta "dark"]` the default, and `--features=light` on the command line selects `[delta "light"]` instead. On Omarchy, lazygit passes `--features=<theme mode>`, so diffs follow the theme there. `git diff` always gets `dark`.
 
 | `[delta]` option | Value |
 | --- | --- |
