@@ -93,7 +93,7 @@
   {
     "icon": "󱂬",
     "title": "Sessions",
-    "description": "sessions, windows, zoxide: switch, create, rename, kill",
+    "description": "running sessions; type a name for a new one (ghq, zoxide, ssh host)",
     "category": "Sessions",
     "shortcut": "Ctrl+Shift+O",
     "aliases": ["sx"],

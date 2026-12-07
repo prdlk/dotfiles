@@ -1,13 +1,14 @@
 {
   "title": "Sessions",
   "command": "~/.local/bin/tmux-sessions",
-  "grouped": true,
+  "grouped": false,
   "emptyText": "No sessions",
+  "complete": "~/.local/bin/tmux-sessions --complete",
   "query": {
     "icon": "󰿄",
     "category": "New",
     "title": "{}",
-    "description": "switch to, or new session in its zoxide match",
+    "description": "switch to session {}, or new session in its ghq repo or zoxide dir, or ssh to host {}",
     "action": { "shell": "~/.local/bin/tmux-sessions --new {}" }
   }
 }
