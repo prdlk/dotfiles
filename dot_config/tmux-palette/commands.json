@@ -37,12 +37,12 @@
   },
   {
     "icon": "",
-    "title": "television",
-    "description": "tv channel picker in a new window",
+    "title": "Pickers",
+    "description": "fzf pickers (repos, files, agents, Obsidian, …) in a new window",
     "category": "Tools",
-    "aliases": ["tv"],
+    "aliases": ["pick", "fzf"],
     "action": {
-      "tmux": "new-window -c '#{pane_current_path}' 'exec tv channels'"
+      "tmux": "new-window -c '#{pane_current_path}' 'PICK_HEIGHT=100% exec pick'"
     }
   },
   {
