@@ -1,10 +1,9 @@
 packages:
   # Every tool this repo configures (tmux and its palette, Neovim, the
-  # shells, yazi, television, atuin, lazygit, …), everything those configs
-  # call from aliases, key bindings, palette items and openers, plus what the
+  # shells, yazi, fzf, atuin, lazygit, …), everything those configs call
+  # from aliases, key bindings, palette items and openers, plus what the
   # install scripts themselves use. Everything here is installed by
-  # `chezmoi apply`; there is no picker. Optional extras a config only offers
-  # (television channels for docker, cargo, brew, …) are not listed.
+  # `chezmoi apply`; there is no picker.
   #
   # One entry per package: how each OS installs it
   # (.chezmoiscripts/run_onchange_before_10-packages.sh.tmpl, and
@@ -38,9 +37,9 @@ packages:
     # Neovim's pickers, Mason and its TUI terminals; tmux's bindings and palette
     - {arch: ripgrep, brew: ripgrep, apt: ripgrep}
     - {arch: fd, brew: fd, mise: fd} # apt installs it as `fdfind`
-    - {arch: fzf, brew: fzf, mise: fzf} # apt 0.44 predates `fzf --fish` / `--tmux`
+    - {arch: fzf, brew: fzf, mise: fzf} # pick needs 0.60+ (--accept-nth); apt's 0.44 predates it
     - {arch: unzip, apt: unzip} # Mason; macOS ships unzip
-    - {arch: bat, brew: bat, mise: bat} # television previews; apt installs it as `batcat`
+    - {arch: bat, brew: bat, mise: bat} # pick previews; apt installs it as `batcat`
     - {arch: lazygit, brew: lazygit, mise: lazygit}
     - {arch: lazydocker, brew: lazydocker, mise: lazydocker}
     - {arch: yazi, brew: yazi, mise: yazi}
@@ -52,8 +51,7 @@ packages:
     - {arch: imagemagick, brew: imagemagick} # yazi calls `magick` (ImageMagick 7); noble ships 6
     - {arch: mpv, brew: mpv, apt: mpv}
     - {arch: btop, brew: btop, apt: btop}
-    - {arch: television, brew: television, mise: television}
-    - {arch: onefetch, brew: onefetch, mise: onefetch} # ghq-repos channel, ghg/gho
+    - {arch: onefetch, brew: onefetch, mise: onefetch} # pick ghq-repos, ghg/gho
     - {arch: gum, brew: gum, mise: gum} # prompts in the shell scripts and the workmux palette
     # the rest of the tmux palette's items and scripts
     - {arch: python, apt: python3} # atuin-pick; macOS: python3 from the Xcode CLT
@@ -82,11 +80,11 @@ packages:
     # (`mise registry <tool>`), else a backend spec; written to
     # ~/.config/mise/config.toml under the same key.
     mise:
-      # television's ghq-repos channel and nvim's project picker
+      # pick ghq-repos (gho) and nvim's project picker
       - ghq
       # tmux-palette-plugin runs on bun
       - bun
-      # Neovim's mermaid validator; npx for the skills sync (25-skills)
+      # Neovim's mermaid validator; npx for skills-sync (the agent skills)
       - node
       # pj / pj-palette (prefix t): Python project tasks run through uv
       - uv

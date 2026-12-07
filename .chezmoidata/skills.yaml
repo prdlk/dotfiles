@@ -1,8 +1,11 @@
 # Agent skills come from one place: github.com/prdlk/skills, installed whole by
-# the Skills CLI. .chezmoiscripts/run_onchange_after_25-skills.sh.tmpl re-runs
-# whenever this file changes: it installs every skill in the source
-# (`skills add <source> -g -y -a <agents> --skill '*'`), then removes any
-# CLI-installed skill whose recorded source is something else.
+# the Skills CLI through ~/.local/bin/skills-sync
+# (dot_local/bin/executable_skills-sync.tmpl). `chezmoi apply` runs it
+# (.chezmoiscripts/run_onchange_after_25-skills.sh.tmpl) whenever this file or
+# the script changes, and topgrade runs `skills-sync --pull` on every upgrade:
+# it installs every skill in the source (`skills add <source> -g -y -a <agents>
+# --skill '*'`), then removes any CLI-installed skill whose recorded source is
+# something else.
 #
 # source: anything `skills add` accepts. Pin a ref with a tree URL
 #   (https://github.com/prdlk/skills/tree/<ref>).
