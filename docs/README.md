@@ -1,63 +1,57 @@
-# dotfiles
+# dotfiles documentation
 
-prdlk's cross-platform developer environment for Arch, macOS and Ubuntu, managed with chezmoi. On [Omarchy](https://omarchy.org) machines (Arch Linux + Hyprland) the desktop layer from [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop) is installed separately on top. One command installs chezmoi and applies the whole setup.
+prdlk's developer environment for Arch, macOS and Ubuntu, managed with [chezmoi](https://chezmoi.io): shells, editors, tmux and TUI tools. On [Omarchy](https://omarchy.org), a separate desktop layer ([env/omarchy-desktop](https://prad.codes/env/omarchy-desktop)) adds the desktop.
 
 ```sh
-sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply https://github.com/prdlk/dotfiles.git
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/prdlk/dotfiles/main/install.sh)"
 ```
 
-That command installs chezmoi, clones [prdlk/dotfiles](https://github.com/prdlk/dotfiles), asks for the master password (decrypts the age key), installs the packages tmux, Neovim and the shells need with the OS package manager, and applies every config. See [Installation](installation.md) for prerequisites and the options.
+The documentation has four parts. Select the part for your need.
 
-## Table of contents
+## Tutorials: learn by doing
 
-- [Installation](installation.md): prerequisites per OS, the one-liner, the age key, what differs per OS, the Omarchy desktop layer, and updating.
-- [How it works](chezmoi/README.md): chezmoi layout, the OS-family template, symlink mode, age encryption, package manifests, apply scripts, and externals.
-  - [Overview](chezmoi/README.md)
-  - [Configuration](chezmoi/config.md)
-  - [Data files](chezmoi/data.md)
-  - [Scripts](chezmoi/scripts.md)
-  - [Externals and ignore rules](chezmoi/externals-and-ignore.md)
-- [Shell](shell/README.md): fish, bash, and zsh with shared aliases, starship, atuin, and the `~/.local/bin` scripts.
-  - [Overview](shell/README.md)
-  - [fish](shell/fish.md)
-  - [bash and zsh](shell/bash-zsh.md)
-  - [Aliases](shell/aliases.md)
-  - [Scripts](shell/scripts.md)
-  - [Starship](shell/starship.md)
-  - [Atuin](shell/atuin.md)
-- [Terminal](terminal/README.md): tmux. The terminals (kitty, Ghostty) are in the [desktop layer](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/README.md).
-  - [Overview](terminal/README.md)
-  - [tmux](terminal/tmux.md)
-- [Tools](tools/README.md): git, gh and gh-dash, neovim, yazi, lazygit, lazydocker, bat, topgrade, and more.
-  - [Overview](tools/README.md)
-  - [Git](tools/git.md)
-  - [GitHub CLI](tools/github-cli.md)
-  - [Neovim](tools/neovim.md)
-  - [Yazi](tools/yazi.md)
-  - [lazygit](tools/lazygit.md)
-  - [lazydocker](tools/lazydocker.md)
-  - [bat](tools/bat.md)
-  - [television](tools/television.md)
-  - [Topgrade](tools/topgrade.md)
-  - [LeetCode](tools/leetcode.md)
-- [AI agents](ai/README.md): Claude Code, omp, and the shared agent skill library.
-  - [Overview](ai/README.md)
-  - [Skills](ai/skills.md)
+- [Set up a new machine](tutorials/set-up-a-machine.md): from nothing to a working environment.
+- [Make a first change](tutorials/make-a-first-change.md): edit a symlinked file and a template.
 
-The Omarchy desktop layer (Hyprland, Waybar, fonts and default apps, the `omarchy-*` scripts, free-router) is documented in the [env/omarchy-desktop docs](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/README.md).
+## How-to guides: do a task
 
-## What differs per OS
+- [Install in other ways](how-to/install-variants.md): no terminal, servers, SSH clone, dry run, container test, the Omarchy desktop layer.
+- [Update a machine](how-to/update-machines.md): `update`, `chezmoi update`, apply only, `dotsync`.
+- [Change a config](how-to/change-a-config.md): plain files, templates, private files, new files, scripts, removal.
+- [Add a package](how-to/add-a-package.md)
+- [Add an alias](how-to/add-an-alias.md)
+- [Manage secrets](how-to/manage-secrets.md): encrypted files, the master password, the GPG key.
+- [Work with externals](how-to/work-with-externals.md): edit, pull, move a config out or back in.
+- [Add or remove an agent skill](how-to/add-an-agent-skill.md)
+- [Customize tmux](how-to/customize-tmux.md): palette items, key bindings, tab icons.
+- [Fix common problems](how-to/troubleshoot.md)
 
-There are no machine roles. The first apply asks for the master password; the OS decides the rest.
+## Reference: look up facts
 
-| OS | Packages | Desktop layer |
+| Setup | Shell | Tools |
 | --- | --- | --- |
-| Arch / Omarchy | pacman and AUR | Applied when `omarchy` is on `PATH` |
-| macOS | Homebrew formulae and casks | None |
-| Ubuntu | apt, with mise for tools apt lacks | None |
+| [install.sh and chezmoi init](reference/init.md) | [fish](reference/fish.md) | [tmux](reference/tmux.md) |
+| [Platforms](reference/platforms.md) | [bash and zsh](reference/bash-zsh.md) | [pick](reference/pick.md) |
+| [Source layout](reference/source-layout.md) | [Aliases](reference/aliases.md) | [git](reference/git.md) |
+| [Data files](reference/data.md) | [Shell key bindings](reference/keybindings.md) | [GitHub CLI](reference/github-cli.md) |
+| [chezmoi scripts](reference/chezmoi-scripts.md) | [Scripts](reference/scripts.md) | [lazygit](reference/lazygit.md) |
+| [Externals](reference/externals.md) | [Starship](reference/starship.md) | [yazi](reference/yazi.md) |
+| [Theme](reference/theme.md) | [atuin](reference/atuin.md) | [topgrade](reference/topgrade.md) |
+| | | [workmux](reference/workmux.md) |
+| | | [SSH and GPG](reference/ssh-and-gpg.md) |
+| | | [Other tools](reference/tools.md): bat, lazydocker, Neovim, LeetCode |
 
-See [Installation](installation.md#what-differs-per-os) and [Configuration](chezmoi/config.md#os-family).
+## Explanation: understand the design
 
-## Theme
+- [About the layers](explanation/layers.md): dotfiles, Umbriel and the Omarchy desktop.
+- [About init, apply and update](explanation/updates.md)
+- [About symlink mode](explanation/symlink-mode.md)
+- [About externals](explanation/externals-model.md)
+- [About secrets](explanation/secrets.md)
+- [About packages and platforms](explanation/packages-and-platforms.md)
+- [About the shells](explanation/shells.md)
+- [About the pickers](explanation/pickers.md)
+- [About the tmux design](explanation/tmux.md)
+- [About agent skills](explanation/agent-skills.md)
 
-The terminal and agent palette is **cyberdream** ([cyberdream.nvim](https://github.com/scottmckendry/cyberdream.nvim); background `#16181a`, foreground `#ffffff`, accent `#5ea1ff`). Ghostty selects its `cyberdream` theme, tmux colors its tab bar, popups, and command palette with it, atuin selects `cyberdream`, television selects `cyberdream-transparent` (no background, so the terminal's shows through), lazygit and lazydocker use its border and selection colors, Starship selects its `cyberdream` palette, omp selects its `cyberdream` dark theme, and nvim and bat select it too (yazi ships a cyberdream flavor but uses its built-in theme); fish ships a cyberdream theme but does not select it. kitty takes its colors from the active Omarchy theme on Omarchy machines (also cyberdream). The CherryBlossom variants stay shipped but unselected for ghostty, atuin, television, yazi, and omp, as do the koda and ii-auto variants for ghostty, kitty, and yazi. The font is **Victor Mono Nerd Font**.
+The desktop layer has [its own documentation](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/README.md).

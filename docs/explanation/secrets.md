@@ -1,0 +1,30 @@
+# About secrets
+
+The repo is public, but it holds secrets: the ssh config and key pair, `secrets.fish` with API keys, and the GPG secret keys. This page tells how age encryption keeps them safe and how the master password fits in.
+
+## Two keys
+
+chezmoi encrypts each secret file to one age public key, the **recipient**. The recipient is in `.chezmoi.toml.tmpl` and can be public. Only the private key, the **identity**, can decrypt the files.
+
+The identity must get to every machine. A manual copy is easy to forget. So the repo contains the identity too, as `key.txt.age`, encrypted with a passphrase: the **master password**. `chezmoi init` asks for the password and writes the identity to `~/.config/chezmoi/key.txt`. Nothing moves between machines by hand.
+
+The cost: the master password is the only protection of every secret in a public repo. Use a long password.
+
+## Machines without the password
+
+A server does not need the ssh key or the API keys. At `chezmoi init`, press Enter instead of the password. Then `.chezmoiignore.tmpl` ignores every `encrypted_` file. The apply does not try to decrypt them, so it does not fail. A later `chezmoi init` asks again.
+
+A key from another setup is a special case. It exists, but it cannot decrypt the files, and the apply fails with `incorrect identity for recipient block`. So init compares the public key of the identity with the recipient. If they differ, init moves the key to `key.txt.stale` and asks for the password.
+
+## Why age, and why the built-in age
+
+chezmoi supports age and gpg. age has small keys, no keyring and a passphrase mode. `age.useBuiltin = true` uses the age code inside chezmoi, so a new machine needs no `age` binary before the first apply.
+
+## The GPG key
+
+GPG keeps a secret key as one file per keygrip in `~/.gnupg/private-keys-v1.d`. Only those files are secret. The public key, user ID and signatures are in the keyring, which gpg builds itself. So the repo encrypts the `.key` files with age, and [40-gpg-import](../reference/chezmoi-scripts.md#40-gpg-import) imports the public key and sets ultimate trust. The `.key` files have no passphrase; age protects them in the repo.
+
+## Related
+
+- [Master password](../reference/init.md#master-password): exact messages and behavior.
+- [Manage secrets](../how-to/manage-secrets.md): add, edit or rotate secrets.

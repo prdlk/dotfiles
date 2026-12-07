@@ -10,7 +10,7 @@ The Omarchy desktop layer (Hyprland, Waybar, uwsm, vicinae, fontconfig, mimeapps
 
 ## The three commands
 
-- `chezmoi init` sets up a machine: clones this repo and asks every question up front (master password, Install `full`/`slim`, replace configs in the way of an external), writing `~/.config/chezmoi/chezmoi.toml`. `chezmoi init --apply` does both.
+- `chezmoi init` sets up a machine: clones this repo and asks every question up front (master password, Install `full`/`slim`, replace configs in the way of an external), writing `~/.config/chezmoi/chezmoi.toml`; its last step makes fish the login shell (installs fish if missing, `chsh`; silent when already done). `chezmoi init --apply` does both. On a machine without chezmoi, the repo-root `install.sh` installs chezmoi into `~/.local/bin`, then runs `chezmoi init --apply` (`docs/reference/init.md`).
 - `chezmoi apply` installs the tools (`10-packages`, `15-tools`, `20-gh-extensions`, `25-skills`, `35-yazi-plugins`, …) and links the configs; it clones missing externals but never pulls them and never upgrades packages.
 - `chezmoi update` pulls this repo, applies, syncs every external (`05-externals`) and starts topgrade last in a tmux window of its own (`90-topgrade` → `~/.local/bin/topgrade-window`, config `dot_config/topgrade.toml.tmpl`), returning at once.
 - `update` (`dot_local/bin/executable_update`) is the machine-wide one: every chezmoi layer (`chezmoi`, then each `~/.local/bin/chezmoi-*` wrapper), then topgrade once (it sets `UPDATE_DEFER_TOPGRADE=1` so `90-topgrade` skips), then reloads tmux and Ghostty. `update --apply` applies every layer without pulling or upgrading.
@@ -19,7 +19,7 @@ Config lives in two places. Check which one before editing.
 
 ## 1. Local (this repo)
 
-`dot_*` trees committed here. Edit in place, commit here. Docs for each tool are in `docs/`; update the matching page (`docs/**/*.md`) when behavior changes.
+`dot_*` trees committed here. Edit in place, commit here. Docs are in `docs/`, split by the Diataxis types: `docs/tutorials/`, `docs/how-to/` (task recipes), `docs/reference/` (facts: one page per tool, script set and data file) and `docs/explanation/` (design), routed from `docs/README.md`. When behavior changes, update the matching `docs/reference/` page, and the how-to or explanation page that covers it; keep each fact in one place.
 
 - Never edit a rendered copy of a `.tmpl`; edit the `.tmpl` and run `chezmoi apply <path>`.
 - Scripts: `.chezmoiscripts/run_*`. Data: `.chezmoidata/*.yaml` (packages, aliases, skills).
@@ -39,7 +39,7 @@ Config lives in two places. Check which one before editing.
 |`~/.config/tmux/plugins/treemux`|prdlk/treemux|`.chezmoiexternal.toml` (fork tmux.conf relies on)|
 |`~/.config/tmux/plugins/tmux-palette-plugin`|prdlk/tmux-palette-plugin|`.chezmoiexternal.toml` (fork)|
 
-These stay on their GitHub URLs; they are separate repos, not part of this one. tmux (`dot_config/tmux`), tmux-palette (`dot_config/tmux-palette`) and television (`dot_config/television`) are local files here, not externals. kitty and Ghostty live in the desktop layer.
+These stay on their GitHub URLs; they are separate repos, not part of this one. tmux (`dot_config/tmux`) and tmux-palette (`dot_config/tmux-palette`) are local files here, not externals. kitty and Ghostty live in the desktop layer.
 
 Editing: `cd ~/.config/<app>` (the live checkout), edit, commit, push there. Nothing to commit in this repo. Do not `chezmoi add` these paths.
 
@@ -53,13 +53,13 @@ Pulling a remote change: `chezmoi update` (all externals), or `git pull` in the 
 2. Add `.chezmoiexternals/<app>.toml` copying `omp.toml` (no `refreshPeriod`); a private repo also goes in `privateExternals` in `.chezmoidata/externals.yaml`.
 3. `git rm -r dot_config/<app>`; drop any `<app>`-specific lines from `.chezmoiignore.tmpl` / `.gitignore`.
 4. `mv ~/.config/<app> /tmp/bak && chezmoi apply --force ~/.config/<app>`; diff against the repo, then delete the backup.
-5. Update `docs/` (the tool's page, `docs/terminal/README.md` or sibling index, `docs/chezmoi/externals-and-ignore.md`) and any alias pointing at the old source path (`.chezmoidata/aliases.yaml`, which also renders fish's `20-aliases.fish.tmpl`; fish-only aliases are in that template).
+5. Update `docs/` (the tool's page in `docs/reference/`, `docs/reference/externals.md`, `docs/reference/source-layout.md`) and any alias pointing at the old source path (`.chezmoidata/aliases.yaml`, which also renders fish's `20-aliases.fish.tmpl`; fish-only aliases are in that template). The full procedure is `docs/how-to/work-with-externals.md`.
 
 Moving one back in is the reverse: copy the tracked files into `dot_config/<app>` (with `executable_` prefixes), `git rm` the `.toml`, move the checkout's `.git` aside, `chezmoi apply --force ~/.config/<app>`.
 
 ## Packages: everything the configs call
 
-`.chezmoidata/packages.yaml` is the install manifest: every tool this repo configures, and everything its configs call from aliases, key bindings, palette items and openers (yazi's previewers and `mpv`, `eza` for `ls`, …), plus what the install scripts themselves use. Everything in it is installed by `chezmoi apply`, except that `chezmoi init`'s Install choice `slim` (servers) skips `packages.shared.cargo`; there is no per-package picker. When a config starts calling a new binary, declare it in the same change. Optional extras a config only offers (television channels for docker, cargo, brew, …) are not listed. Terminals and desktop apps belong to the desktop layer's manifest.
+`.chezmoidata/packages.yaml` is the install manifest: every tool this repo configures, and everything its configs call from aliases, key bindings, palette items and openers (yazi's previewers and `mpv`, `eza` for `ls`, …), plus what the install scripts themselves use. Everything in it is installed by `chezmoi apply`, except that `chezmoi init`'s Install choice `slim` (servers) skips `packages.shared.cargo`; there is no per-package picker. When a config starts calling a new binary, declare it in the same change. Terminals and desktop apps belong to the desktop layer's manifest.
 
 `packages.tools` has one entry per package, saying how each OS gets it (`10-packages`).
 

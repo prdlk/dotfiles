@@ -1,0 +1,120 @@
+# chezmoi scripts
+
+Every `run_` script in `.chezmoiscripts/`. Scripts in that directory run as if they were at the source root, and they make no target directory.
+
+## Order
+
+`before_` scripts run before chezmoi writes files. `after_` scripts run after every file, symlink and external is in place. In a phase, chezmoi runs scripts in ASCII order of their names, so the number sets the order.
+
+| # | Script | Phase | Runs | Does |
+| --- | --- | --- | --- | --- |
+| 1 | [`run_before_05-externals.sh.tmpl`](#05-externals) | before | Every apply | Replaces externals that are in the way; pulls them under `chezmoi update` |
+| 2 | [`run_before_06-overrides.sh.tmpl`](#06-overrides) | before | Every apply | Moves aside local files that replaced a symlink |
+| 3 | [`run_onchange_before_10-packages.sh.tmpl`](#10-packages) | before | Package lists change | System packages |
+| — | Files, symlinks, externals | — | Every apply | Also removes the `.chezmoiremove` targets |
+| 4 | [`run_onchange_after_15-tools.sh.tmpl`](#15-tools) | after | Crate or mise lists change | mise (Ubuntu), rustup, cargo crates, mise tools |
+| 5 | [`run_onchange_after_20-gh-extensions.sh.tmpl`](#20-gh-extensions) | after | Extension list changes | gh extensions |
+| 6 | [`run_onchange_after_25-skills.sh.tmpl`](#25-skills) | after | sha256 of `.skills` (as JSON) or `dot_local/bin/executable_skills-sync.tmpl` changes | Agent skills |
+| 7 | [`run_onchange_after_30-bat-cache.sh.tmpl`](#30-bat-cache) | after | sha256 of `dot_config/bat/themes/cyberdream.tmTheme` or `dot_config/bat/config` changes | `bat cache --build` |
+| 8 | [`run_onchange_after_35-yazi-plugins.sh.tmpl`](#35-yazi-plugins) | after | sha256 of `dot_config/yazi/package.toml` changes | `ya pkg install` |
+| 9 | [`run_onchange_after_40-gpg-import.sh`](#40-gpg-import) | after | The public key in it changes | GPG public key and trust |
+| 10 | [`run_after_45-tmux-plugins.sh`](#45-tmux-plugins) | after | Every apply | Clones missing tmux plugins |
+| 11 | [`run_after_50-stale-links.sh.tmpl`](#50-stale-links) | after | Every apply | Removes dangling links |
+| 12 | [`run_after_90-topgrade.sh`](#90-topgrade) | after | `chezmoi update` only | Starts topgrade |
+
+General facts:
+
+- `20-gh-extensions` is a fish script. The other scripts use `#!/bin/sh` with `set -eu` (`25-skills` and `45-tmux-plugins` use `set -u`).
+- `40-gpg-import`, `45-tmux-plugins` and `90-topgrade` are not templates.
+- No script asks a question. `chezmoi init` asks everything ([Init](init.md)).
+- A `run_onchange_` script runs again when its rendered content changes. The package scripts render their lists, so a manifest edit is the trigger. Other scripts hold a checksum comment, for example `# package.toml hash: {{ include "dot_config/yazi/package.toml" | sha256sum }}`.
+- An `onchange` script that exits non-zero runs again on the next apply. One that exits 0 does not.
+- No script touches the Omarchy desktop layer.
+
+## 05-externals
+
+- With every target missing, empty or a checkout, the script only checks directories and exits 0.
+- For a target in the way (a non-empty directory without `.git`, a file or a symlink), it uses the init answer in `data.replace`:
+  - `true`: moves the target to `<target>.bak-<YYYYmmdd-HHMMSS>` and runs `git clone <url> <target>`. If the clone fails, it moves the original back and exits 1.
+  - `false`: the target is ignored, so the script does not check it.
+  - No answer: it lists the targets and exits 1. This stops the apply with a request to run `chezmoi init`.
+- Under `chezmoi update` (`CHEZMOI_COMMAND=update`), it runs `git pull <pull.args>` with `GIT_TERMINAL_PROMPT=0` in every checkout. See [Externals](externals.md#behavior-per-command).
+
+## 06-overrides
+
+A tool that rewrites its config can replace a symlink with a regular file. chezmoi would then ask before it overwrites the file. Before every apply, the script checks each plain repo file (no template, no `.age`, no attribute prefix) whose target is a regular file:
+
+- If the file equals the repo file, the script removes it. Otherwise it moves the file to `<file>.bak-<YYYYmmdd-HHMMSS>` and prints the path.
+- It makes the symlink again, as chezmoi writes it.
+
+It exits 0 without action when `git` is missing. On Omarchy it skips `~/.config/tmux-palette/theme.json`.
+
+## 10-packages
+
+Installs every `packages.tools` entry of [`packages.yaml`](data.md#packagesyaml) for the [OS family](platforms.md#os-family). It uses `sudo` unless it runs as root. It installs only what is missing:
+
+- It skips a name that is already a command on `PATH` (mise shims excluded). A copy from another source would collide with the package files.
+- It installs each list in one transaction. If that fails, it installs packages one at a time and lists the failures in `warning: not installed (files already on the system?): …`. The apply continues.
+
+| Family | Steps |
+| --- | --- |
+| `arch` | 1. `pacman -T` removes `arch` names that an installed package provides (`mise-bin` provides `mise`). 2. `pacman -S --needed --noconfirm` installs the rest. 3. The `aur` names go through the same `pacman -T` filter. 4. With AUR names left and no `yay` or `paru`, it bootstraps `yay`: from a sync repo if `pacman -Si yay` finds it, else it builds `yay-bin` with `makepkg -si` (not as root). 5. `yay -S --needed --noconfirm` (else `paru`). Without a helper, it prints `warning: no yay/paru and none could be bootstrapped — skipping AUR packages: …`. |
+| `darwin` | 1. Finds `brew` at `/opt/homebrew/bin/brew` or `/usr/local/bin/brew`, else runs Homebrew's official installer with `NONINTERACTIVE=1`. 2. Loads `brew shellenv`. 3. Installs missing `brew` formulae, then missing `cask` entries. It upgrades nothing. |
+| `debian` | 1. `apt-get update`, then `ca-certificates`, `curl`, `gnupg`, `software-properties-common`, `xz-utils`. 2. Adds `ppa:fish-shell/release-4` if no `fish-shell` source exists, then `apt-get update`. 3. `apt-get install -y` of every `apt` entry. 4. If `~/.local/share/fonts/VictorMonoNerdFont` is missing, downloads nerd-fonts `VictorMono.tar.xz` into it and runs `fc-cache -f`. Ubuntu `mise` entries come from [15-tools](#15-tools). |
+
+For any other OS it prints a warning and installs nothing.
+
+## 15-tools
+
+Installs tools that do not come from the OS package manager. It puts `~/.cargo/bin` and `~/.local/bin` first on `PATH`. A failed step stops the script, so the next apply tries again.
+
+| Step | Condition | Action |
+| --- | --- | --- |
+| Homebrew environment | macOS | `brew shellenv` |
+| mise | Ubuntu, no `mise` | `curl -fsSL https://mise.run \| sh` |
+| rustup | `packages.shared.cargo` not empty, no `cargo` | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh -s -- -y --no-modify-path` |
+| cargo-binstall | Not on `PATH` | From its release script `install-from-binstall-release.sh` |
+| cargo crates | Every OS | `cargo binstall --no-confirm --locked --disable-telemetry <crate>` for each crate not in `cargo install --list` |
+| mise tools | `mise` installed (else a warning) | `mise use -g` for each tool not in `mise ls --global --json`, then `mise install`. The list is `packages.shared.mise`, plus on Ubuntu the `mise` spec of each `packages.tools` entry without `apt`. A tool in the global config keeps its version. |
+| Old omp binary | `~/.local/bin/omp` is a regular file and `mise which omp` resolves | Deletes the file, because it is in front of the mise shims on `PATH` |
+
+`--no-modify-path`: the shell rc files already source `~/.cargo/env`.
+
+## 20-gh-extensions
+
+Installs each `packages.shared.gh_extensions` entry. fish runs it, so `PATH` and `GITHUB_TOKEN` are those of a fish session.
+
+- No `gh`: prints `warning: gh not installed — skipping extensions` and exits 0.
+- `gh auth status` fails: prints `warning: gh not authenticated — run 'gh auth login', then 'chezmoi apply' again` and exits 0.
+- Otherwise it runs `gh extension install <repo>` for each extension not in `gh extension list`. It exits 1 and lists failures, if any.
+
+> [!WARNING]
+> A skipped run exits 0, so a plain `chezmoi apply` does not run it again. See [Troubleshoot](../how-to/troubleshoot.md#gh-extensions-are-missing).
+
+## 25-skills
+
+Runs [`skills-sync`](scripts.md#skills-sync). A failed sync exits 1, so the next apply tries again.
+
+## 30-bat-cache
+
+Runs `bat cache --build`, which registers the cyberdream theme. It exits 0 if `bat` is missing.
+
+## 35-yazi-plugins
+
+Runs `ya pkg install`. It exits 0 if `ya` or `${XDG_CONFIG_HOME:-$HOME/.config}/yazi/package.toml` is missing. If the install fails, it deletes `${XDG_CACHE_HOME:-$HOME/.cache}/yazi/packages` and tries once more. Plugins go into `~/.config/yazi/plugins/`, which chezmoi does not manage (except the vendored `bunny.yazi`).
+
+## 40-gpg-import
+
+Holds the armored GPG public key. It runs `gpg --batch --import`, then sets ownertrust to ultimate (`<fingerprint>:6:` into `gpg --import-ownertrust`). It exits 0 without `gpg`. See [SSH and GPG](ssh-and-gpg.md#gpg).
+
+## 45-tmux-plugins
+
+Reads every `set -g @plugin '<owner>/<repo>[#branch]'` line of `${XDG_CONFIG_HOME:-~/.config}/tmux/tmux.conf`. For each plugin whose directory in `~/.config/tmux/plugins/` is missing, it runs `git clone --depth 1 --recursive --shallow-submodules` from `https://github.com/<owner>/<repo>` (or the full URL), on `#branch` if set. It exits 0 if `tmux.conf` is missing. It exits 1 and lists failed clones after it tries all plugins. tpm (`prefix U`) updates the plugins.
+
+## 50-stale-links
+
+chezmoi does not remove a target whose source is gone, so a symlink to a deleted file stays. After every apply, the script removes each dangling link into the source directory in the top level of `$HOME`, `~/.config`, `~/.local/bin` and `~/.ssh`. It prints `removed stale link <path>` and removes directories that become empty.
+
+## 90-topgrade
+
+Exits at once unless `CHEZMOI_COMMAND=update`. It also exits when `UPDATE_DEFER_TOPGRADE` is set ([`update`](scripts.md#update) sets it). Otherwise it runs [`topgrade-window`](scripts.md#topgrade-window) and returns. A failed topgrade step does not fail `chezmoi update`. `chezmoi update --exclude=scripts` skips it.

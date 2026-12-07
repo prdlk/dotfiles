@@ -1,0 +1,374 @@
+# Scripts
+
+The executables in `~/.local/bin`, from `dot_local/bin/`. The `executable_` prefix sets the executable bit, so `dot_local/bin/executable_pj` becomes `~/.local/bin/pj`. fish, bash and zsh put `~/.local/bin` on `PATH`, so every shell runs the same script.
+
+The desktop layer has the desktop scripts (`cp-appid`, `free-router`, `ghostty-ssh`, `ghostty-tmux`, `kitty-day-save`, `omarchy-*`) and `chezmoi-desktop`. See [its Scripts page](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/scripts.md).
+
+| Script | Language | Summary |
+| --- | --- | --- |
+| [`ai`](#ai) | sh | Select an AI CLI with gum and start it |
+| [`atuin-pick`](#atuin-pick) | python3 | atuin history picker for a split |
+| [`dotsync`](#dotsync) | sh | Commit, rebase and push every config repo, then `update --apply` |
+| [`ghg-clone`](#ghg-clone) | sh | `ghq get`, mirror setup, print the clone path |
+| [`ghn`](#ghn) | sh | Make a private repo, clone it, print the path |
+| [`ghqsync`](#ghqsync) | sh | Commit, rebase and push every ghq clone that you can push to |
+| [`goliath`](#goliath) | sh | Shell or command on goliath over ssh |
+| [`gop`](#gop) | sh | Open the web page of a repo |
+| [`gtm`](#gtm) | bash | Migrate GitHub repos to a prad.codes (Gitea) org |
+| [`hermes`](#hermes) | sh | Run hermes on goliath |
+| [`host-accent`](#host-accent) | sh | Accent colors of a host |
+| [`mtime-sort`](#mtime-sort) | sh + perl | Sort path lines, newest first |
+| [`omp-continue`](#omp-continue) | sh | nvim, `omp --continue` and treemux in tmux |
+| [`omp-session`](#omp-session) | python3 | Resume or start omp for the current repo |
+| [`pick`](#pick) | bash | The fzf pickers |
+| [`pj`](#pj) | bash | Task runner for every task source of a project |
+| [`pj-palette`](#pj-palette) | bash | Project Tasks palette source; background tasks; the omp popup |
+| [`skills-sync`](#skills-sync) | sh | Sync agent skills with prdlk/skills |
+| [`ssh-tmux`](#ssh-tmux) | sh | ssh to a host and attach to its tmux session |
+| [`tagger`](#tagger) | python (uv) | Next semver tag, for lazygit |
+| [`tmux-sessions`](#tmux-sessions) | bash | Sessions palette source |
+| [`topgrade-window`](#topgrade-window) | sh | Run topgrade in a tmux window |
+| [`update`](#update) | sh | Update every chezmoi layer, then topgrade, then reload |
+| [`workmux-palette`](#workmux-palette) | bash | Workmux palette source |
+| [`yazi-nvim-open`](#yazi-nvim-open) | sh | yazi opener for the host Neovim |
+
+## ai
+
+`ai` shows `gum choose --header 'AI CLI'` with `claude`, `opencode`, `codex`, `hermes` and `fractal`, then `exec`s the choice. `claude` runs as `claude --dangerously-skip-permissions`. Esc or Ctrl-C exits 0. **Needs:** `gum`.
+
+## atuin-pick
+
+`atuin-pick` opens `atuin search -i --filter-mode directory`, then `exec`s an interactive `fish`. A picked command runs in the new fish through `-C` (`echo '❯ <cmd>'; <cmd>`), so aliases work and a `cd` stays. It sets `ATUIN_SESSION` from `atuin uuid` if unset. **Started by:** kitty <kbd>ctrl+shift+p</kbd>, the tmux palette **Shell History** item. **Needs:** `python3`, `atuin`, `fish`.
+
+## dotsync
+
+```sh
+dotsync          # sync every repo, then update --apply
+dotsync --list   # print the repos
+```
+
+**Repos:** the layer sources from `update --list`. Also their `git-repo` externals whose origin has the GitHub owner of prdlk/dotfiles or the Gitea org of env/omarchy-desktop. Third-party externals are skipped. Submodules sync first, deepest first.
+
+**Per repo:**
+
+1. Detached HEAD: skip.
+2. Uncommitted changes: `gh commit --auto` ([gh-commit](https://github.com/prdlk/gh-commit)). Changes that stay uncommitted: skip.
+3. No upstream: skip.
+4. `git pull --rebase`. On a conflict, abort the rebase and keep the local commits.
+5. `git push` when ahead.
+
+Then `update --apply`. A skipped or failed repo goes to stderr and sets exit status 1. The name is not `sync`, because coreutils `sync` must stay reachable. **Needs:** `git`, `chezmoi`, `update`, `gh` with `prdlk/gh-commit`.
+
+## ghg-clone
+
+`ghg-clone <repo>` runs `ghq get <repo>` (output to stderr), finds the clone path, runs `zoxide add` on it, and prints it. Input forms: `https://…`, `ssh://…`, `git@host:user/repo`, `host/user/repo`, `user/repo` (`github.com` added).
+
+After the clone it sets up a prad.codes mirror, if none exists. It never fails the clone.
+
+| Cloned from | Mirror | Skipped when |
+| --- | --- | --- |
+| `github.com/<owner>/<name>` | Pull mirror into a prad.codes org, every 8h (`gt repo migrate --mirror --mirror-interval 8h`, private if the GitHub repo is). `gum choose` selects the org; the default comes from the main language: Go → `go`, Python → `py`, Rust → `rs`, Dart → `dart`, TeX → `tex`, JS/TS/Astro/Svelte/Vue/HTML/CSS → `js`, Markdown/MDX → `md`, else `env`. | You are not a GitHub admin of the repo, or a prad.codes repo already pulls from it |
+| `prad.codes/<org>/<name>` | Push mirror to `github.com/<you>/<name>`, on every push and every 8h. After `gum confirm`, it makes the GitHub repo if missing. | The repo is a pull mirror or has a push mirror |
+
+Both mirrors keep your `gh` OAuth token in prad.codes. Without a terminal, there is no mirror. **Used by:** `ghg`, [`gtm`](#gtm). **Needs:** `ghq`; mirrors also need `gh`, `gt` (logged in with `gt auth login --host https://prad.codes`), `jq`, `gum`.
+
+## ghn
+
+```sh
+ghn <org>/<repo-name>   # host is where <org> is
+ghn <repo-name>         # select host and org with gum
+ghn --orgs              # "<org><TAB><host>" for both hosts
+```
+
+Makes a private repo and clones it with ghq: on prad.codes with `gt repo create <org>/<name> --private`, or on github.com with `gh repo create <owner>/<name> --private`. If both hosts have `<org>`, `gum choose` asks. It prints the clone directory; the `ghn` function cds into it. **Needs:** `gum`, `ghq`, `gt`, `gh`.
+
+## ghqsync
+
+```sh
+ghqsync          # sync every repo
+ghqsync --list   # print the repos
+```
+
+The [`dotsync`](#dotsync) sequence for each `ghq list -p` clone whose `origin` is `github.com/prdlk/*`, `github.com/wltbs/*`, `github.com/sonr-io/*` or on `prad.codes`. There is no apply at the end. **Needs:** `git`, `ghq`, `gh` with `prdlk/gh-commit`.
+
+## goliath
+
+```sh
+goliath               # login shell on goliath
+goliath <command…>    # remote command with a terminal (ssh -t)
+```
+
+`ssh goliath` (see [SSH](ssh-and-gpg.md#host-goliath)). A remote command runs as `env LANG=$LANG <command…>` (`C.UTF-8` if `LANG` is unset), so a remote tmux draws powerline glyphs. **Needs:** `ssh`.
+
+## gop
+
+```sh
+gop                 # origin, else upstream, else the first remote
+gop upstream        # a named remote
+gop owner/repo      # github.com/owner/repo
+gop <url>           # any https, ssh or scp remote URL
+```
+
+Changes the remote to `https://<host>/<owner>/<repo>` and opens it with `$BROWSER` (default `xdg-open`). It removes credentials and `.git`, removes the port of `ssh://` and `git://` remotes, and keeps the port and `http` of `http://` remotes. **Needs:** `git`, a browser.
+
+## gtm
+
+```sh
+gtm                       # fzf multi-select from gh repo list
+gtm <owner>/<repo>        # or a github.com URL
+cd "$(gtm <owner>/<repo>)"
+```
+
+Migrates GitHub repos to a prad.codes org with `gt repo migrate`. gum selects the org and the options (wiki, issues, labels, pull-requests, releases, milestones, lfs, mirror). Issues, labels, pull requests, releases and milestones need `--service github` and do not work with mirror. Private repos stay private. Then it can clone the results with `ghg-clone`. With one clone, it prints the path on stdout. **Needs:** `gh`, `gt`, `gum`, `jq`, `fzf`.
+
+## hermes
+
+```sh
+hermes [args…]        # ssh -t goliath hermes args…
+hermes desktop|gui    # local desktop app against goliath
+```
+
+Sends every subcommand to goliath over `ssh -t`, with goliath's `~/.local/bin` on `PATH`. `desktop` and `gui` run the next `hermes` on `PATH` with `HERMES_DESKTOP_REMOTE_URL` set to goliath's Tailscale URL. chezmoi does not write this script on goliath. **Needs:** `ssh`.
+
+## host-accent
+
+```sh
+host-accent HOST     # "ACCENT PLATE GLASS", for example #ffbd5e #453928 #372f24 (goliath)
+host-accent --tmux   # in tmux.conf: tab accent when tmux starts over ssh
+```
+
+| Host | Accent |
+| --- | --- |
+| goliath | orange |
+| prad-codes (srv748236) | cyan |
+| rsshub (srv933705) | green |
+| srv669808 | yellow |
+| srv751718 | purple |
+| srv910053 | red |
+| Other | A cyberdream accent that is not blue, by `cksum` of the short name |
+
+PLATE is the accent mixed 20% into `#16181a` (the active tmux tab). GLASS is 14% (the Ghostty ssh window). `--tmux` does nothing without `$SSH_CONNECTION`; it uses `$TMUX_HOST_ACCENT` from [`ssh-tmux`](#ssh-tmux) if set. The script is rendered from `dot_local/bin/executable_host-accent.tmpl` with `hosts` in [`user.yaml`](data.md#useryaml). Add a host there. **Needs:** `cksum`.
+
+## mtime-sort
+
+`… | mtime-sort [--repo]` prints stdin lines newest first, by the mtime of the last tab-separated field. `--repo` uses `<path>/.git/index`. Lines with a missing path are removed. Equal times keep the input order. **Used by:** most pickers, `pj --list`. **Needs:** `perl`.
+
+## omp-continue
+
+Runs `nvim +OmpContinue!` (`:OmpContinue` is in `~/.config/nvim/lua/config/omp_term.lua`). nvim restores the session of this worktree and branch. `omp --continue` opens in a pane below nvim (33%), the treemux tree opens at the right edge, and the omp pane is zoomed (`prefix z` unzooms). Outside tmux it starts a tmux session. **Started by:** fish <kbd>ctrl-a</kbd>. **Needs:** tmux, `nvim` with the nvim external, `omp`.
+
+## omp-session
+
+| HEAD | Action |
+| --- | --- |
+| Default branch | Resumes the newest session if it changed less than 3 hours ago. Else opens [`pick omp-sessions`](pick.md#omp-sessions). No sessions: a new session. |
+| Other branch | Resumes the newest session of the branch, or starts a new one |
+| Detached | `pick omp-sessions` (a new session if there are none) |
+| Not a git repo | `omp` |
+
+| Command | Does |
+| --- | --- |
+| `omp-session --list` | `<age> <branch> <title>[ · <subdir>]<TAB><session file>`, newest first |
+| `omp-session --preview FILE` | Title, time, cwd, and the text of every user and assistant message |
+| `omp-session --resume FILE` | `exec omp --resume FILE` |
+| `omp-session --new` | `exec omp` |
+
+**Sessions:** every `*/*.jsonl` in `$PI_CODING_AGENT_DIR/sessions` (default `~/.omp/agent/sessions`) whose `cwd` is in the worktree. The age is the file mtime. **Branch:** the branch of HEAD when the file was last written, from the `git reflog`. The default branch is `origin/HEAD`, else `init.defaultBranch`, `main` or `master`. Under the picker, `--resume` and `--new` write the omp arguments as JSON to `OMP_SESSION_STATE`; the launcher then execs omp, so tmux names the window `omp`. **Started by:** zsh <kbd>ctrl-a</kbd>. **Needs:** `python3`, `git`, `omp`, `pick`.
+
+## pick
+
+`pick [ghq-repos | git-files | files | pj FILE [HEADER] | omp-sessions | jobs FILE | agents | obsidian | kitty-days]`. See [pick](pick.md).
+
+## pj
+
+`pj [extra args…]` finds every task source from `$PWD` up to the git toplevel (outside a repo: up to the first directory with tasks), then opens [`pick pj`](pick.md#pj).
+
+| Source | Found in | Runner |
+| --- | --- | --- |
+| npm scripts | `package.json` | `<pm> run`; pm from `packageManager`, else the lockfile (`bun.lock[b]`, `pnpm-lock.yaml`, `yarn.lock`, `package-lock.json`), else `npm` |
+| Make | `GNUmakefile`, `makefile`, `Makefile` | `make` (text parse, no `make -p`) |
+| just | `justfile`, `.justfile`, `Justfile`, `JUSTFILE` | `just` |
+| mise | `mise.toml`, `.mise.toml`, `mise/config.toml`, `.mise/config.toml`, `.config/mise/config.toml`, task dirs | `mise run` (no hidden or inherited tasks) |
+| devbox | `devbox.json` `shell.scripts` | `devbox run` |
+| poe | `[tool.poe.tasks]` | `poe`, else `uv run poe` |
+| pdm | `[tool.pdm.scripts]` (not `_*`, `post_*`) | `pdm run` |
+| rye | `[tool.rye.scripts]` | `rye run` |
+| taskipy | `[tool.taskipy.tasks]` | `task`, else `uv run task` |
+| hatch | `[tool.hatch.envs.<env>.scripts]` | `hatch run` |
+| console scripts | `[tool.poetry.scripts]`, `[project.scripts]` | `poetry run`, else `uv run` |
+
+| Command | Does |
+| --- | --- |
+| `pj --list` | Records: display, kind, target, root, runner, manifest |
+| `pj --preview KIND TARGET ROOT FILE` | The task body |
+| `pj --run KIND TARGET ROOT RUNNER` | cd into the task directory and `exec` the runner |
+
+- Extra arguments go to the task in `$PJ_EXTRA`, with `--` for `npm run`, `mise` and `devbox`.
+- Tasks named `dev`, `start`, `serve`, `watch` (also `dev:web`) run in `openlogs` if it exists.
+- `PJ_QUIET=1` hides the "no task sources found" error (exit 1 stays).
+- `PJ_STATE=FILE`: `pj` writes `open` before the picker; `pj --run` writes `ran`. The file stays empty without task sources.
+
+**Needs:** `bash`, `pick`, `mtime-sort`, `jq`, `python3` 3.11+, the runners.
+
+## pj-palette
+
+```sh
+pj-palette
+pj-palette --run KIND TARGET ROOT RUNNER
+pj-palette --cmd ROOT CMD…
+pj-palette --win SESSION NAME ROOT CMD…
+pj-palette --bg NAME [ROOT CMD…]
+pj-palette --omp
+```
+
+With no arguments, it prints the **Project Tasks** palette items as JSON for the active pane directory. The project root is the git toplevel, else the pane directory.
+
+| Group | Items | Shown when |
+| --- | --- | --- |
+| Running | Live background task windows; every `<session>:omp` | One exists |
+| Quick | `<pm> install` (`install`, `i`), `<pm> run dev` (`dev`) | `package.json` at the root |
+| Quick | `uv sync` (`sync`), `uv run python` (`py`, `repl`) | `pyproject.toml` and `uv` |
+| Quick | `make` (`m`, `build`) | A Makefile and `make` |
+| Quick | `go run .`, `cargo run` | `go.mod` / `Cargo.toml` and the toolchain |
+| Quick | `docker compose up` (`up`, `compose`) | A compose file at the root and `docker` |
+| Tasks: `<tool>` | Every `pj --list` record | `pj` finds tasks |
+
+| Mode | Behavior |
+| --- | --- |
+| One-off (`--run`, `--cmd`) | `split-window -v -f -l 25%` in the task directory. <kbd>ctrl-c</kbd> stops only the command. After exit, it shows `[exit N] enter or ctrl-c to close`. |
+| Background (`--win`) | `<pm> run dev`, `docker compose up`, and pj tasks named `dev`, `start`, `serve`, `watch`, `preview` (or with one as a `:` part). A new window `bg:<task>:<n>` (`new-window -d`) with `@pj_bg_task` and `@pj_bg_root`. One copy per root and session. <kbd>ctrl-c</kbd> stops the task and closes the window. |
+| omp (`--bg`) | tmux `prefix a`: omp in a detached session `<session>:omp` in a full-width popup. Key table `pj-app`: <kbd>ctrl-c</kbd> hides the popup, <kbd>ctrl-q</kbd> quits omp. `prefix a` in the popup hides it. |
+| `--omp` | Items of the **omp** palette: this session's agent (or a start item), the agents of other sessions, a Quit item per session |
+
+**Needs:** `pj`, `jq`, tmux.
+
+## skills-sync
+
+```sh
+skills-sync          # sync
+skills-sync --pull   # fast-forward the prdlk/skills checkout first
+```
+
+Rendered from `dot_local/bin/executable_skills-sync.tmpl` with [`skills.yaml`](data.md#skillsyaml).
+
+1. Puts `~/.local/share/mise/shims` first on `PATH`. Without `npx` or `jq`, it prints a warning and exits 0.
+2. `--pull`: `git pull --ff-only` in `${GHQ_ROOT:-~/Code}/github.com/prdlk/skills`. A diverged checkout stays, with a warning.
+3. One-time migration: deletes skill directories that hold symlinks into the chezmoi source, a symlinked `~/.agents/.skill-lock.json`, and `~/.local/state/chezmoi/skills.txt`.
+4. `skills add prdlk/skills -g -y -a universal -a claude-code --skill '*'`.
+5. Reads `${XDG_STATE_HOME:-~/.local/state}/skills/.skill-lock.json`. Runs `skills remove -g -y` for each skill whose `source` is not `prdlk/skills` and that is still on disk.
+6. Exits 1 if step 4 or 5 failed. A failed install removes nothing.
+
+| Path | Contents |
+| --- | --- |
+| `~/.agents/skills/<name>/` | The skill files (`universal`) |
+| `~/.claude/skills/<name>` | Symlink to `../../.agents/skills/<name>` |
+| `~/.local/state/skills/.skill-lock.json` | The CLI install record |
+
+Skills that other packages install (on Omarchy: `omarchy`, `omarchy-app`, `diagnose-crash`, `terminal-browser`) are not in the lock, so the sync does not touch them. **Started by:** [25-skills](chezmoi-scripts.md#25-skills), topgrade (`--pull`). **Needs:** `npx`, `jq`, `git`.
+
+## ssh-tmux
+
+`ssh-tmux HOST [SESSION]` (default `main`) runs `ssh -t HOST env LANG=$LANG TMUX_HOST_ACCENT=... tmux new-session -A -s SESSION`, then sets `@tab-active-fg` and `@tab-active-bg` to the [`host-accent`](#host-accent) of HOST. Ghostty ssh windows run it. **Needs:** `ssh`; tmux on the host.
+
+## tagger
+
+```sh
+tagger menu [--remote origin]
+tagger push TAG [--message MSG] [--remote origin] [--ref HEAD]
+```
+
+`menu` prints `VALUE<TAB>TAG<TAB>DESCRIPTION` per candidate semver tag, from the remote tags and the local tags (`custom` asks for a value). `push` checks the remote again, makes an annotated tag on REF (or uses an equal local tag), and pushes only `refs/tags/TAG`. **Used by:** lazygit <kbd>R</kbd> in files. **Needs:** `uv`, `git`.
+
+## tmux-sessions
+
+```sh
+tmux-sessions
+tmux-sessions --new QUERY
+tmux-sessions --dir DIR
+tmux-sessions --ssh HOST
+```
+
+With no arguments, it prints the **Sessions** palette items:
+
+| Group | Items | Action |
+| --- | --- | --- |
+| Sessions | Every session except the current one; the last one first; attached ones green | `switch-client` |
+| Windows | `<session>:<index> · <cwd>` | `switch-client` |
+| Tailnet, SSH | `Host` aliases of `~/.ssh/config` (no patterns, not this host), in their accent color. Tailnet: `HostName` in `100.64.0.0/10` or `*.ts.net`. Local tmux only. | `--ssh` |
+| Zoxide | `zoxide query -l` | `--dir` |
+| Config | Directories in `~/.config` that zoxide does not list (not `~/.config/chezmoi`) | `--dir` |
+| Rename | One per session | `command-prompt` |
+| Kill | One per session except the current one | `kill-session` |
+
+- `--new QUERY`: the `query` item. Switches to session QUERY; else starts it in QUERY (a directory), else in the `zoxide query` match, else in the tmux default directory.
+- `--dir DIR`: switches to or starts the session named after the basename of DIR, without dots.
+- `--ssh HOST`: runs `ghostty-ssh HOST` in the background.
+
+pj-palette sessions (`@pj_task`) are not listed. **Needs:** tmux, `jq`, `zoxide`.
+
+## topgrade-window
+
+```sh
+topgrade-window           # start topgrade and return
+topgrade-window --force   # also within the cooldown
+```
+
+| Where | topgrade runs in |
+| --- | --- |
+| In tmux | A background window `topgrade` in the current session |
+| Outside tmux | A detached session `topgrade` (`tmux attach -t topgrade`) |
+| No tmux | The terminal; without a terminal, a warning and no run |
+
+- Cooldown: after a run with every step OK, it writes the time to `${XDG_STATE_HOME:-~/.local/state}/topgrade/last-ok`. A start in the next 6 hours (`TOPGRADE_COOLDOWN_HOURS`) prints `topgrade: skipped, every step passed N min ago`. `--force` or `TOPGRADE_FORCE=1` runs it.
+- An existing `topgrade` window or session continues.
+- The window ends with `topgrade: every step OK` or `topgrade: failed steps (exit N); see the summary above` (also a tmux message) and stays open until Enter.
+- Without topgrade, it prints a warning and exits 0.
+
+**Used by:** [90-topgrade](chezmoi-scripts.md#90-topgrade), [`update`](#update). **Needs:** `topgrade`, tmux.
+
+## update
+
+```sh
+update           # every layer, then topgrade, then reload
+update --force   # also topgrade within its cooldown
+update --apply   # apply every layer; no pull, no upgrade; then reload
+update --list    # "<command><TAB><source dir>" per layer
+```
+
+1. Every chezmoi layer, in order: `chezmoi`, then each `~/.local/bin/chezmoi-*` wrapper. `chezmoi-umbriel` comes before `chezmoi-desktop`; others follow in name order. Each runs `update --init --refresh-externals` (without `--init` if the source has no `.chezmoi.*.tmpl`). `UPDATE_DEFER_TOPGRADE=1` stops [90-topgrade](chezmoi-scripts.md#90-topgrade).
+2. topgrade through [`topgrade-window`](#topgrade-window). `--force` exports `TOPGRADE_FORCE=1`.
+3. `tmux source-file ~/.config/tmux/tmux.conf` if a tmux server runs, and `pkill -USR2 -x ghostty`.
+
+`--apply` runs `init --apply` (or `apply`) per layer. A failed layer is reported, the others continue, and the exit status is 1. **Used by:** [`dotsync`](#dotsync). **Needs:** `chezmoi`, `topgrade-window`.
+
+## workmux-palette
+
+```sh
+workmux-palette
+workmux-palette --add BRANCH
+workmux-palette --new
+workmux-palette --popup DIR CMD…
+workmux-palette --do DIR CMD…
+```
+
+With no arguments, it prints the **Workmux** palette items:
+
+| Group | Items | Action |
+| --- | --- | --- |
+| Agents | `workmux status --all --json`: waiting (yellow), done (green), working (blue), idle | `switch-client` to the agent pane |
+| Worktrees: `<repo>` | `workmux list --json` (not the main checkout); open ones green | `workmux open` |
+| New | **New worktree** | `--new`: `gum input` for a branch, then `workmux add -l shell BRANCH` |
+| Workmux | **Dashboard**, **Sidebar**, **Last done** | |
+| Close | One per open worktree | `workmux close` (keeps worktree and branch) |
+| Merge | One per worktree | `workmux merge` in a popup |
+| Remove | One per worktree | `workmux remove` in a popup |
+
+- `--add BRANCH`: the `query` item; `workmux add -l shell BRANCH` in the pane directory.
+- `--popup DIR CMD…`: CMD in a full-width popup that closes on success and shows `[exit N]` on failure.
+- `--do DIR CMD…`: CMD in place; a failure shows the last output line as a tmux message.
+
+**Needs:** tmux, `jq`, `git`, `gum`, `workmux`.
+
+## yazi-nvim-open
+
+`yazi-nvim-open [vsplit|split|tabedit] <file>…` is the yazi `edit` opener. In a Neovim terminal (`$NVIM` set), it sends each absolute path to the host nvim: `nvim --server "$NVIM" --remote-expr 'v:lua.EditFromYazi(mode, path)'` (`yazi_session.lua` in the nvim config). Outside Neovim it `exec`s `nvim`; the split modes do nothing. `YAZI_OPEN_TRACE=<file>` logs each call. **Needs:** `nvim`, `realpath`.
