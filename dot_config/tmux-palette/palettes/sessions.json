@@ -8,7 +8,7 @@
     "icon": "󰿄",
     "category": "New",
     "title": "{}",
-    "description": "switch to session {}, or new session in its ghq repo or zoxide dir, or ssh to host {}",
+    "description": "open",
     "action": { "shell": "~/.local/bin/tmux-sessions --new {}" }
   }
 }
