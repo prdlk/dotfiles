@@ -21,6 +21,13 @@
 4. The sudo password, on a machine's first init only, so the package install
    (10-packages) does not ask mid-apply. Skipped as root, without sudo, when
    sudo needs no password, and without a terminal.
+5. fish as the login shell, on every init, not asked: nothing to do while
+   fish is installed and is the user's login shell. Otherwise, with a
+   terminal only, install fish when missing (pacman on Arch; apt on Ubuntu
+   from ppa:fish-shell/release-4, since noble's archive has 3.7 and the fish
+   config here targets 4.x; apt on Debian; Homebrew on macOS, itself
+   installed first when missing), add it to /etc/shells and chsh to it
+   (sudo unless root). A failure prints a ✗ line; init goes on.
 
 Name and email for git are .chezmoidata/user.yaml, not prompted. */ -}}
 {{- $identity := joinPath .chezmoi.homeDir ".config/chezmoi/key.txt" -}}
@@ -125,6 +132,117 @@ sudo -n true 2>/dev/null && exit 0
 echo "sudo, for the package install:" >/dev/tty
 sudo -v </dev/tty >/dev/tty 2>&1 || true` -}}
 {{- end -}}
+{{- /* 5. fish as the login shell, every init: silent when it already is. */ -}}
+{{- $_ := output "sh" "-c" `
+user=$(id -un)
+os=$(uname -s)
+login_shell() {
+    if [ "$os" = Darwin ]; then
+        dscl . -read "/Users/$user" UserShell 2>/dev/null | awk '{ print $2 }'
+    else
+        getent passwd "$user" | cut -d: -f7
+    fi
+}
+fish=''
+for f in "$(command -v fish 2>/dev/null)" /opt/homebrew/bin/fish /usr/local/bin/fish /usr/bin/fish; do
+    if [ -n "$f" ] && [ -x "$f" ]; then
+        fish=$f
+        break
+    fi
+done
+shell=$(login_shell)
+if [ -n "$fish" ]; then
+    case $shell in */fish) exit 0 ;; esac
+fi
+if ! (: </dev/tty) 2>/dev/null; then
+    echo "chezmoi: no terminal to install fish and make it the login shell; skipped" >&2
+    exit 0
+fi
+ok() { printf '\033[32m✓ %s\033[0m\n' "$1" >/dev/tty; }
+bad() { printf '\033[31m✗ %s\033[0m\n' "$1" >/dev/tty; }
+if ! log=$(mktemp "${TMPDIR:-/tmp}/chezmoi-fish.XXXXXX"); then
+    bad "Could not create a temporary file; fish not set up."
+    exit 0
+fi
+trap 'rm -f "$log"' EXIT
+if [ "$(id -u)" -eq 0 ]; then SUDO=""; else SUDO="sudo"; fi
+# Command output goes to the log, shown only on a failure; sudo asks for its
+# password on the terminal.
+run() { "$@" </dev/tty >>"$log" 2>&1; }
+fail() {
+    bad "$1"
+    tail -n 5 "$log" >/dev/tty
+    echo "fish not set up; run chezmoi init again to retry." >/dev/tty
+    exit 0
+}
+aptget() { run $SUDO env DEBIAN_FRONTEND=noninteractive apt-get "$@"; }
+find_brew() {
+    brew=''
+    for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+        if [ -x "$b" ]; then
+            brew=$b
+            break
+        fi
+    done
+}
+
+if [ -z "$fish" ]; then
+    id='' like=''
+    if [ "$os" = Linux ] && [ -r /etc/os-release ]; then
+        id=$(. /etc/os-release && echo "${ID-}")
+        like=$(. /etc/os-release && echo "${ID_LIKE-}")
+    fi
+    case "$os:$id $like" in
+    Darwin:*)
+        find_brew
+        if [ -z "$brew" ]; then
+            echo "Installing Homebrew, for fish..." >/dev/tty
+            run env NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+            find_brew
+            [ -n "$brew" ] || fail "Could not install Homebrew."
+        fi
+        echo "Installing fish (brew install fish)..." >/dev/tty
+        run "$brew" install fish || fail "brew install fish failed."
+        fish=$("$brew" --prefix)/bin/fish
+        ;;
+    *arch*)
+        echo "Installing fish (pacman -S fish)..." >/dev/tty
+        run $SUDO pacman -S --needed --noconfirm fish || fail "pacman -S fish failed."
+        fish=/usr/bin/fish
+        ;;
+    *ubuntu* | *debian*)
+        aptget update -qq || fail "apt-get update failed."
+        if [ "$id" = ubuntu ] || case " $like " in *" ubuntu "*) true ;; *) false ;; esac; then
+            if ! grep -rqs fish-shell /etc/apt/sources.list.d/; then
+                echo "Adding ppa:fish-shell/release-4, for fish 4..." >/dev/tty
+                if ! command -v add-apt-repository >/dev/null 2>&1; then
+                    aptget install -y -qq software-properties-common || fail "Could not install software-properties-common."
+                fi
+                run $SUDO add-apt-repository -y -n ppa:fish-shell/release-4 || fail "Could not add ppa:fish-shell/release-4."
+                aptget update -qq || fail "apt-get update failed."
+            fi
+        fi
+        echo "Installing fish (apt-get install fish)..." >/dev/tty
+        aptget install -y -qq fish || fail "apt-get install fish failed."
+        fish=/usr/bin/fish
+        ;;
+    *)
+        bad "Cannot install fish on $os ${id:-?} (macOS, Arch, Ubuntu and Debian are supported)."
+        exit 0
+        ;;
+    esac
+    [ -x "$fish" ] || fail "fish is not at $fish after the install."
+    ok "Installed $("$fish" --version)."
+fi
+
+# chsh accepts only the shells listed in /etc/shells.
+if ! grep -qxF "$fish" /etc/shells 2>/dev/null; then
+    printf '%s\n' "$fish" | $SUDO tee -a /etc/shells >/dev/null 2>>"$log" || fail "Could not add $fish to /etc/shells."
+fi
+if [ "$shell" != "$fish" ]; then
+    run $SUDO chsh -s "$fish" "$user" || fail "chsh -s $fish $user failed."
+    ok "Login shell is now $fish; new logins and tmux sessions use it."
+fi` -}}
 mode = "symlink"
 encryption = "age"
 
