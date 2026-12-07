@@ -39,7 +39,7 @@ Press `prefix q`. For a change to `default-terminal` features, run `tmux kill-se
 1. Open `~/.config/tmux/tmux.conf`.
 2. Add a binding with a note, so `prefix ?` lists it:
 
-   ```tmux
+   ```sh
    bind -N "Htop in a popup" H run-shell -b "~/.config/tmux/popup-full.sh -E htop"
    ```
 

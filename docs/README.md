@@ -1,9 +1,13 @@
+---
+slug: index
+---
+
 # dotfiles documentation
 
 prdlk's developer environment for Arch, macOS and Ubuntu, managed with [chezmoi](https://chezmoi.io): shells, editors, tmux and TUI tools. On [Omarchy](https://omarchy.org), a separate desktop layer ([env/omarchy-desktop](https://prad.codes/env/omarchy-desktop)) adds the desktop.
 
 ```sh
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/prdlk/dotfiles/main/install.sh)"
+sh -c "$(curl -fsSL https://dots.prd.lk/install.sh)"
 ```
 
 The documentation has four parts. Select the part for your need.

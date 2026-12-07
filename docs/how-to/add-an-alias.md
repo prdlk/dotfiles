@@ -19,7 +19,7 @@ If the command uses a new binary, [add the package](add-a-package.md) in the sam
 1. Open `dot_config/fish/conf.d/20-aliases.fish.tmpl`.
 2. Add an item to the `$fish` list at the top, in the "Fish only" section:
 
-   ```go-template
+   ```text
    (dict "name" "gs" "cmd" "git status")
    ```
 

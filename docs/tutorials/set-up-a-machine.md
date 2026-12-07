@@ -27,7 +27,7 @@ If you do not have `gh` yet, continue. The private repos are then skipped, and y
 Run this command:
 
 ```sh
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/prdlk/dotfiles/main/install.sh)"
+sh -c "$(curl -fsSL https://dots.prd.lk/install.sh)"
 ```
 
 The script installs chezmoi into `~/.local/bin`. Then it runs `chezmoi init --apply`. You see the line:

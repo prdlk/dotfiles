@@ -78,8 +78,7 @@ The file also writes out the full keybinding map. Most values are lazygit defaul
 
 The repo does not install `gitv`, `gwm`, `wrkflw`, `github` or `hub`.
 
-> [!WARNING]
-> Some custom keys replace built-in keys:
+> **Warning:** Some custom keys replace built-in keys:
 >
 > - files: <kbd>c</kbd>, <kbd>C</kbd>, <kbd>a</kbd>. The built-in commit stays on <kbd>w</kbd>, which skips hooks.
 > - universal: <kbd>Ctrl</kbd>+<kbd>w</kbd>, <kbd>Ctrl</kbd>+<kbd>p</kbd>, <kbd>Ctrl</kbd>+<kbd>d</kbd>, <kbd>Ctrl</kbd>+<kbd>o</kbd>.

@@ -13,8 +13,7 @@ Shell history search for fish, bash and zsh, and the `atuin ai inline` command g
 
 `atuin` comes from [`packages.yaml`](data.md#packagesyaml). Each shell runs `atuin init` only if `atuin` is on `PATH`.
 
-> [!WARNING]
-> Do not install atuin with its curl installer. An old standalone copy in `~/.atuin/bin` once fell behind the package. The daemon then migrated the history database, and the old binary failed with `migration 20260818000000 was previously applied but is missing in the resolved migrations`.
+> **Warning:** Do not install atuin with its curl installer. An old standalone copy in `~/.atuin/bin` once fell behind the package. The daemon then migrated the history database, and the old binary failed with `migration 20260818000000 was previously applied but is missing in the resolved migrations`.
 
 ## Shell integration
 
@@ -62,8 +61,7 @@ The settings that have an effect:
 
 The repo has no sync server, key or session. atuin keeps its key and session in `~/.local/share/atuin`.
 
-> [!WARNING]
-> Some keys are below the `[dotfiles]` header. TOML puts them in `[dotfiles]`, so atuin ignores them:
+> **Warning:** Some keys are below the `[dotfiles]` header. TOML puts them in `[dotfiles]`, so atuin ignores them:
 >
 > | Key as written | Resolved |
 > | --- | --- |

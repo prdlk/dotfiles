@@ -4,11 +4,11 @@ The bootstrap script, the five `chezmoi init` steps, and the config file that `c
 
 ## install.sh
 
-`install.sh` is a POSIX `sh` script at the repo root. `.chezmoiignore.tmpl` lists it, so chezmoi never writes it to `$HOME`.
+`install.sh` is a POSIX `sh` script at the repo root. `.chezmoiignore.tmpl` lists it, so chezmoi never writes it to `$HOME`. The docs workflow also publishes it at `https://dots.prd.lk/install.sh` and `https://dots.prd.lk/install` (the same file).
 
 ```sh
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/prdlk/dotfiles/main/install.sh)"
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/prdlk/dotfiles/main/install.sh)" -- --promptChoice 'Install=slim'
+curl -fsSL https://dots.prd.lk/install.sh | sh
+sh -c "$(curl -fsSL https://dots.prd.lk/install.sh)" -- --promptChoice 'Install=slim'
 sh install.sh [chezmoi init arguments…]   # from a checkout
 ```
 
@@ -21,8 +21,9 @@ The script does these steps:
 
 1. It puts `~/.local/bin` first on `PATH` for the run.
 2. It looks for `chezmoi` on `PATH`. If chezmoi is missing, it gets the official installer from `https://get.chezmoi.io` with `curl` (else `wget`) and installs the latest chezmoi into `~/.local/bin`.
-3. If `~/.local/share/chezmoi/.git` exists, it runs `chezmoi apply`. It does not pull, and it ignores the arguments.
-4. Otherwise it runs `chezmoi init --apply <arguments> <repo>`.
+3. If stdin is not a terminal (`curl … | sh`) and `/dev/tty` exists, chezmoi reads from `/dev/tty`. Then init can ask its questions.
+4. If `~/.local/share/chezmoi/.git` exists, it runs `chezmoi apply`. It does not pull, and it ignores the arguments.
+5. Otherwise it runs `chezmoi init --apply <arguments> <repo>`.
 
 If `curl` and `wget` are both missing, the script stops with exit 1 and `install.sh: need curl or wget to install chezmoi; install the curl package first`. chezmoi has a built-in git, so the script needs no other tool on macOS, Arch or Ubuntu.
 

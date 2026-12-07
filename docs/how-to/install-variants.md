@@ -7,7 +7,7 @@ The [tutorial](../tutorials/set-up-a-machine.md) shows the default install. This
 Without a terminal (a script, a container without `-it`), init cannot ask questions. Give the Install choice as an argument:
 
 ```sh
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/prdlk/dotfiles/main/install.sh)" -- --promptChoice 'Install=slim'
+sh -c "$(curl -fsSL https://dots.prd.lk/install.sh)" -- --promptChoice 'Install=slim'
 ```
 
 The master password, sudo and fish steps do nothing without a terminal. To get them later, run `chezmoi init` in a terminal.
@@ -24,7 +24,7 @@ Without GitHub credentials, the private externals are skipped automatically.
 If you plan to push from the new machine, clone the SSH remote:
 
 ```sh
-DOTFILES_REPO=git@github.com:prdlk/dotfiles.git sh -c "$(curl -fsSL https://raw.githubusercontent.com/prdlk/dotfiles/main/install.sh)"
+DOTFILES_REPO=git@github.com:prdlk/dotfiles.git sh -c "$(curl -fsSL https://dots.prd.lk/install.sh)"
 ```
 
 The SSH clone needs a key that GitHub accepts. Use `DOTFILES_REPO` also for a fork.

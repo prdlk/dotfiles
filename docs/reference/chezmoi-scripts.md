@@ -88,8 +88,7 @@ Installs each `packages.shared.gh_extensions` entry. fish runs it, so `PATH` and
 - `gh auth status` fails: prints `warning: gh not authenticated — run 'gh auth login', then 'chezmoi apply' again` and exits 0.
 - Otherwise it runs `gh extension install <repo>` for each extension not in `gh extension list`. It exits 1 and lists failures, if any.
 
-> [!WARNING]
-> A skipped run exits 0, so a plain `chezmoi apply` does not run it again. See [Troubleshoot](../how-to/troubleshoot.md#gh-extensions-are-missing).
+> **Warning:** A skipped run exits 0, so a plain `chezmoi apply` does not run it again. See [Troubleshoot](../how-to/troubleshoot.md#gh-extensions-are-missing).
 
 ## 25-skills
 
