@@ -1,4 +1,4 @@
-function _pj_bind_down --description "down arrow: pj tv cable on an idle empty prompt, else fish's down-or-search"
+function _pj_bind_down --description "down arrow: pj's picker on an idle empty prompt, else fish's down-or-search"
     # Mirror of atuin's up binding (atuin owns up, this owns down). Everything
     # that legitimately needs the arrow keys keeps them:
     #   - non-empty buffer  → multiline cursor movement / forward history search
@@ -13,8 +13,8 @@ function _pj_bind_down --description "down arrow: pj tv cable on an idle empty p
         return
     end
 
-    # _pj_bind runs ~/.local/bin/pj (also ctrl-p), which opens the `pj` tv
-    # cable. --quiet (PJ_QUIET) keeps it silent when the tree has no task
+    # _pj_bind runs ~/.local/bin/pj (also ctrl-p), which opens `pick pj`.
+    # --quiet (PJ_QUIET) keeps it silent when the tree has no task
     # source at all, so down is a no-op outside projects instead of printing
     # an error per press.
     _pj_bind --quiet

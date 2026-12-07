@@ -1,7 +1,7 @@
-# Pick a ghq repo / Obsidian vault with tv (ghq-repos cable) + cd.
+# Pick a ghq repo / Obsidian vault (pick ghq-repos) + cd.
 gho() {
     local dir
-    dir=$(tv ghq-repos --inline) || return
+    dir=$(pick ghq-repos) || return
     [ -n "$dir" ] || return 1
     cd "$dir" || return
     clear

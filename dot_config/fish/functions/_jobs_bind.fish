@@ -1,7 +1,7 @@
-function _jobs_bind --description 'ctrl-z: fg the only job, or pick one from the jobs tv cable'
+function _jobs_bind --description 'ctrl-z: fg the only job, or pick one with pick jobs'
     # Only reached at the prompt: while a job owns the terminal, ctrl-z is the
     # tty's SIGTSTP and stops it. So ctrl-z toggles: suspend, then resume.
-    # Records for the `jobs` cable: display, job id, process group (tabs).
+    # Records for `pick jobs`: display, job id, process group (tabs).
     set -l recs
     for line in (jobs 2>/dev/null)
         set -l f (string split \t -- $line)
@@ -16,10 +16,12 @@ function _jobs_bind --description 'ctrl-z: fg the only job, or pick one from the
         case 1
             set id (string split \t -- $recs[1])[2]
         case '*'
-            set -lx TV_JOBS (mktemp)
-            printf '%s\n' $recs >$TV_JOBS
-            set id (_tv_inline jobs)
-            rm -f $TV_JOBS
+            # The picker runs in a child process and cannot see the shell's
+            # job table, so it gets the records in a file.
+            set -l file (mktemp)
+            printf '%s\n' $recs >$file
+            set id (pick jobs $file)
+            rm -f $file
     end
 
     if test -z "$id"

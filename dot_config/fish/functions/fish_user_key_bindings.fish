@@ -11,10 +11,10 @@ function fish_user_key_bindings
         # Keys owned by kitty.conf never reach fish and are NOT bound here:
         #   ctrl-g → lazygit overlay, ctrl-y → yazi vsplit,
         #   ctrl-h/j/k/l → vim-aware split nav (pass_keys.py).
-        # ctrl-e: tv git-files (bat preview, enter opens nvim). ctrl-o, ctrl-p
-        # and down also open tv cables — same keys in zsh and bash. tv runs
-        # --inline below the prompt; _tv_inline/_gho_bind/_pj_bind put the
-        # prompt back in place (or below any output) afterwards. ctrl-a:
+        # ctrl-e: nvim. ctrl-o (gho), ctrl-p and down (pj) open fzf pickers
+        # (~/.local/bin/pick) below the prompt — same keys in zsh and bash;
+        # _gho_bind/_pj_bind put the prompt back in place (or below any
+        # output) afterwards. ctrl-t and alt-c are fzf's own. ctrl-a:
         # omp-continue, the nvim + `omp --continue` + treemux tmux layout
         # (zsh's ctrl-a still runs omp-session).
         # ctrl-n: always a new omp session.
@@ -27,17 +27,18 @@ function fish_user_key_bindings
         bind -M $mode ctrl-a 'omp-continue; commandline -f repaint'
         bind -M $mode ctrl-n 'omp; commandline -f repaint'
         bind -M $mode ctrl-w 'atuin ai inline; commandline -f repaint'
-        # ctrl-z at the prompt: fg the only background job, or pick one from
-        # the jobs tv cable when there are several (_jobs_bind).
+        # ctrl-z at the prompt: fg the only background job, or pick one with
+        # `pick jobs` when there are several (_jobs_bind).
         bind -M $mode ctrl-z _jobs_bind
 
         # Arrow keys: atuin owns up (bound from config.fish, survives the
         # fish_vi_key_bindings reset above because that only erases presets),
-        # down opens the pj tv cable and right starts omp in this terminal —
-        # both only on an idle, empty prompt; see _pj_bind_down and
-        # _omp_bind_right.
+        # down opens pj's picker, right starts omp and left starts yazi in
+        # this terminal — all only on an idle, empty prompt; see
+        # _pj_bind_down, _omp_bind_right and _yazi_bind_left.
         bind -M $mode down _pj_bind_down
         bind -M $mode right _omp_bind_right
+        bind -M $mode left _yazi_bind_left
 
         # ctrl-f: yazi (cd's to yazi's exit dir on quit).
         bind -M $mode ctrl-f 'yy; commandline -f repaint'

@@ -27,8 +27,8 @@ export GOPATH="$HOME/.local/share/go"
 export GOBIN="$GOPATH/bin"
 case ":$PATH:" in *":$GOBIN:"*) ;; *) PATH="$GOBIN:$PATH" ;; esac
 
-# Repo roots (ghq) — same as fish's conf.d/10-env.fish; the ghq-repos tv
-# cable (ctrl-o) lists this root.
+# Repo roots (ghq) — same as fish's conf.d/10-env.fish; `pick ghq-repos`
+# (ctrl-o) lists this root.
 export GHQ_ROOT="$HOME/Code"
 export CODE_ROOT="$HOME/Code"
 
@@ -112,9 +112,11 @@ _set_win_title() {
 }
 autoload -Uz add-zsh-hook && add-zsh-hook precmd _set_win_title
 
-# television: ctrl-t smart autocomplete (its ctrl-r is taken over by atuin
-# below, as in fish)
-command -v tv >/dev/null 2>&1 && eval "$(tv init zsh)"
+# fzf: ctrl-t (files) and alt-c (cd) widgets with previews; its ctrl-r is
+# taken over by atuin below, as in fish.
+export FZF_CTRL_T_OPTS="--preview 'test -d {} && eza --tree --level 2 --color=always {} || bat -n --color=always {}'"
+export FZF_ALT_C_OPTS="--preview 'eza --tree --level 2 --color=always {}'"
+command -v fzf >/dev/null 2>&1 && source <(fzf --zsh)
 
 # Fish-style syntax highlighting (zsh-users/zsh-syntax-highlighting).
 # MUST stay last in .zshrc: it wraps every zle widget defined above

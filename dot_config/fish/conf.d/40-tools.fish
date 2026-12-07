@@ -41,6 +41,6 @@ test -f $sequences; and string collect -N <$sequences
 
 # Init scripts are cached (functions/_cached_source.fish): no tool runs here
 # unless it was upgraded or its config changed. starship is initialized in
-# config.fish, atuin after tv so its ctrl-r wins.
-_cached_source -d ~/.config/television/config.toml -- tv init fish
+# config.fish, atuin after fzf so its ctrl-r wins (fzf keeps ctrl-t, alt-c).
+_cached_source -- fzf --fish
 _cached_source -- zoxide init fish

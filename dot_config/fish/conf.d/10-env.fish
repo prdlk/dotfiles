@@ -113,3 +113,6 @@ set -gx FZF_DEFAULT_OPTS "
   --color=prompt:#5ef1ff,pointer:#ffaecf,marker:#5eff6c,spinner:#f1ff5e
   --color=gutter:-1,query:#ffffff
 "
+# fzf's own ctrl-t (files) and alt-c (cd) widgets, with the pickers' previews.
+set -gx FZF_CTRL_T_OPTS "--preview 'test -d {} && eza --tree --level 2 --color=always {} || bat -n --color=always {}'"
+set -gx FZF_ALT_C_OPTS "--preview 'eza --tree --level 2 --color=always {}'"

@@ -26,8 +26,8 @@ export GOPATH="$HOME/.local/share/go"
 export GOBIN="$GOPATH/bin"
 case ":$PATH:" in *":$GOBIN:"*) ;; *) PATH="$GOBIN:$PATH" ;; esac
 
-# Repo roots (ghq) — same as fish's conf.d/10-env.fish; the ghq-repos tv
-# cable (ctrl-o) lists this root.
+# Repo roots (ghq) — same as fish's conf.d/10-env.fish; `pick ghq-repos`
+# (ctrl-o) lists this root.
 export GHQ_ROOT="$HOME/Code"
 export CODE_ROOT="$HOME/Code"
 
@@ -74,10 +74,13 @@ fi
 # Prompt — starship, consistent with fish
 command -v starship >/dev/null 2>&1 && eval "$(starship init bash)"
 
-# television: _tv completion (its ctrl-r is taken over by atuin below)
-command -v tv >/dev/null 2>&1 && eval "$(tv init bash)"
+# fzf: ctrl-t (files) and alt-c (cd) widgets with previews; its ctrl-r is
+# taken over by atuin below.
+export FZF_CTRL_T_OPTS="--preview 'test -d {} && eza --tree --level 2 --color=always {} || bat -n --color=always {}'"
+export FZF_ALT_C_OPTS="--preview 'eza --tree --level 2 --color=always {}'"
+command -v fzf >/dev/null 2>&1 && eval "$(fzf --bash)"
 
-# Readline keybinds — bash ports of fish_user_key_bindings.fish (tv cables)
+# Readline keybinds — bash ports of fish_user_key_bindings.fish (fzf pickers)
 [ -f "$HOME/.config/bash/keybinds.bash" ] && . "$HOME/.config/bash/keybinds.bash"
 
 # atuin comes from the package manager (/usr/bin). No ~/.atuin/bin: an old
