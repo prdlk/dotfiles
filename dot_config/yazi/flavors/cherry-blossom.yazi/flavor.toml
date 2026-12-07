@@ -1,7 +1,7 @@
 #:schema https://yazi-rs.github.io/schemas/theme.json
 # cherry-blossom: the CherryBlossom Noctalia palette (prdlk/noctalia
-# palettes/CherryBlossom.json), the one Ghostty, tmux, atuin, television,
-# lazygit, and omp use. Same layout as the cyberdream flavor.
+# palettes/CherryBlossom.json), the one Ghostty, tmux, atuin, lazygit, and
+# omp use. Same layout as the cyberdream flavor.
 #
 #   surface #222120  on-surface #dcc1b7  surface-variant #2e2c2b  hover #3a322e
 #   outline #5b5450  muted #a6958f  selection #453130 (primary 20% over surface)

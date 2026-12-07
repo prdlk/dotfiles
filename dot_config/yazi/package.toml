@@ -29,11 +29,6 @@ rev = "4aa1a06"
 hash = "49625b69287597c3b8093c9f1a2f7241"
 
 [[plugin.deps]]
-use = "cap153/tv"
-rev = "b6b1f12"
-hash = "4bdf0523d3711d20982ad80b061dedf2"
-
-[[plugin.deps]]
 use = "coder0x6675/osc7"
 rev = "ae73046"
 hash = "4f73595837992eeefcb525c0a95b92ba"

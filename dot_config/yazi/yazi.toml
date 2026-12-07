@@ -17,8 +17,9 @@ open = [
 leaf = [{ run = 'leaf open %s1', block = true, desc = "leaf", for = "unix" }]
 
 [open]
+# Markdown opens in nvim (edit); leaf stays in the open-with menu (O).
 prepend_rules = [
-	{ url = "*.{md,markdown}", use = ["leaf", "edit", "open"] },
+	{ url = "*.{md,markdown}", use = ["edit", "leaf", "open"] },
 	{ url = "*.{pdf,epub}", use = ["leaf", "open"] },
 ]
 
