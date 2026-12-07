@@ -7,3 +7,8 @@
 key.txt.age
 
 __pycache__/
+
+# docs site (Blume) build output and dependencies
+node_modules/
+dist/
+.blume/
