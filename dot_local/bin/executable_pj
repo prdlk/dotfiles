@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# pj — task runner across every task source in the project, picked with the
-# television `pj` cable (~/.config/television/cable/pj.toml).
+# pj — task runner across every task source in the project, picked with
+# `pick pj` (fzf, ~/.local/bin/pick).
 #
 # Sources: package.json scripts, Makefile targets, justfile recipes, mise
 # tasks, devbox scripts, and pyproject.toml task tables (poe, pdm, rye,
@@ -19,9 +19,9 @@
 #   PJ_STATE=FILE  key bindings pass a path; pj writes `open` to it when the
 #                  picker opens and `pj --run` writes `ran`, so the binding
 #                  can tell "no tasks" / "cancelled" / "task printed output"
-#                  apart and redraw the prompt accordingly (tv --inline).
+#                  apart and redraw the prompt accordingly.
 #
-# Cable entry points (tab-separated record fields, see `--list`):
+# Picker entry points (tab-separated record fields, see `--list`):
 #   pj --list                          print one record per task
 #   pj --preview KIND TARGET ROOT FILE render a task's body
 #   pj --run KIND TARGET ROOT RUNNER   run a task ($PJ_EXTRA holds extra args)
@@ -437,8 +437,8 @@ if [ "${1-}" = --list ]; then
 fi
 
 # ── Pick ───────────────────────────────────────────────────────────
-# The scan already ran, so hand tv the result instead of letting the cable
-# re-run `pj --list`; tv's enter action calls `pj --run`.
+# The scan already ran, so hand the picker the result; its enter runs
+# `pj --run`.
 tmp=$(mktemp "${TMPDIR:-/tmp}/pj.XXXXXX") || exit 1
 trap 'rm -f "$tmp"' EXIT
 list >"$tmp"
@@ -447,4 +447,4 @@ if [ $# -gt 0 ]; then
     export PJ_EXTRA
 fi
 [ -n "${PJ_STATE-}" ] && echo open >"$PJ_STATE"
-tv pj --inline --source-command "cat '$tmp'" --input-header "$primary"
+pick pj "$tmp" "$primary"

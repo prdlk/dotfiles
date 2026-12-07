@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """omp-session — start or resume omp for the current git repo (ctrl-a in fish
-and zsh), and the backend of the television `omp-sessions` cable
-(~/.config/television/cable/omp-sessions.toml).
+and zsh), and the backend of `pick omp-sessions` (fzf, ~/.local/bin/pick).
 
 Launch rules, inside a git repo:
   default branch  resume the newest session on it if it was written less than
-                  3 hours ago; otherwise pick one with `tv omp-sessions`
+                  3 hours ago; otherwise pick one with `pick omp-sessions`
                   (all sessions of the repo). No sessions at all → new session.
   other branch    resume the newest session on it; none → new session.
-  detached HEAD   pick with `tv omp-sessions` (no sessions → new session).
+  detached HEAD   pick with `pick omp-sessions` (no sessions → new session).
 Outside a git repo: plain `omp`.
 
 A session belongs to the repo when its cwd is the worktree root or below it,
@@ -16,20 +15,20 @@ excluding worktrees nested inside it. omp does not record the git branch, so
 a session's branch is the branch HEAD was on (per `git reflog`) when the
 session file was last written.
 
-Cable entry points:
+Picker entry points:
   omp-session --list          one "display<TAB>session file" record per session
   omp-session --preview FILE  title, cwd, and the conversation's message text
-  omp-session --resume FILE   the cable's enter action: `omp --resume FILE`
-  omp-session --new           the cable's ctrl-n action: a new `omp` session
+  omp-session --resume FILE   the picker's enter: `omp --resume FILE`
+  omp-session --new           the picker's ctrl-n: a new `omp` session
 
 Env:
-  OMP_SESSION_STATE=FILE  set by the launcher for its `tv omp-sessions` picker:
+  OMP_SESSION_STATE=FILE  set by the launcher for its `pick omp-sessions`:
                           --resume/--new write omp's arguments to it (JSON)
                           instead of starting omp, and the launcher execs omp
                           itself. omp then replaces the launcher, so the
                           pane's foreground process (the tmux window name) is
                           omp, not python3. An empty FILE means the picker was
-                          cancelled (tv --inline): move the cursor back up.
+                          cancelled.
   PI_CODING_AGENT_DIR     omp's agent dir (default ~/.omp/agent).
 """
 
@@ -46,7 +45,7 @@ from pathlib import Path
 RECENT = 3 * 3600
 SESSIONS = Path(os.environ.get("PI_CODING_AGENT_DIR") or Path.home() / ".omp" / "agent") / "sessions"
 
-# tv closes the preview pipe early on long sessions; exit quietly.
+# fzf closes the preview pipe early on long sessions; exit quietly.
 signal.signal(signal.SIGPIPE, signal.SIG_DFL)
 
 MOVES = (
@@ -181,7 +180,7 @@ def age(seconds):
     return "now"
 
 
-# ── Cable entry points ─────────────────────────────────────────────
+# ── Picker entry points ────────────────────────────────────────────
 
 
 def cmd_list():
@@ -249,15 +248,12 @@ def pick(sessions):
     fd, state = tempfile.mkstemp(prefix="omp-session.")
     os.close(fd)
     try:
-        subprocess.run(["tv", "omp-sessions", "--inline"], env={**os.environ, "OMP_SESSION_STATE": state})
+        subprocess.run(["pick", "omp-sessions"], env={**os.environ, "OMP_SESSION_STATE": state})
         picked = Path(state).read_text()
     finally:
         os.unlink(state)
     if picked:
         os.execvp("omp", ["omp", *json.loads(picked)])
-    # Cancelled: tv left the cursor on the line below the prompt.
-    with open("/dev/tty", "w") as tty:
-        tty.write("\033[A")
 
 
 def launch():

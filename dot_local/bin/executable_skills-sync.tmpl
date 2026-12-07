@@ -1,0 +1,84 @@
+#!/bin/sh
+# skills-sync — sync agent skills with .chezmoidata/skills.yaml through the
+# Skills CLI: install (and so update) every skill in the one declared source,
+# then remove every CLI-installed skill that came from anywhere else.
+#
+#   skills-sync         what `chezmoi apply` runs (25-skills) when skills.yaml
+#                       or this script changes
+#   skills-sync --pull  what topgrade runs: first fast-forwards the source's
+#                       local checkout (<ghq root>/github.com/<owner>/<repo>),
+#                       which holds the skills linked in by skill-builder, then
+#                       the sync. The source repo vendors and patches upstream
+#                       skills itself (its Sync skills workflow), so this is
+#                       the only way skills are upgraded here.
+# Rendered from dot_local/bin/executable_skills-sync.tmpl; edit that.
+set -u
+
+# node/npx come from mise (packages.shared.mise); chezmoi's environment can
+# predate the shell config that activates it, as on a first apply.
+PATH="$HOME/.local/share/mise/shims:$PATH"
+export PATH
+
+command -v npx >/dev/null 2>&1 || { echo "warning: npx not found — skipping skills sync" >&2; exit 0; }
+command -v jq >/dev/null 2>&1 || { echo "warning: jq not found — skipping skills sync" >&2; exit 0; }
+
+src={{ .chezmoi.sourceDir | quote }}
+source={{ .skills.source | quote }}
+agents={{ .skills.agents | join " " | quote }}
+lock=${XDG_STATE_HOME:-$HOME/.local/state}/skills/.skill-lock.json
+# The lock records each skill's source as owner/repo, also for tree URLs.
+repo=$(printf '%s\n' "$source" | sed -E 's#^https://github\.com/##; s#(\.git)?(/tree/.*)?/?$##')
+
+if [ "${1-}" = --pull ]; then
+    checkout=${GHQ_ROOT:-$HOME/Code}/github.com/$repo
+    if [ -d "$checkout/.git" ]; then
+        echo "skills: pulling $checkout"
+        # --ff-only: a checkout with local commits stays put (with a warning).
+        git -C "$checkout" pull --ff-only --no-rebase -q ||
+            echo "warning: $checkout did not fast-forward; skills linked from it stay as they are" >&2
+    fi
+fi
+
+skills() { npx -y {{ .skills.cli | quote }} "$@" </dev/null; }
+
+# Leftovers from when skills were vendored in this repo (chezmoi symlink mode):
+# skill dirs whose files are symlinks into the source tree, and the old lock
+# symlink. Drop them so the CLI writes real copies instead of writing through
+# the links into the repo.
+for dir in "$HOME/.agents/skills"/* "$HOME/.claude/skills"/*; do
+    [ -d "$dir" ] && [ ! -L "$dir" ] || continue
+    if [ -n "$(find "$dir" -type l -lname "$src/*" -print -quit)" ]; then
+        rm -rf "$dir"
+    fi
+done
+old_lock=$HOME/.agents/.skill-lock.json
+if [ -L "$old_lock" ]; then
+    case $(readlink "$old_lock") in "$src"/*) rm -f "$old_lock" ;; esac
+fi
+# State file of the old per-skill sync; the CLI's lock file replaces it.
+rm -f "${XDG_STATE_HOME:-$HOME/.local/state}/chezmoi/skills.txt"
+
+echo "skills: $source → all skills"
+# shellcheck disable=SC2086 # agents is a space-separated list
+if ! skills add "$source" -g -y -a $agents --skill '*'; then
+    # Non-zero keeps 25-skills' old hash, so the next `chezmoi apply` retries
+    # (and topgrade lists the step as failed). Nothing is removed while the
+    # install is broken.
+    echo "error: skills add failed for $source" >&2
+    exit 1
+fi
+
+# Only skills still on disk: the CLI's remove can leave a skill's lock entry
+# behind, which would otherwise be "removed" again on every run.
+stale=
+for name in $(jq -r --arg repo "$repo" \
+    '.skills // {} | to_entries[] | select(.value.source != $repo) | .key' "$lock" 2>/dev/null); do
+    if [ -e "$HOME/.agents/skills/$name" ] || [ -e "$HOME/.claude/skills/$name" ]; then
+        stale="$stale $name"
+    fi
+done
+if [ -n "$stale" ]; then
+    echo "skills: removing" $stale
+    # shellcheck disable=SC2086 # one word per skill name
+    skills remove -g -y $stale || { echo "error: skills remove failed" >&2; exit 1; }
+fi

@@ -1,0 +1,374 @@
+#!/usr/bin/env bash
+# pick — the fzf pickers behind the shell keys, pj, omp-session, yazi and the
+# tmux palette. Each opens inline below the prompt with a preview on the
+# right (below on narrow terminals).
+#
+#   pick                  list the pickers below; enter opens one
+#   pick ghq-repos        ghq repos (plus the chezmoi source and the nvim
+#                         config) or Obsidian vaults, newest git activity
+#                         first. Enter prints the directory (gho cds into it);
+#                         ctrl-e opens it in nvim, ctrl-b its web page (gop),
+#                         ctrl-g its log in lazygit
+#   pick git-files        the current repo's tracked files (every file outside
+#                         a repo), newest first; tab marks several, enter
+#                         opens them in nvim
+#   pick files            files and directories under the cwd (hidden ones
+#                         too, not .git); enter prints the path (yazi's
+#                         ctrl-t reveals it)
+#   pick pj FILE [HEADER] pj's task records from FILE; enter runs the task
+#   pick omp-sessions     omp-session's sessions of this repo; enter resumes
+#                         one, ctrl-n starts a new session
+#   pick jobs FILE        fish's background jobs from FILE (_jobs_bind);
+#                         enter prints the job id, ctrl-d kills the job
+#   pick agents           AI coding agent CLIs on PATH; enter starts one here
+#   pick obsidian         Obsidian vaults; enter opens one in Obsidian,
+#                         ctrl-e in nvim
+#   pick kitty-days       saved kitty day sessions; enter opens the day in a
+#                         new kitty, ctrl-e the session file in nvim
+#
+# Every picker: ctrl-o toggles the preview, shift-up/down scroll it, esc
+# cancels. ctrl-s switches the source (ghq-repos: repos/vaults, git-files:
+# tracked/all files), ctrl-f the preview (ghq-repos: commit graph/onefetch).
+#
+# Env: PICK_HEIGHT  fzf --height (default 60%; 100% fills the terminal).
+# Needs fzf 0.60+ (--accept-nth), bash, perl (mtime-sort).
+
+set -uo pipefail
+self=$(readlink -f "$0")
+q=$(printf %q "$self")
+
+# The look of every picker, whatever FZF_DEFAULT_OPTS the shell exports.
+# Records are tab-separated: field 1 is shown and matched, the rest is data.
+# --with-shell: the bind and preview commands below are bash, also under fish.
+pick_fzf() {
+    fzf --height="${PICK_HEIGHT:-60%}" --min-height=12 --layout=reverse \
+        --border=none --info=inline-right --prompt='❯ ' --pointer='▶' --gutter=' ' --marker='✓' \
+        --tiebreak=index --ansi --cycle --with-shell='bash -c' \
+        --preview-window='right,50%,border-rounded,<50(down,50%,border-top)' \
+        --color='fg:#ffffff,fg+:#ffffff,bg:-1,bg+:#3c4048,hl:#5ef1ff,hl+:#5ef1ff' \
+        --color='info:#7b8496,header:#7b8496,border:#7b8496,label:#7b8496' \
+        --color='prompt:#5ef1ff,pointer:#ffaecf,marker:#5eff6c,spinner:#f1ff5e,gutter:-1,query:#ffffff' \
+        --bind='ctrl-o:toggle-preview,shift-up:preview-up,shift-down:preview-down' \
+        --bind='pgup:preview-half-page-up,pgdn:preview-half-page-down' \
+        "$@"
+}
+
+# ── Sources ──────────────────────────────────────────────────────
+src() {
+    case $1 in
+    repos)
+        # Checkouts outside ghq root come first, so they win over a ghq clone
+        # of the same repo: chezmoi's source and the nvim config.
+        local root
+        root=$(ghq root)
+        {
+            [ -d "$HOME/.local/share/chezmoi/.git" ] &&
+                printf 'github.com/prdlk/dotfiles\t%s\n' "$HOME/.local/share/chezmoi"
+            [ -d "$HOME/.config/nvim/.git" ] &&
+                printf 'github.com/prdlk/nvim\t%s\n' "$HOME/.config/nvim"
+            ghq list | awk -v r="$root" '{ print $0 "\t" r "/" $0 }'
+        } | awk -F '\t' '!seen[$1]++' | mtime-sort --repo
+        ;;
+    vaults)
+        local v=$HOME/Documents/Obsidian
+        [ -d "$v" ] || return 0
+        fd -H -t d -d 3 '^\.obsidian$' "$v" -x dirname |
+            awk -v r="$v/" '{ print substr($0, length(r) + 1) "\t" $0 }' | mtime-sort
+        ;;
+    tracked)
+        local top
+        if top=$(git rev-parse --show-toplevel 2>/dev/null); then
+            git -c core.quotePath=false ls-files -- "$top"
+        else
+            fd -t f
+        fi | mtime-sort
+        ;;
+    all) fd -t f -H -E .git | mtime-sort ;;
+    agents)
+        # Only agents whose binary is on PATH; the launch command may carry
+        # flags (claude, as in `ai`). Add a row to support another agent.
+        local bin cmd desc
+        while IFS='|' read -r bin cmd desc; do
+            command -v "$bin" >/dev/null 2>&1 &&
+                printf '%-13s %s\t%s\t%s\n' "$bin" "$desc" "$cmd" "$bin"
+        done <<'EOF'
+omp|omp|oh-my-pi coding agent
+claude|claude --dangerously-skip-permissions|Claude Code (Anthropic)
+codex|codex|Codex CLI (OpenAI)
+opencode|opencode|OpenCode (sst)
+pi|pi|pi coding agent
+gemini|gemini|Gemini CLI (Google)
+agy|agy|Antigravity CLI (Google)
+grok|grok|Grok CLI (xAI)
+ori|ori|Ori (OpenRouter)
+hermes|hermes|Hermes Agent (Nous Research)
+amp|amp|Amp (Sourcegraph)
+droid|droid|Droid (Factory)
+goose|goose|goose (Block)
+aider|aider|aider
+auggie|auggie|Auggie (Augment Code)
+kiro-cli|kiro-cli|Kiro CLI (AWS)
+cn|cn|Continue CLI
+fractal|fractal|fractal
+EOF
+        ;;
+    kitty-days)
+        local f day
+        for f in "$HOME"/.local/share/kitty-sessions/*/*.kitty-session; do
+            [ -e "$f" ] || continue
+            day=$(basename "$f" .kitty-session)
+            printf '%s  %s  week of %s  %s tabs\t%s\n' "$day" "$(date -d "$day" +%a)" \
+                "$(basename "$(dirname "$f")")" "$(grep -c '^new_tab' "$f")" "$f"
+        done | mtime-sort
+        ;;
+    esac
+}
+
+# ── Previews and in-picker actions (run by fzf through $self) ────
+case ${1-} in
+--src)
+    src "$2"
+    exit
+    ;;
+--cycle-src) # echo the fzf action that switches to the other source
+    case $2 in
+    ghq) [[ $FZF_PROMPT == repos* ]] && set -- vaults repos || set -- repos vaults ;;
+    files) [[ $FZF_PROMPT == tracked* ]] && set -- all tracked || set -- tracked all ;;
+    esac
+    echo "change-prompt($1 ❯ )+reload($q --src $1)"
+    exit
+    ;;
+--cycle-preview) # ghq-repos: commit graph ↔ onefetch
+    if [[ $FZF_PREVIEW_LABEL == *graph* ]]; then
+        echo "change-preview-label( onefetch )+change-preview($q --repo-preview info {2})"
+    else
+        echo "change-preview-label( graph )+change-preview($q --repo-preview graph {2})"
+    fi
+    exit
+    ;;
+--repo-preview)
+    d=$3
+    if [ ! -e "$d/.git" ]; then
+        eza --tree --level 2 --color=always "$d" 2>/dev/null || ls -la "$d"
+    elif [ "$2" = graph ]; then
+        git -C "$d" log --graph --all --color=always --date=relative -n 300 \
+            --format='%C(yellow)%h%C(reset) %C(blue)%<(12,trunc)%ad%C(reset) %s%C(auto)%d' 2>&1
+    else
+        onefetch --no-art "$d" 2>&1
+    fi
+    exit
+    ;;
+--job-preview)
+    pg=$2
+    # procps `ps -g` matches sessions, not process groups: filter on pgid.
+    pids=$(ps -e -o pgid=,pid= | awk -v g="$pg" '$1 == g { print $2 }')
+    if [ -z "$pids" ]; then
+        echo "process group $pg is gone"
+        exit 0
+    fi
+    first=${pids%%$'\n'*}
+    printf '\033[1mcwd\033[0m      %s\n' "$(readlink "/proc/$first/cwd" 2>/dev/null || echo '?')"
+    printf '\033[1mstarted\033[0m  %s\n\n' "$(ps -o lstart= -p "$first" | sed 's/^ *//')"
+    # STAT T = stopped (ctrl-z), S/R = running in the background.
+    ps -o pid,stat,etime,pcpu,rss,args -p "$(echo $pids | tr ' ' ,)"
+    exit
+    ;;
+--job-kill)
+    # SIGTERM to the whole process group, then SIGCONT: a stopped job holds
+    # TERM until it runs again. The row leaves the file only once the group is
+    # gone (up to 1 s), so the reload keeps a job that ignored TERM.
+    pg=$2 file=$3
+    kill -TERM -- "-$pg" 2>/dev/null
+    kill -CONT -- "-$pg" 2>/dev/null
+    for _ in 1 2 3 4 5 6 7 8 9 10; do kill -0 -- "-$pg" 2>/dev/null || break; sleep 0.1; done
+    if ! kill -0 -- "-$pg" 2>/dev/null && [ -w "$file" ]; then
+        awk -F '\t' -v g="$pg" '$3 != g' "$file" >"$file.new" && mv "$file.new" "$file"
+    fi
+    exit
+    ;;
+--agent-preview)
+    p=$(command -v "$2")
+    printf 'command   %s\npath      %s\n' "$3" "$p"
+    r=$(readlink -f "$p")
+    [ "$r" != "$p" ] && printf 'resolves  %s\n' "$r"
+    # ~/.local/bin wrappers install the agent through mise on first run.
+    tool=$(grep -o 'mise x "[^"]*"' "$r" 2>/dev/null | cut -d'"' -f2)
+    [ -n "$tool" ] && printf 'mise      %s\n' "$tool"
+    exit
+    ;;
+--kitty-preview)
+    exec python3 - "$2" <<'PY'
+import json, os, shlex, sys
+
+FLAG = 'kitty-unserialize-data='
+home = os.path.expanduser('~')
+tab, cwd = 0, ''
+for line in open(sys.argv[1]).read().splitlines():
+    word, _, rest = line.partition(' ')
+    if word == 'new_tab':
+        tab += 1
+        print('\x1b[1mtab %d\x1b[m' % tab)
+    elif word == 'cd':
+        cwd = shlex.split(rest)[0]
+    elif word == 'launch':
+        args = shlex.split(rest)
+        data = json.loads(args.pop(0)[len(FLAG):]) if args and args[0].startswith(FLAG) else {}
+        wcwd = next((a.partition('=')[2] for a in args if a.startswith('--cwd=')), cwd)
+        cmd = [a for a in args if not a.startswith('-')]  # kitty writes every option as --opt=value
+        dump, program = '', shlex.join(cmd)
+        for step in data.get('cmd_at_shell_startup', '').split('; '):
+            if step.startswith('cat '):
+                dump = shlex.split(step)[1]
+            elif step:
+                program = step
+        print('  \x1b[36m%s\x1b[m  %s' % (wcwd.replace(home, '~', 1), program))
+        if dump and os.path.exists(dump):
+            for l in open(dump, errors='replace').read().splitlines()[-6:]:
+                print('    ' + l + '\x1b[m')
+PY
+    ;;
+esac
+
+tree_preview="eza --tree --level 2 --color=always {2} 2>/dev/null || ls -la {2}"
+
+# Opens vault DIR in Obsidian. obsidian://open?path= only resolves vaults
+# listed in obsidian.json, which Obsidian reads once at startup and rewrites
+# from memory: an unlisted vault is added only while Obsidian is closed;
+# while it runs, the vault switcher opens instead.
+obsidian_open() {
+    local d=$1 cfg uri tmp msg
+    cfg=${XDG_CONFIG_HOME:-$HOME/.config}/obsidian/obsidian.json
+    uri="obsidian://open?path=$(jq -rn --arg p "$d" '$p | @uri')"
+    if ! jq -e --arg p "$d" 'any(.vaults[]?; .path == $p)' "$cfg" >/dev/null 2>&1; then
+        # [o]: keep pgrep from matching this script's own command line.
+        if pgrep -f '[o]bsidian/app.asar' >/dev/null; then
+            msg="Vault not registered and Obsidian is running: use 'Open folder as vault' for $d"
+            echo "$msg" >&2
+            notify-send Obsidian "$msg" 2>/dev/null
+            uri="obsidian://choose-vault"
+        else
+            mkdir -p "${cfg%/*}"
+            [ -s "$cfg" ] || echo '{}' >"$cfg"
+            tmp=$(mktemp "$cfg.XXXXXX") || return 1
+            jq --arg id "$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')" --arg p "$d" \
+                --argjson ts "$(date +%s%3N)" '.vaults[$id] = {path: $p, ts: $ts}' \
+                "$cfg" >"$tmp" && mv "$tmp" "$cfg" || rm -f "$tmp"
+        fi
+    fi
+    setsid -f xdg-open "$uri" >/dev/null 2>&1
+}
+
+# Reads fzf's --expect output: the key on the first line, the pick after.
+read_pick() {
+    IFS= read -r key || return 1
+    IFS= read -r line || return 1
+}
+
+# ── Pickers ──────────────────────────────────────────────────────
+case ${1-} in
+ghq-repos)
+    out=$(src repos | pick_fzf --delimiter='\t' --with-nth=1 --accept-nth=2 \
+        --prompt='repos ❯ ' --expect=ctrl-e \
+        --preview="$q --repo-preview graph {2}" --preview-label=' graph ' \
+        --bind="ctrl-s:transform:$q --cycle-src ghq" \
+        --bind="ctrl-f:transform:$q --cycle-preview" \
+        --bind='ctrl-b:execute-silent(cd {2} && gop)' \
+        --bind='ctrl-g:execute(cd {2} && [ -e .git ] && lazygit log)') || exit
+    read_pick <<<"$out" || exit 1
+    if [ "$key" = ctrl-e ]; then
+        cd "$line" && nvim . </dev/tty >/dev/tty
+    else
+        printf '%s\n' "$line"
+    fi
+    ;;
+git-files)
+    export BAT_THEME=ansi
+    mapfile -t files < <(src tracked | pick_fzf --multi --prompt='tracked ❯ ' \
+        --preview='bat -n --color=always {}' \
+        --bind="ctrl-s:transform:$q --cycle-src files")
+    [ ${#files[@]} -gt 0 ] || exit 1
+    nvim -- "${files[@]}" </dev/tty >/dev/tty
+    ;;
+files)
+    fd -H -E .git | pick_fzf --prompt='files ❯ ' \
+        --preview='test -d {} && eza --tree --level 2 --color=always {} || bat -n --color=always {}'
+    ;;
+pj)
+    # Record: display, kind, target, root, runner, manifest.
+    line=$(pick_fzf --delimiter='\t' --with-nth=1 --header="${3-}" \
+        --preview='pj --preview {2} {3} {4} {6}' <"$2") || exit 1
+    IFS=$'\t' read -r _ kind target root runner _ <<<"$line"
+    # fzf put the cursor back on the prompt line: start the task's output
+    # below it.
+    printf '\n' >/dev/tty
+    exec pj --run "$kind" "$target" "$root" "$runner"
+    ;;
+omp-sessions)
+    # Record: display, session file.
+    out=$(omp-session --list | pick_fzf --delimiter='\t' --with-nth=1 --accept-nth=2 \
+        --expect=ctrl-n --header='enter resume · ctrl-n new session' \
+        --preview='omp-session --preview {2}')
+    key=${out%%$'\n'*}
+    [ "$key" = ctrl-n ] && exec omp-session --new
+    [ -n "$out" ] || exit 1
+    exec omp-session --resume "${out#*$'\n'}"
+    ;;
+jobs)
+    # Record: "%<id>  <state>  <command>", job id, process group.
+    file=$2
+    pick_fzf --delimiter='\t' --with-nth=1 --accept-nth=2 --header='enter fg · ctrl-d kill' \
+        --preview="$q --job-preview {3}" \
+        --bind="ctrl-d:execute-silent($q --job-kill {3} $(printf %q "$file"))+reload(cat $(printf %q "$file"))" \
+        <"$file"
+    ;;
+agents)
+    # Record: name and description, launch command, binary.
+    line=$(src agents | pick_fzf --delimiter='\t' --with-nth=1 \
+        --preview="$q --agent-preview {3} {2}") || exit 1
+    IFS=$'\t' read -r _ cmd _ <<<"$line"
+    eval "exec $cmd"
+    ;;
+obsidian)
+    out=$(src vaults | pick_fzf --delimiter='\t' --with-nth=1 --accept-nth=2 \
+        --expect=ctrl-e --header='enter Obsidian · ctrl-e nvim' --preview="$tree_preview") || exit
+    read_pick <<<"$out" || exit 1
+    if [ "$key" = ctrl-e ]; then
+        cd "$line" && exec nvim . </dev/tty >/dev/tty
+    fi
+    obsidian_open "$line"
+    ;;
+kitty-days)
+    # Today's file, while no running kitty owns it, comes back as the live
+    # day (saved again); any other day is a read-only snapshot.
+    out=$(src kitty-days | pick_fzf --delimiter='\t' --with-nth=1 --accept-nth=2 \
+        --expect=ctrl-e --header='enter open in kitty · ctrl-e nvim' \
+        --preview="$q --kitty-preview {2}") || exit
+    read_pick <<<"$out" || exit 1
+    if [ "$key" = ctrl-e ]; then
+        exec nvim "$line" </dev/tty >/dev/tty
+    fi
+    setsid -f kitty --session "$line" >/dev/null 2>&1
+    ;;
+'')
+    # The picker list. ghq-repos opens a shell in the pick, since there is no
+    # prompt here to cd; pj and omp-sessions go through their own scripts.
+    name=$(printf '%s\t%s\n' \
+        'ghq-repos' 'ghq repos and Obsidian vaults: a shell in the pick' \
+        'git-files' 'files of the current repo, opened in nvim' \
+        'pj' 'project tasks (package.json, Makefile, justfile, mise, …)' \
+        'omp-sessions' "omp sessions of this repo" \
+        'agents' 'AI coding agent CLIs on PATH' \
+        'obsidian' 'Obsidian vaults' \
+        'kitty-days' 'saved kitty day sessions' |
+        pick_fzf --delimiter='\t' --accept-nth=1 --no-preview) || exit 1
+    case $name in
+    ghq-repos) d=$("$self" ghq-repos) && [ -n "$d" ] && cd "$d" && exec "${SHELL:-sh}" ;;
+    pj) exec pj ;;
+    *) exec "$self" "$name" ;;
+    esac
+    ;;
+*)
+    sed -n '2,/^$/s/^# \{0,1\}//p' "$self" >&2
+    exit 2
+    ;;
+esac

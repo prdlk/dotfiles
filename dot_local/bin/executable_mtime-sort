@@ -1,6 +1,6 @@
 #!/bin/sh
-# Sort stdin lines newest-first by mtime — the base order of the television
-# cables (tv then layers match quality and frecency on top).
+# Sort stdin lines newest-first by mtime — the base order of the pick
+# pickers (fzf then ranks matches on top; --tiebreak=index keeps this order).
 #
 # The path is each line's last tab-separated field (the whole line when it
 # has no tab). With --repo, <path>/.git/index is stat'ed first, so a repo
