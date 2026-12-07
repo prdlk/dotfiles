@@ -2,51 +2,35 @@
 # tmux-sessions — tmux session switcher as a tmux-palette source (the
 # "sessions" palette, ~/.config/tmux-palette/palettes/sessions.json).
 #
-#   tmux-sessions              print palette items (JSON): the other sessions
-#                              (last one first), every window of every session,
-#                              the ssh hosts, zoxide's directories, ~/.config's
-#                              directories (but chezmoi's own config/state
-#                              dir), and a Rename and a Kill item per session
-#   tmux-sessions --new QUERY  the palette's query item (what was typed): switch
-#                              to session QUERY, or start it in QUERY if that is
-#                              a directory, else in zoxide's best match for it
-#   tmux-sessions --dir DIR    switch to, or start in DIR, the session named
-#                              after DIR's basename without dots
-#   tmux-sessions --ssh HOST   open a Ghostty window on HOST's tmux
-#                              (ghostty-ssh), in the background
+#   tmux-sessions              print palette items (JSON): the other running
+#                              sessions only, the last one first
+#   tmux-sessions --new QUERY  the palette's query item (what was typed, when
+#                              it matches no session): the first of
+#                                1. session QUERY        switch to it
+#                                2. a directory path     session in it
+#                                3. a ghq repo           session in it
+#                                4. zoxide's best match  session in it
+#                                5. an ssh Host alias    Ghostty window on its
+#                                                        tmux (ghostty-ssh)
+#                                6. otherwise            new session QUERY
+#                              A directory's session is named after its
+#                              basename without dots; an existing one is reused.
+#   tmux-sessions --complete   the palette's completion candidates, `icon<TAB>name`,
+#                              in the order --new resolves them: sessions ,
+#                              ghq repos , zoxide dirs , ssh hosts 󰑱
 #
-# The ssh hosts are the literal `Host` aliases of ~/.ssh/config, each in its
-# accent colour (host-accent), but this host: under Tailnet those whose
-# HostName (ssh -G) is a Tailscale address (100.64.0.0/10 or *.ts.net), under
-# SSH the rest. They are listed only when this tmux runs locally: in a tmux
-# reached over ssh, a Ghostty window would open on the remote machine, not
-# here.
+# ghq repo match, in order: a repo named QUERY, a repo path ending in /QUERY,
+# then any repo path containing QUERY (case-insensitive), the most recently
+# active first. ssh hosts are the literal `Host` aliases of ~/.ssh/config, and
+# only when this tmux runs locally: in a tmux reached over ssh, a Ghostty
+# window would open on the remote machine, not here.
 #
-# pj-palette's background sessions (@pj_task, <session>:omp) are left out. Sessions are
-# targeted by id since names may contain ':'.
+# pj-palette's background sessions (@pj_task, <session>:omp) are left out.
+# Sessions are targeted by id since names may contain ':'.
 
 set -uo pipefail
 self=$(readlink -f "$0")
 bin=${self%/*}
-
-# H<TAB>alias<TAB>accent<TAB>category per ssh host; nothing over ssh (see the
-# header).
-ssh_hosts() {
-    [ -z "${SSH_CONNECTION:-}" ] && [ -r "$HOME/.ssh/config" ] || return 0
-    local me host addr category
-    me=$(uname -n)
-    me=${me%%.*}
-    awk 'tolower($1) == "host" { for (i = 2; i <= NF; i++) if ($i !~ /[*?!]/) print $i }' "$HOME/.ssh/config" |
-        sort -u | while read -r host; do
-        [ "${host%%.*}" = "$me" ] && continue
-        addr=$(ssh -n -G "$host" 2>/dev/null | awk '$1 == "hostname" { print $2; exit }')
-        category=SSH
-        case $addr in
-        *.ts.net | 100.6[4-9].* | 100.[7-9][0-9].* | 100.1[01][0-9].* | 100.12[0-7].*) category=Tailnet ;;
-        esac
-        printf 'H\t%s\t%s\t%s\n' "$host" "$("$bin/host-accent" "$host" | cut -d' ' -f1)" "$category"
-    done
-}
 
 session_id() { # name
     local id name
@@ -64,73 +48,67 @@ open() { # name [dir]
     tmux switch-client -t "$id"
 }
 
-case ${1-} in
---dir)
-    dir=${2%/}
+# The session for directory DIR: named after its basename, without dots.
+open_dir() { # dir
+    local dir=${1%/} name
     name=${dir##*/}
     name=${name:-root} # `/` (zoxide keeps it like any directory) has no basename
-    open "${name//./}" "$2"
+    open "${name//./}" "$1"
+}
+
+ghq_match() { # query
+    command -v ghq >/dev/null 2>&1 || return 1
+    local q=${1,,} repos hit
+    repos=$(ghq list -p 2>/dev/null | mtime-sort --repo) || return 1
+    hit=$(awk -v q="$q" '{ p = tolower($0); n = split(p, a, "/") } a[n] == q { print; exit }' <<<"$repos")
+    [ -n "$hit" ] || hit=$(awk -v q="/$q" '{ p = tolower($0) } substr(p, length(p) - length(q) + 1) == q { print; exit }' <<<"$repos")
+    [ -n "$hit" ] || hit=$(awk -v q="$q" 'index(tolower($0), q) { print; exit }' <<<"$repos")
+    [ -n "$hit" ] && printf '%s' "$hit"
+}
+
+ssh_hosts() { # the literal Host aliases of ~/.ssh/config, local tmux only
+    [ -z "${SSH_CONNECTION:-}" ] && [ -r "$HOME/.ssh/config" ] || return 1
+    awk 'tolower($1) == "host" { for (i = 2; i <= NF; i++) if ($i !~ /[*?!]/) print $i }' "$HOME/.ssh/config"
+}
+
+ssh_host() { ssh_hosts | grep -xF -- "$1" >/dev/null; } # query (no -q: pipefail and SIGPIPE)
+
+case ${1-} in
+--complete)
+    base() { awk -v icon="$1" '{ sub(/.*\//, ""); print icon "\t" $0 }'; } # icon: basenames
+    {
+        tmux list-sessions -F $'#{session_name}\t#{@pj_task}' 2>/dev/null | awk -F '\t' '$2 == "" { print "\t" $1 }'
+        command -v ghq >/dev/null 2>&1 && ghq list -p 2>/dev/null | mtime-sort --repo | base 
+        zoxide query -l 2>/dev/null | base 
+        ssh_hosts | base 󰑱
+    } | awk -F '\t' '$2 != "" && !seen[$2]++'
     exit
     ;;
 --new)
     query=$2
-    [ -d "${query/#\~/$HOME}" ] && exec "$self" --dir "${query/#\~/$HOME}"
-    dir=
-    if ! session_id "$query" >/dev/null; then
-        read -ra words <<<"$query"
-        dir=$(zoxide query -- "${words[@]}" 2>/dev/null)
+    session_id "$query" >/dev/null && { open "$query"; exit; }
+    path=${query/#\~/$HOME}
+    [ -d "$path" ] && { open_dir "$path"; exit; }
+    dir=$(ghq_match "$query") && { open_dir "$dir"; exit; }
+    read -ra words <<<"$query"
+    dir=$(zoxide query -- "${words[@]}" 2>/dev/null) && [ -n "$dir" ] && { open_dir "$dir"; exit; }
+    if ssh_host "$query"; then
+        # The window outlives this palette action.
+        nohup "$bin/ghostty-ssh" "$query" >/dev/null 2>&1 &
+        exit
     fi
-    open "$query" "$dir"
-    exit
-    ;;
---ssh)
-    # The window outlives this palette action.
-    nohup "$bin/ghostty-ssh" "$2" >/dev/null 2>&1 &
+    open "$query"
     exit
     ;;
 esac
 
-{
-    tmux list-sessions -F $'S\t#{session_id}\t#{session_name}\t#{@pj_task}\t#{session_attached}\t#{session_windows}\t#{session_path}'
-    tmux list-windows -a -F $'W\t#{session_id}\t#{session_name}\t#{@pj_task}\t#{window_id}\t#{window_index}\t#{window_name}\t#{pane_current_path}'
-    zoxide query -l 2>/dev/null | sed 's/^/Z\t/'
-    ssh_hosts
-    find -L "$HOME/.config" -mindepth 1 -maxdepth 1 -type d ! -path "$HOME/.config/chezmoi" 2>/dev/null | sort | sed 's/^/C\t/'
-} | jq -Rn --arg self "$self" --arg home "$HOME" \
-    --arg cur "$(tmux display -p '#{session_id}')" --arg last "$(tmux display -p '#{client_last_session}')" '
+tmux list-sessions -F $'#{session_id}\t#{session_name}\t#{@pj_task}\t#{session_attached}\t#{session_windows}\t#{session_path}' |
+    jq -Rn --arg home "$HOME" \
+        --arg cur "$(tmux display -p '#{session_id}')" --arg last "$(tmux display -p '#{client_last_session}')" '
     def tilde: if startswith($home) then "~" + .[($home | length):] else . end;
-    def session_name: rtrimstr("/") | split("/") | last // "root" | gsub("\\."; "");
-    [inputs | split("\t")] as $rows
-    | ($rows | map(select(.[0] == "S" and .[3] == ""))) as $sessions
-    | ($rows | map(select(.[0] == "S") | .[2])) as $names
-    | ($rows | map(select(.[0] == "Z") | .[1])) as $zoxide
-    | ($sessions | map(select(.[1] != $cur))) as $others
-    | def dir($category; $icon):
-        (.[1] | session_name) as $name
-        | {category: $category, icon: $icon, title: (.[1] | tilde),
-           description: (if $names | any(. == $name) then "switch to \($name)" else "new session \($name)" end),
-           action: {shell: "\($self | @sh) --dir \(.[1] | @sh)"}};
-    [
-      (($others | map(select(.[2] == $last)) + map(select(.[2] != $last)))[]
-       | {category: "Sessions", icon: "󱂬", title: .[2],
-          description: "\(.[5]) window\(if .[5] == "1" then "" else "s" end)\(if .[4] != "0" then " · attached" else "" end) · \(.[6] | tilde)",
-          action: {tmux: "switch-client -t \(.[1] | @sh)"}}
-         + (if .[4] != "0" then {iconColor: "#5eff6c"} else {} end)),
-      ($rows[] | select(.[0] == "W" and .[3] == "")
-       | (.[6] | capture("^(?<icon>[^\\x00-\\x7f]) (?<title>.*)$") // {icon: "", title: .}) as $w
-       | {category: "Windows", icon: $w.icon, title: $w.title,
-          description: "\(.[2]):\(.[5]) · \(.[7] | tilde)",
-          action: {tmux: "switch-client -t \("\(.[1]):\(.[4])" | @sh)"}}),
-      ($rows[] | select(.[0] == "H")
-       | {category: .[3], icon: "󰒋", iconColor: .[2], title: .[1],
-          description: "Ghostty window on \(.[1])'"'"'s tmux (ghostty-ssh)",
-          action: {shell: "\($self | @sh) --ssh \(.[1] | @sh)"}}),
-      ($rows[] | select(.[0] == "Z") | dir("Zoxide"; "")),
-      ($rows[] | select(.[0] == "C" and (.[1] as $d | $zoxide | any(. == $d) | not)) | dir("Config"; "󱃖")),
-      ($sessions[]
-       | {category: "Rename", icon: "󰑕", title: "Rename \(.[2])", description: "rename the session",
-          action: {tmux: "command-prompt -I \(.[2] | @sh) -p \("Rename \(.[2]):" | @sh) \("rename-session -t \(.[1] | @sh) -- \"%%%\"" | @sh)"}}),
-      ($others[]
-       | {category: "Kill", icon: "󱂧", title: "Kill \(.[2])", description: "kill the session",
-          action: {tmux: "kill-session -t \(.[1] | @sh)"}})
-    ]'
+    [inputs | split("\t") | select(.[2] == "" and .[0] != $cur)]
+    | (map(select(.[1] == $last)) + map(select(.[1] != $last)))
+    | map({category: "Sessions", icon: "󱂬", title: .[1],
+           description: "\(.[4]) window\(if .[4] == "1" then "" else "s" end)\(if .[3] != "0" then " · attached" else "" end) · \(.[5] | tilde)",
+           action: {tmux: "switch-client -t \(.[0] | @sh)"}}
+          + (if .[3] != "0" then {iconColor: "#5eff6c"} else {} end))'

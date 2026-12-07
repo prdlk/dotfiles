@@ -12,9 +12,6 @@
 #   pick git-files        the current repo's tracked files (every file outside
 #                         a repo), newest first; tab marks several, enter
 #                         opens them in nvim
-#   pick files            files and directories under the cwd (hidden ones
-#                         too, not .git); enter prints the path (yazi's
-#                         ctrl-t reveals it)
 #   pick pj FILE [HEADER] pj's task records from FILE; enter runs the task
 #   pick omp-sessions     omp-session's sessions of this repo; enter resumes
 #                         one, ctrl-n starts a new session
@@ -288,10 +285,6 @@ git-files)
         --bind="ctrl-s:transform:$q --cycle-src files")
     [ ${#files[@]} -gt 0 ] || exit 1
     nvim -- "${files[@]}" </dev/tty >/dev/tty
-    ;;
-files)
-    fd -H -E .git | pick_fzf --prompt='files ❯ ' \
-        --preview='test -d {} && eza --tree --level 2 --color=always {} || bat -n --color=always {}'
     ;;
 pj)
     # Record: display, kind, target, root, runner, manifest.
