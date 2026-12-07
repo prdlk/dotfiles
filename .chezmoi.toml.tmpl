@@ -5,9 +5,12 @@
    which decrypts every encrypted_ file. Skipped while that key is the
    identity of $recipient below; a key that is not (left from another setup,
    so apply fails with "incorrect identity for recipient block") is moved to
-   key.txt.stale and the password asked again. Three tries (two retries).
-   Enter alone, three wrong tries, or no terminal skip it: without the key,
-   .chezmoiignore.tmpl leaves every encrypted_ file out of the apply.
+   key.txt.stale and the password asked again. Three tries (two retries);
+   each try reports its result: a wrong password says so (and how many tries
+   are left), a right one says the secrets are unlocked, any other decrypt
+   error is printed. Enter alone, three wrong tries, or no terminal skip it:
+   without the key, .chezmoiignore.tmpl leaves every encrypted_ file out of
+   the apply.
 2. Full or slim install, once per machine (data.install). Full installs all
    of .chezmoidata/packages.yaml; slim skips the cargo crates (servers).
    Without a terminal pass it: `--promptChoice 'Install=slim'`.
@@ -39,6 +42,8 @@ if ! (: </dev/tty) 2>/dev/null; then
     exit 0
 fi
 trap 'stty echo </dev/tty' EXIT INT TERM
+ok() { printf '\033[32m✓ %s\033[0m\n' "$1" >/dev/tty; }
+bad() { printf '\033[31m✗ %s\033[0m\n' "$1" >/dev/tty; }
 for try in 1 2 3; do
     printf 'Master password (enter to skip secrets): ' >/dev/tty
     stty -echo </dev/tty
@@ -50,18 +55,32 @@ for try in 1 2 3; do
         exit 0
     fi
     # --no-tty: chezmoi reads the passphrase from stdin instead of the terminal.
-    if printf '%s\n' "$password" | "$0" --no-tty age decrypt --passphrase --output "$1" "$2" >/dev/null 2>&1; then
+    if err=$(printf '%s\n' "$password" | "$0" --no-tty age decrypt --passphrase --output "$1" "$2" 2>&1 >/dev/null); then
         chmod 600 "$1"
         if "$0" age-keygen -y "$1" 2>/dev/null | grep -qxF "$3"; then
+            ok "Password accepted; secrets unlocked."
             exit 0
         fi
         mv -f "$1" "$1.stale"
-        echo "key.txt.age holds a key that is not the one for $3; secrets skipped (moved to $1.stale)." >/dev/tty
+        bad "key.txt.age holds a key that is not the one for $3; secrets skipped (moved to $1.stale)."
         exit 0
     fi
-    [ "$try" -lt 3 ] && echo "Wrong password ($((3 - try)) left)." >/dev/tty
+    case $err in
+    *"incorrect passphrase"*) ;;
+    *)
+        rm -f "$1"
+        bad "Could not decrypt key.txt.age: ${err#Enter passphrase: }"
+        echo "Secrets skipped; run chezmoi init again to add them." >/dev/tty
+        exit 0
+        ;;
+    esac
+    if [ "$try" -lt 3 ]; then
+        bad "Wrong password; try again ($((3 - try)) left)."
+    else
+        bad "Wrong password."
+    fi
 done
-echo "Secrets skipped after three tries; run chezmoi init again to add them." >/dev/tty
+echo "Secrets skipped after three wrong passwords; run chezmoi init again to add them." >/dev/tty
 ` .chezmoi.executable $identity $encrypted $recipient -}}
 {{- end -}}
 {{- $install := promptChoiceOnce . "install" "Install" (list "full" "slim") "full" -}}
