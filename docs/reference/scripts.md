@@ -284,27 +284,38 @@ tagger push TAG [--message MSG] [--remote origin] [--ref HEAD]
 ```sh
 tmux-sessions
 tmux-sessions --new QUERY
-tmux-sessions --dir DIR
-tmux-sessions --ssh HOST
+tmux-sessions --complete
 ```
 
-With no arguments, it prints the **Sessions** palette items:
+With no arguments, it prints the **Sessions** palette items: the running sessions only. The current session and pj-palette sessions (`@pj_task`) are not listed. The last session comes first. Attached sessions are green. Enter runs `switch-client`.
 
-| Group | Items | Action |
+`--new QUERY` is the palette's `query` item. The palette shows it when you type text. It does the first action that applies:
+
+| Order | QUERY is | Action |
 | --- | --- | --- |
-| Sessions | Every session except the current one; the last one first; attached ones green | `switch-client` |
-| Windows | `<session>:<index> · <cwd>` | `switch-client` |
-| Tailnet, SSH | `Host` aliases of `~/.ssh/config` (no patterns, not this host), in their accent color. Tailnet: `HostName` in `100.64.0.0/10` or `*.ts.net`. Local tmux only. | `--ssh` |
-| Zoxide | `zoxide query -l` | `--dir` |
-| Config | Directories in `~/.config` that zoxide does not list (not `~/.config/chezmoi`) | `--dir` |
-| Rename | One per session | `command-prompt` |
-| Kill | One per session except the current one | `kill-session` |
+| 1 | The name of a session | Switch to the session. |
+| 2 | A directory path (`~` is expanded) | Open the session for the directory. |
+| 3 | A ghq repo | Open the session for the repo. |
+| 4 | A `zoxide query` match | Open the session for the directory. |
+| 5 | A `Host` alias of `~/.ssh/config` (local tmux only) | Run `ghostty-ssh QUERY` in the background. |
+| 6 | Any other text | Make the session QUERY in the tmux default directory. |
 
-- `--new QUERY`: the `query` item. Switches to session QUERY; else starts it in QUERY (a directory), else in the `zoxide query` match, else in the tmux default directory.
-- `--dir DIR`: switches to or starts the session named after the basename of DIR, without dots.
-- `--ssh HOST`: runs `ghostty-ssh HOST` in the background.
+- The session for a directory has the basename of the directory, without dots. If this session exists, the script switches to it.
+- A ghq repo matches in this order: the repo name is QUERY, the repo path ends in `/QUERY`, the repo path contains QUERY. The match is not case-sensitive. The most recently used repo wins.
+- ssh hosts are not used in a tmux that you reach over ssh. A Ghostty window would open on the remote machine.
 
-pj-palette sessions (`@pj_task`) are not listed. **Needs:** tmux, `jq`, `zoxide`.
+`--complete` is the palette's `complete` command. It prints completion candidates, one for each line, as `icon<TAB>name`. The order is the order that `--new` uses. Duplicate names are removed.
+
+| Icon | Candidate |
+| --- | --- |
+|  | A running tmux session |
+|  | A ghq repo name, the most recently used first |
+|  | A zoxide directory name |
+| 󰑱 | An ssh `Host` alias (local tmux only) |
+
+When you type, the palette shows the icon of the first candidate that starts with your text, and the rest of the name as dim text. Push <kbd>Tab</kbd> (or <kbd>Right</kbd> at the end of the text) to accept it. When your text is the name of a candidate, the result item below the search box shows the icon of that candidate.
+
+**Needs:** tmux, `jq`, `ghq`, `zoxide`, `mtime-sort`, `ghostty-ssh` (desktop layer).
 
 ## topgrade-window
 

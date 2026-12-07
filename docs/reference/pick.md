@@ -3,7 +3,7 @@
 `~/.local/bin/pick` (source `dot_local/bin/executable_pick`) is a bash script with every fzf picker. For the design, see [Pickers](../explanation/pickers.md).
 
 ```sh
-pick [ghq-repos | git-files | files | pj FILE [HEADER] | omp-sessions | jobs FILE | agents | obsidian | kitty-days]
+pick [ghq-repos | git-files | pj FILE [HEADER] | omp-sessions | jobs FILE | agents | obsidian | kitty-days]
 ```
 
 `pick` with no argument lists the pickers. An unknown argument prints the usage and exits 2. In the `pick` menu, `ghq-repos` starts `$SHELL` in the picked directory and `pj` runs `pj`.
@@ -12,7 +12,6 @@ pick [ghq-repos | git-files | files | pj FILE [HEADER] | omp-sessions | jobs FIL
 | --- | --- | --- |
 | [`pick ghq-repos`](#ghq-repos) | ghq repos or Obsidian vaults | <kbd>ctrl-o</kbd> (`gho`), yazi <kbd>Ctrl</kbd>+<kbd>g</kbd> |
 | [`pick git-files`](#git-files) | Files of the current repo | <kbd>ctrl-e</kbd> in zsh and bash |
-| [`pick files`](#files) | Files and directories below the cwd | yazi <kbd>Ctrl</kbd>+<kbd>t</kbd> |
 | [`pick pj FILE [HEADER]`](#pj) | pj task records | <kbd>ctrl-p</kbd>, <kbd>down</kbd> on an empty prompt |
 | [`pick omp-sessions`](#omp-sessions) | omp sessions of this repo | zsh <kbd>ctrl-a</kbd> (`omp-session`) |
 | [`pick jobs FILE`](#jobs) | fish background jobs | fish <kbd>ctrl-z</kbd> with two or more jobs |
@@ -67,10 +66,6 @@ Preview (<kbd>ctrl-f</kbd> changes it): `graph` (`git log --graph --all`, 300 co
 ## git-files
 
 Sources: `tracked` (default; `git ls-files` from the toplevel, or `fd -t f` outside a repo) and `all` (`fd -t f -H -E .git`), both through `mtime-sort`. Preview: `bat -n` with `BAT_THEME=ansi`. <kbd>tab</kbd> marks files. <kbd>enter</kbd> opens the marked files (or the current file) in `nvim`. **Needs:** `git`, `fd`, `bat`, `nvim`.
-
-## files
-
-Every file and directory below the cwd, hidden ones included, without `.git` (`fd -H -E .git`), in `fd` order. Preview: `eza --tree --level 2` or `bat -n`. <kbd>enter</kbd> prints the relative path. **Needs:** `fd`, `eza`, `bat`.
 
 ## pj
 

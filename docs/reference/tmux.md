@@ -154,7 +154,7 @@ The tree nvim runs `treemux_init.lua` under `NVIM_APPNAME=nvim-treemux` (state i
 | `palettes/tasks.json` | **Project Tasks** (`prefix t`, Ghostty `ctrl+shift+p` / `ctrl+shift+space`), from [`pj-palette`](scripts.md#pj-palette) |
 | `palettes/omp.json` | **omp**, from `pj-palette --omp` |
 | `palettes/workmux.json` | **Workmux** (`prefix w`), from [`workmux-palette`](scripts.md#workmux-palette) |
-| `palettes/sessions.json` | **Sessions** (`prefix o`, Ghostty `ctrl+shift+o`), from [`tmux-sessions`](scripts.md#tmux-sessions) |
+| `palettes/sessions.json` | **Sessions** (`prefix o`, Ghostty `super+enter` or `ctrl+shift+o`): running sessions only; typed text opens a session, ghq repo, zoxide directory or ssh host, and <kbd>Tab</kbd> completes it. From [`tmux-sessions`](scripts.md#tmux-sessions) |
 | `hidden.json` | Hides **Switch Theme...** |
 | `shortcuts.json` | Ghostty chords next to built-in items |
 | `theme.json` | cyberdream colors. Ignored on Omarchy; the desktop layer links it to the active theme. |

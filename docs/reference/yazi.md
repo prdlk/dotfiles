@@ -34,7 +34,8 @@ All entries are `[[mgr.prepend_keymap]]`, so the default keymap stays.
 | <kbd>g</kbd> <kbd>b</kbd> / <kbd>f</kbd> | Back / forward |
 | <kbd>g</kbd> <kbd>m</kbd> <kbd>p</kbd> / <kbd>s</kbd> / <kbd>h</kbd> | `sftp://gdrive-personal` / `gdrive-sonr` / `gdrive-hyperauth` (the `vfs.toml` services are in comments, so these do not work) |
 | <kbd>;</kbd> / <kbd>'</kbd> | bunny hop menu / fuzzy search of hops |
-| <kbd>Ctrl</kbd>+<kbd>t</kbd> | [`pick files`](pick.md#files), then `ya emit reveal` |
+| <kbd>Ctrl</kbd>+<kbd>e</kbd> | `$SHELL -c nvim` in the current directory: nvim starts with no file argument |
+| <kbd>Ctrl</kbd>+<kbd>o</kbd> | `omp` in the current directory |
 | <kbd>Ctrl</kbd>+<kbd>g</kbd> | [`pick ghq-repos`](pick.md#ghq-repos), then `ya emit cd` |
 | <kbd>Ctrl</kbd>+<kbd>v</kbd> / <kbd>Ctrl</kbd>+<kbd>x</kbd> | `yazi-nvim-open vsplit` / `split` (in an nvim terminal only) |
 | <kbd>A</kbd> | `create --dir` |
