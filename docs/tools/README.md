@@ -22,6 +22,7 @@ Packages come from `.chezmoidata/packages.yaml` and are installed by `run_onchan
 | [workmux](workmux.md) | worktree + tmux session per agent | `dot_config/workmux/config.yaml` | n/a (palette: cyberdream) |
 | [LeetCode](leetcode.md) | leetcode CLI | none (`~/.leetcode` is local, untracked) | n/a |
 | [SSH](ssh.md) | ssh | `private_dot_ssh/encrypted_private_config.age` | n/a |
+| [GPG](gpg.md) | gpg | `private_dot_gnupg/` (age-encrypted), `.chezmoiscripts/run_onchange_after_40-gpg-import.sh` | n/a |
 
 - [Git](git.md): Identity from chezmoi data, diff pagers, gh credential helper.
 - [Yazi](yazi.md): Keymap, plugins, bookmarks, and the Neovim bridge.

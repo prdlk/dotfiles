@@ -44,15 +44,19 @@ Eleven scripts run during `chezmoi apply`, all in `.chezmoiscripts/`, a director
 
    Reinstall yazi plugins when the manifest changes.
 
-10. **45-tmux-plugins (after, every apply)**
+10. **40-gpg-import (after, onchange)**
+
+   Import the GPG public key and trust it ultimately.
+
+11. **45-tmux-plugins (after, every apply)**
 
    Clone tmux plugins from `tmux.conf` that are missing.
 
-11. **50-stale-links (after, every apply)**
+12. **50-stale-links (after, every apply)**
 
    Remove links left behind by files deleted from the repo.
 
-12. **90-topgrade (after, `chezmoi update` only)**
+13. **90-topgrade (after, `chezmoi update` only)**
 
    Start topgrade in its own tmux window (`topgrade-window`) and return. Always last; skipped under [`update`](../shell/scripts.md#update), which starts topgrade after every layer.
 
@@ -66,6 +70,7 @@ Eleven scripts run during `chezmoi apply`, all in `.chezmoiscripts/`, a director
 | `.chezmoiscripts/run_onchange_after_25-skills.sh.tmpl` | after | onchange | sha256 of `.skills` as JSON |
 | `.chezmoiscripts/run_onchange_after_30-bat-cache.sh.tmpl` | after | onchange | sha256 of `dot_config/bat/themes/cyberdream.tmTheme` and `dot_config/bat/config` |
 | `.chezmoiscripts/run_onchange_after_35-yazi-plugins.sh.tmpl` | after | onchange | sha256 of `dot_config/yazi/package.toml` |
+| `.chezmoiscripts/run_onchange_after_40-gpg-import.sh` | after | onchange | Its own content: the public key it holds |
 | `.chezmoiscripts/run_after_45-tmux-plugins.sh` | after | every apply | Always runs; only stats directories unless a plugin is missing |
 | `.chezmoiscripts/run_after_50-stale-links.sh.tmpl` | after | every apply | Always runs; scans `$HOME`'s top level, `~/.config`, `~/.local/bin`, `~/.ssh` |
 | `.chezmoiscripts/run_after_90-topgrade.sh` | after | every apply | Does nothing unless `CHEZMOI_COMMAND` is `update` and `UPDATE_DEFER_TOPGRADE` is unset |
@@ -176,6 +181,10 @@ The re-run trigger is the rendered crate and mise lists, which change with the m
 ## 35-yazi-plugins
 
 `.chezmoiscripts/run_onchange_after_35-yazi-plugins.sh.tmpl` reinstalls yazi plugins whenever `dot_config/yazi/package.toml` changes (the template hashes the source file). It exits quietly if `ya` is missing or `${XDG_CONFIG_HOME:-$HOME/.config}/yazi/package.toml` does not exist, and otherwise runs `ya pkg install`. If that fails, it deletes ya's clone cache (`${XDG_CACHE_HOME:-$HOME/.cache}/yazi/packages`), since clones made by an older ya can break a newer one, and retries once. The plugins land in `~/.config/yazi/plugins/`, which chezmoi does not manage apart from the vendored `bunny.yazi`. The plugin list is on the [yazi page](../tools/yazi.md).
+
+## 40-gpg-import
+
+`.chezmoiscripts/run_onchange_after_40-gpg-import.sh` (a plain script) holds the armored GPG public key, imports it with `gpg --batch --import` and sets its ownertrust to ultimate (`<fingerprint>:6:` into `gpg --import-ownertrust`); the fingerprint is read from the key with `gpg --show-keys`. It exits quietly without `gpg`. The secret keys are the age-encrypted `~/.gnupg/private-keys-v1.d/<keygrip>.key` files, written before it in the file phase on machines with the [master password](config.md#master-password); gpg-agent finds them by keygrip once the public key is in the keyring. See [GPG](../tools/gpg.md).
 
 ## 45-tmux-plugins
 

@@ -24,6 +24,7 @@ packages:
     - {arch: base-devel, apt: build-essential}
     - {arch: jq, brew: jq, apt: jq}
     - {arch: mise, brew: mise} # Ubuntu: https://mise.run, in 15-tools
+    - {arch: gnupg, brew: gnupg, apt: gnupg} # 40-gpg-import (the keys in ~/.gnupg)
     # shells tmux starts (the login shell) and their prompt and history
     - {arch: fish, brew: fish, apt: fish} # Ubuntu: ppa:fish-shell/release-4 (noble's archive has 3.7)
     - {arch: zsh, apt: zsh} # macOS ships zsh

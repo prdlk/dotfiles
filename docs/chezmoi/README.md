@@ -41,11 +41,13 @@ The repo is a [chezmoi](https://chezmoi.io) source directory at `~/.local/share/
   run_after_50-stale-links.sh.tmpl
   run_onchange_after_30-bat-cache.sh.tmpl
   run_onchange_after_35-yazi-plugins.sh.tmpl
+  run_onchange_after_40-gpg-import.sh
   run_after_90-topgrade.sh
 dot_bashrc
 dot_zshrc
 dot_gitconfig.tmpl
 private_dot_ssh/
+private_dot_gnupg/
 dot_config/
   atuin/
   bash/
@@ -104,7 +106,7 @@ chezmoi encodes target names and attributes in source file names. These are the 
 | `.tmpl` | Rendered with Go templates and chezmoi data | `dot_gitconfig.tmpl`, `dot_config/shell/aliases.sh.tmpl`, all scripts, the config and ignore files |
 | `run_once_` / `run_onchange_` + `before_` / `after_` | Script, with run frequency and phase | See [Apply scripts](scripts.md) |
 
-Prefixes stack in chezmoi's fixed order, e.g. `private_dot_foo`, `executable_dot_bar`. No source file currently uses `encrypted_`; `chezmoi add --encrypt` adds one, decrypted on every machine with the [master password](config.md#master-password).
+Prefixes stack in chezmoi's fixed order, e.g. `private_dot_foo`, `executable_dot_bar`. `encrypted_` files (`chezmoi add --encrypt`: the SSH key pair and config, `secrets.fish`, the GPG keys) are decrypted on every machine with the [master password](config.md#master-password).
 
 ## Symlink mode
 
