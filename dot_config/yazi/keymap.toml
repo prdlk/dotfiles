@@ -100,9 +100,14 @@ run = "plugin smart-enter"
 desc = "Enter the child directory, or open the file"
 
 [[mgr.prepend_keymap]]
-on = "<C-t>"
-run = 'shell --block -- p=$(pick files) && [ -n "$p" ] && ya emit reveal "$p"'
-desc = "Jump to a file or directory (pick files)"
+on = "<C-e>"
+run = 'shell "$SHELL -c nvim" --block'
+desc = "Drop to shell in the current directory and start nvim"
+
+[[mgr.prepend_keymap]]
+on = "<C-o>"
+run = "shell --block -- omp"
+desc = "Start omp in the current directory"
 
 [[mgr.prepend_keymap]]
 on = "<C-g>"
