@@ -29,7 +29,6 @@ packages:
     # shells tmux starts (the login shell) and their prompt and history
     - {arch: fish, brew: fish, apt: fish} # Ubuntu: ppa:fish-shell/release-4 (noble's archive has 3.7)
     - {arch: starship, brew: starship, mise: starship}
-    - {arch: atuin, brew: atuin, mise: atuin} # also the palette's Shell History
     - {arch: zoxide, brew: zoxide, apt: zoxide} # the shells' cd
     - {arch: eza, brew: eza, apt: eza} # the interactive `ls` alias; ghq-repos channel preview
     # the editor and the multiplexer
