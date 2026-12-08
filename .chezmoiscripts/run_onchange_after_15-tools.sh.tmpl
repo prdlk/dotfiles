@@ -85,7 +85,9 @@ if command -v mise >/dev/null 2>&1; then
     global=$(mise ls --global --json)
     missing=''
     for tool in{{ range $mise }} {{ . | quote }}{{ end }}; do
-        echo "$global" | jq -e --arg t "${tool%@*}" 'has($t)' >/dev/null || missing="$missing $tool"
+        # the global config's key: the spec without @version or [options]
+        key=${tool%@*}
+        echo "$global" | jq -e --arg t "${key%%\[*}" 'has($t)' >/dev/null || missing="$missing $tool"
     done
     # shellcheck disable=SC2086 # one word per tool
     [ -z "$missing" ] || mise use -g $missing

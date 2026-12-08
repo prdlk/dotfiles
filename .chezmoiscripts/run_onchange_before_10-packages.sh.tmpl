@@ -11,10 +11,11 @@ if [ "$(id -u)" -eq 0 ]; then SUDO=""; else SUDO="sudo"; fi
 # name (outside mise's shims, which exist without a version): one installed
 # some other way, a source build or a vendor installer, has files of its own
 # (ghostty's xterm-ghostty terminfo, an app in /Applications) that the
-# package's would collide with.
+# package's would collide with. A tap formula (owner/tap/name) is checked as
+# its last part.
 absent() {
     for p in "$@"; do
-        case $(command -v "$p" 2>/dev/null) in
+        case $(command -v "${p##*/}" 2>/dev/null) in
         '' | */mise/shims/*) printf '%s\n' "$p" ;;
         esac
     done
@@ -112,7 +113,7 @@ eval "$("$brew" shellenv)"
 installed=$(brew list --formula -1)
 missing=''
 for f in {{ $brew | join " " }}; do
-    echo "$installed" | grep -qx "$f" || missing="$missing $f"
+    echo "$installed" | grep -qx "${f##*/}" || missing="$missing $f"
 done
 # shellcheck disable=SC2046,SC2086  # one word per formula
 pkg_install "brew install" $(absent $missing)
