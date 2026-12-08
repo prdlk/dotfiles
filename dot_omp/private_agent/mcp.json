@@ -15,12 +15,28 @@
     "obscura": {
       "type": "stdio",
       "command": "docker",
-      "args": ["run", "-i", "--rm", "h4ckf0r0day/obscura", "mcp"]
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "h4ckf0r0day/obscura",
+        "mcp"
+      ]
     },
     "tmux": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "tmux-mcp", "--shell-type=fish"]
+      "args": [
+        "-y",
+        "tmux-mcp",
+        "--shell-type=fish"
+      ]
+    },
+    "atuin": {
+      "command": "/home/prad/.atuin/bin/atuin",
+      "args": [
+        "mcp"
+      ]
     }
   }
 }

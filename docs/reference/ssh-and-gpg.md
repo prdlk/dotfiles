@@ -49,7 +49,7 @@ Key: `Prad Nukala <prad@nuka.la>`, ed25519 signing, cv25519 encryption subkey.
 | --- | --- |
 | Fingerprint | `AFBB6A3FA20C06F2B7A33EC92EBA475010000667` |
 | Keygrips | `DC9050867E1D780385525FEA9F9996A2D82D1429` (primary, `[SC]`), `D037A10A313CF33FD304562D3BCF587D22043763` (subkey, `[E]`) |
-| Package | `gnupg` |
+| Packages | `gnupg`; `pass` (the password store in `~/.password-store`, not managed by this repo) |
 
 | Source | Target |
 | --- | --- |
