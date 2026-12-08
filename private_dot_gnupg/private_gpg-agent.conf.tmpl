@@ -1,0 +1,10 @@
+# gpg-agent: a passphrase or PIN asked once lasts until the agent restarts
+# (reboot, logout) or 12 h, whichever is first. The YubiKey's PIN is cached by
+# the agent with no expiry and stays verified on the card, so fish clears both
+# every 12 h (conf.d/35-gpg-pin-expiry.fish).
+default-cache-ttl 43200
+max-cache-ttl 43200
+{{- if eq .chezmoi.os "darwin" }}
+# The macOS dialog (Homebrew pinentry-mac); Linux uses gnupg's own pinentry.
+pinentry-program {{ if eq .chezmoi.arch "arm64" }}/opt/homebrew{{ else }}/usr/local{{ end }}/bin/pinentry-mac
+{{- end }}
