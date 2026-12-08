@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# omp-auth-save — after a /login or /logout, re-encrypt omp's stored
-# credentials (`omp auth export`) into the dotfiles as omp-credentials.json.age.
-# Commit and push it; `chezmoi update` on the other machines then imports them
-# (.chezmoiscripts/run_onchange_after_42-omp-auth).
+# omp-auth-save — after a /login or /logout, store omp's credentials (`omp
+# auth export`) in the password store as omp/credentials and push it;
+# `chezmoi update` on the other machines then imports them
+# (.chezmoiscripts/run_onchange_after_99-omp-auth).
 set -euo pipefail
-out="$(chezmoi source-path)/omp-credentials.json.age"
-omp auth export | chezmoi encrypt --output "$out"
-echo "omp-auth-save: wrote $out; commit and push it"
+omp auth export | pass insert --multiline --force omp/credentials >/dev/null
+pass git push --quiet
+echo "omp-auth-save: stored omp/credentials and pushed the password store"

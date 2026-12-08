@@ -88,6 +88,13 @@ if [ -n "$aur_missing" ]; then
     fi
 fi
 
+# pcscd for the YubiKey (scdaemon.conf disables scdaemon's own CCID driver):
+# Arch ships the socket disabled; Ubuntu's package enables it. Only under
+# systemd (not in a container).
+if [ -d /run/systemd/system ] && pacman -Q pcsclite >/dev/null 2>&1 && ! systemctl is-enabled --quiet pcscd.socket; then
+    $SUDO systemctl enable --now pcscd.socket
+fi
+
 {{ else if eq $family "darwin" -}}
 {{- $brew := list -}}
 {{- $cask := list -}}

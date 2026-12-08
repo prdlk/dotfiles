@@ -1,0 +1,19 @@
+{{- if eq (includeTemplate "pass-ready" .) "yes" -}}
+#!/bin/sh
+# Import omp's provider credentials (API keys and OAuth logins, MCP OAuth too)
+# from the password store entry omp/credentials, the output of `omp auth
+# export`. `omp auth import` merges them into ~/.omp/agent/agent.db. Only
+# where pass can decrypt (.chezmoitemplates/pass-ready); reruns when the
+# entry changes. Refresh it after a /login on any machine: omp-auth-save.
+# 99: the last script of an apply, after everything else (90-topgrade too),
+# so a running omp session sees its credentials change only at the very end.
+# credentials hash: {{ passRaw "omp/credentials" | sha256sum }}
+set -eu
+# Where mise (15-tools) puts omp; chezmoi's environment can predate both.
+PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+if ! command -v omp >/dev/null 2>&1; then
+    echo "omp-auth: omp is not installed; credentials not imported" >&2
+    exit 0
+fi
+pass show omp/credentials | omp auth import -
+{{ end -}}
