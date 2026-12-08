@@ -19,7 +19,7 @@ The desktop layer has the desktop scripts (`cp-appid`, `free-router`, `ghostty-s
 | [`host-accent`](#host-accent) | sh | Accent colors of a host |
 | [`mtime-sort`](#mtime-sort) | sh + perl | Sort path lines, newest first |
 | [`omp-auth-save`](#omp-auth-save) | bash | Encrypt omp's credentials into the repo |
-| [`omp-continue`](#omp-continue) | sh | nvim, `omp --continue` and treemux in tmux |
+| [`omp-continue`](#omp-continue) | sh | nvim and `omp --continue` in tmux |
 | [`omp-session`](#omp-session) | python3 | Resume or start omp for the current repo |
 | [`pick`](#pick) | bash | The fzf pickers |
 | [`pj`](#pj) | bash | Task runner for every task source of a project |
@@ -160,7 +160,7 @@ Runs `omp auth export | chezmoi encrypt --output "$(chezmoi source-path)/omp-cre
 
 ## omp-continue
 
-Runs `nvim +OmpContinue!` (`:OmpContinue` is in `~/.config/nvim/lua/config/omp_term.lua`). nvim restores the session of this worktree and branch. `omp --continue` opens in a pane below nvim (33%), the treemux tree opens at the right edge, and the omp pane is zoomed (`prefix z` unzooms). Outside tmux it starts a tmux session. **Started by:** fish <kbd>ctrl-a</kbd>. **Needs:** tmux, `nvim` with the nvim external, `omp`.
+Runs `nvim +OmpContinue!` (`:OmpContinue` is in `~/.config/nvim/lua/config/omp_term.lua`). nvim restores the session of this worktree and branch. `omp --continue` opens in a pane below nvim (33%), and the omp pane is zoomed (`prefix z` unzooms). Outside tmux it starts a tmux session. **Started by:** fish <kbd>ctrl-a</kbd>. **Needs:** tmux, `nvim` with the nvim external, `omp`.
 
 ## omp-session
 
@@ -339,9 +339,10 @@ topgrade-window --force   # also within the cooldown
 - Cooldown: after a run with every step OK, it writes the time to `${XDG_STATE_HOME:-~/.local/state}/topgrade/last-ok`. A start in the next 6 hours (`TOPGRADE_COOLDOWN_HOURS`) prints `topgrade: skipped, every step passed N min ago`. `--force` or `TOPGRADE_FORCE=1` runs it.
 - An existing `topgrade` window or session continues.
 - The window ends with `topgrade: every step OK` or `topgrade: failed steps (exit N); see the summary above` (also a tmux message) and stays open until Enter.
+- Before it starts topgrade (after the cooldown and running-window checks), `gum confirm` asks "Upgrade packages with topgrade now?" on `/dev/tty` (default Yes). No prints `topgrade: skipped` and exits 0; Ctrl-C exits 130. Without a terminal it starts without asking. Without gum it starts nothing and exits 1.
 - Without topgrade, it prints a warning and exits 0.
 
-**Used by:** [90-topgrade](chezmoi-scripts.md#90-topgrade), [`update`](#update). **Needs:** `topgrade`, tmux.
+**Used by:** [90-topgrade](chezmoi-scripts.md#90-topgrade), [`update`](#update). **Needs:** `topgrade`, `gum`, tmux.
 
 ## update
 

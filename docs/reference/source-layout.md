@@ -10,7 +10,7 @@ The repo is the chezmoi source directory `~/.local/share/chezmoi`. Remote: [prdl
 .chezmoi.toml.tmpl          config template, rendered by chezmoi init
 .chezmoitemplates/          age-key, github-access, host-accent, os-family
 .chezmoidata/               aliases, externals, packages, skills, user (.yaml)
-.chezmoiexternal.toml       nvim, tpm, treemux, tmux-palette-plugin
+.chezmoiexternal.toml       nvim, tpm, tmux-palette-plugin
 .chezmoiignore.tmpl         ignore rules
 .chezmoiremove              retired targets
 .chezmoiscripts/            every run_ script
@@ -73,7 +73,7 @@ Patterns match target paths relative to `$HOME`. chezmoi does not write or remov
 | Each path from `data.replace` with value `false` | Always | Existing configs kept at init. See [Existing configs](init.md#existing-configs). |
 | `.config/tmux-palette/theme.json` | `omarchy` on `PATH` | The desktop layer links it |
 | `.config/lazygit/.omc/**` | Always | Tool state in the lazygit directory |
-| `.config/tmux/plugins/**` except `tpm`, `treemux`, `tmux-palette-plugin` | Always | Plugins from [45-tmux-plugins](chezmoi-scripts.md#45-tmux-plugins) or tpm. The three exceptions are externals. |
+| `.config/tmux/plugins/**` except `tpm`, `tmux-palette-plugin` | Always | Plugins from [45-tmux-plugins](chezmoi-scripts.md#45-tmux-plugins) or tpm. The two exceptions are externals. |
 | `.config/fish/fish_variables` | Always | fish universal variables, written at runtime |
 | `.config/nvim/lazy-lock.json`, `.config/nvim/.git/**`, `.config/nvim/.omc/**`, `.config/nvim/.understand-anything/**` | Always | State in the nvim external |
 | `.config/mise`, `.config/mise/**` | Always | mise versions are local to each machine |

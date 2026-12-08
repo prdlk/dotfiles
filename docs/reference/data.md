@@ -33,10 +33,10 @@ Per-OS deviations, by group (the comments in `packages.yaml`):
 
 | Group | Tools | Deviations |
 | --- | --- | --- |
-| Install scripts | `git`, `curl`, `base-devel` / `build-essential`, `jq`, `mise` | macOS has curl. Ubuntu gets mise from `https://mise.run`. |
+| Install scripts | `git`, `curl`, `base-devel` / `build-essential`, `jq`, `mise`, `gum` | macOS has curl. Ubuntu gets mise from `https://mise.run`, and gum through mise. gum is required: `chezmoi update` asks with it before topgrade. |
 | Shells | `fish`, `starship`, `atuin`, `zoxide`, `eza` | Ubuntu: fish from `ppa:fish-shell/release-4` (noble has 3.7); starship and atuin through mise. zsh is not installed. |
 | Editor and multiplexer | `neovim`, `tmux`, Victor Mono Nerd Font | Ubuntu: neovim (`aqua:neovim/neovim`) and tmux (`tmux/tmux-builds`) through mise, because noble's tmux 3.4 rejects `extended-keys-format`. Font: see [Platforms](platforms.md#per-os-differences). |
-| Neovim and tmux helpers | `ripgrep`, `fd`, `fzf`, `unzip`, `bat`, `lazygit`, `lazydocker`, `yazi`, `btop`, `onefetch`, `gum` | Ubuntu: apt for `ripgrep`, `unzip`, `btop`; mise for the rest (apt's fzf 0.44 is older than the 0.60 that `pick` needs; apt renames `fd` and `bat`). |
+| Neovim and tmux helpers | `ripgrep`, `fd`, `fzf`, `unzip`, `bat`, `lazygit`, `lazydocker`, `yazi`, `btop`, `onefetch` | Ubuntu: apt for `ripgrep`, `unzip`, `btop`; mise for the rest (apt's fzf 0.44 is older than the 0.60 that `pick` needs; apt renames `fd` and `bat`). |
 | yazi previewers and opener | `ffmpeg`, `7zip`, `poppler`, `resvg`, `imagemagick`, `mpv` | Homebrew: `sevenzip`. apt: `poppler-utils`. Ubuntu: `resvg` through mise; no `imagemagick`. |
 | tmux palette | `python` / `python3` | Runs `atuin-pick`. macOS uses the `python3` of the Xcode tools. |
 | Git and forges | `github-cli`, `git-delta`, `gitea-cli` | `github-cli` is `gh` on Homebrew and mise. `gitea-cli` (`gt`) is on pacman and Homebrew only. |

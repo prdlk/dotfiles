@@ -24,7 +24,7 @@ The colors are user options (`@tab-*`). Omarchy renders a `tmux-colors.conf` for
 
 ## Even panes
 
-When the focus moves to another pane, `select-layout -E` spreads the panes evenly. A manual resize lasts until the next focus change. Some panes must keep their size: the treemux tree, the workmux sidebar, and splits with a fixed share. These panes have a marker option, and the hook skips their windows.
+When the focus moves to another pane, `select-layout -E` spreads the panes evenly. A manual resize lasts until the next focus change. Some panes must keep their size: the workmux sidebar and splits with a fixed share. These panes have a marker option, and the hook skips their windows.
 
 ## Full-width popups that dim the background
 
@@ -33,15 +33,3 @@ Every popup opens through `popup-full.sh`: full width, just below the status lin
 Popups set an explicit background. Ghostty applies `background-opacity` only to cells with the default background, so a popup without a background would show the pane through the blur.
 
 tmux has no popup hooks. To dim the window behind a popup, `command-alias[100]` redefines `display-popup`: it sets a dim `window-style`, starts `popup-undim.sh`, and runs the real command. `popup-undim.sh` waits for the popup process to exit and removes the style. The alias is first in `tmux.conf`, because tmux parses a binding when it binds it.
-
-## Treemux fork
-
-The file tree is a fork of treemux. Upstream joins the tree to the current pane, so the tree can be in the middle of the window. The fork:
-
-- makes a full-height column at the window edge (`split-window -hf`), with a width in percent of the window;
-- moves it back to the edge after splits and layout changes (`anchor_sidebar.sh`);
-- allows one tree per window, found by `@treemux-nvim-addr`;
-- follows the shell cwd with a cheap watcher (`/proc`, no process on an idle tick);
-- moves the tree over `nvim --server --remote-expr`: about 2 ms, against 60 ms with pynvim.
-
-Opening takes about 70 ms; a `cd` shows in the tree in 25–45 ms. The tree forwards the editor's key mappings to the editor nvim, so the tree is not a dead end for keys. nvim has Neo-tree disabled; the tree is the only file tree.

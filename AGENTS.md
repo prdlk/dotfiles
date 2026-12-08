@@ -36,7 +36,6 @@ Config lives in two places. Check which one before editing.
 |---|---|---|
 |`~/.config/nvim`|prdlk/nvim|`.chezmoiexternal.toml`|
 |`~/.config/tmux/plugins/tpm`|tmux-plugins/tpm|`.chezmoiexternal.toml`|
-|`~/.config/tmux/plugins/treemux`|prdlk/treemux|`.chezmoiexternal.toml` (fork tmux.conf relies on)|
 |`~/.config/tmux/plugins/tmux-palette-plugin`|prdlk/tmux-palette-plugin|`.chezmoiexternal.toml` (fork)|
 
 These stay on their GitHub URLs; they are separate repos, not part of this one. tmux (`dot_config/tmux`) and tmux-palette (`dot_config/tmux-palette`) are local files here, not externals. kitty and Ghostty live in the desktop layer.

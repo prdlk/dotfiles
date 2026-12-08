@@ -27,7 +27,7 @@ General facts:
 
 - `20-gh-extensions` is a fish script. The other scripts use `#!/bin/sh` with `set -eu` (`25-skills` and `45-tmux-plugins` use `set -u`).
 - `40-gpg-import`, `45-tmux-plugins` and `90-topgrade` are not templates.
-- No script asks a question. `chezmoi init` asks everything ([Init](init.md)).
+- No script asks a question, except the topgrade confirm that `90-topgrade` reaches through `topgrade-window` (`chezmoi update` only). `chezmoi init` asks everything else ([Init](init.md)).
 - A `run_onchange_` script runs again when its rendered content changes. The package scripts render their lists, so a manifest edit is the trigger. Other scripts hold a checksum comment, for example `# package.toml hash: {{ include "dot_config/yazi/package.toml" | sha256sum }}`.
 - An `onchange` script that exits non-zero runs again on the next apply. One that exits 0 does not.
 - No script touches the Omarchy desktop layer.
@@ -129,4 +129,4 @@ chezmoi does not remove a target whose source is gone, so a symlink to a deleted
 
 ## 90-topgrade
 
-Exits at once unless `CHEZMOI_COMMAND=update`. It also exits when `UPDATE_DEFER_TOPGRADE` is set ([`update`](scripts.md#update) sets it). Otherwise it runs [`topgrade-window`](scripts.md#topgrade-window) and returns. A failed topgrade step does not fail `chezmoi update`. `chezmoi update --exclude=scripts` skips it.
+Exits at once unless `CHEZMOI_COMMAND=update`. It also exits when `UPDATE_DEFER_TOPGRADE` is set ([`update`](scripts.md#update) sets it). Otherwise it runs [`topgrade-window`](scripts.md#topgrade-window), which asks with `gum confirm` before starting topgrade, and returns. A failed topgrade step does not fail `chezmoi update`; answering No exits 0, Ctrl-C exits 130. `chezmoi update --exclude=scripts` skips it.

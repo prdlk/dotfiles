@@ -1,10 +1,10 @@
 # About externals
 
-Some configs live in their own git repos: the Neovim config and three tmux plugins. chezmoi clones them as `git-repo` externals. The list is in [Externals](../reference/externals.md).
+Some configs live in their own git repos: the Neovim config and two tmux plugins. chezmoi clones them as `git-repo` externals. The list is in [Externals](../reference/externals.md).
 
 ## Why separate repos
 
-A config with its own repo has its own history, its own pull requests, and its own users. Other machines and other people can use prdlk/nvim without these dotfiles. A fork such as prdlk/treemux must stay a normal git repo, so that upstream changes can merge into it.
+A config with its own repo has its own history, its own pull requests, and its own users. Other machines and other people can use prdlk/nvim without these dotfiles. A fork such as prdlk/tmux-palette-plugin must stay a normal git repo, so that upstream changes can merge into it.
 
 A git checkout cannot be a symlink into the source tree. So an external is a real checkout in `$HOME`, and the source tree holds only the `.toml` declaration. You edit, commit and push in the checkout, for example in `~/.config/nvim`. There is nothing to commit in this repo.
 

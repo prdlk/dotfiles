@@ -10,10 +10,11 @@ update
 
 `update` updates every chezmoi layer (pull, apply, pull externals), starts topgrade in a tmux window named `topgrade`, then reloads tmux and Ghostty. It returns before topgrade ends.
 
-1. Switch to the `topgrade` window.
-2. Type the sudo password.
-3. Read the result line: `topgrade: every step OK`, or `topgrade: failed steps (exit N); see the summary above`.
-4. Press Enter to close the window.
+1. Answer the `gum confirm` "Upgrade packages with topgrade now?" (Enter = Yes; No skips this run).
+2. Switch to the `topgrade` window.
+3. Type the sudo password.
+4. Read the result line: `topgrade: every step OK`, or `topgrade: failed steps (exit N); see the summary above`.
+5. Press Enter to close the window.
 
 If topgrade passed less than 6 hours ago, it does not run. To run it anyway, use `update --force`.
 
@@ -23,7 +24,7 @@ If topgrade passed less than 6 hours ago, it does not run. To run it anyway, use
 chezmoi update
 ```
 
-This pulls this repo, applies it, pulls every external, and starts topgrade. To skip topgrade, use `chezmoi update --exclude=scripts`.
+This pulls this repo, applies it, pulls every external, and asks whether to start topgrade. To skip topgrade without the question, use `chezmoi update --exclude=scripts`.
 
 ## Apply without a pull or upgrade
 

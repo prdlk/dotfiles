@@ -4,10 +4,10 @@ The tmux config and the tmux command palette. For the design, see [tmux design](
 
 | | |
 | --- | --- |
-| Source | `dot_config/tmux/`: `tmux.conf`, `pane-styles.conf`, `tmux-nerd-font-window-name.yml`, `treemux_init.lua`, and the `executable_` scripts `login-shell.sh`, `popup-full.sh`, `popup-undim.sh`, `copy-last-output.sh`, `resurrect-omp.sh` |
+| Source | `dot_config/tmux/`: `tmux.conf`, `pane-styles.conf`, `tmux-nerd-font-window-name.yml`, and the `executable_` scripts `login-shell.sh`, `popup-full.sh`, `popup-undim.sh`, `copy-last-output.sh`, `resurrect-omp.sh` |
 | Palette source | `dot_config/tmux-palette/`: `commands.json`, `hidden.json`, `shortcuts.json`, `theme.json`, `palettes/*.json` |
 | Target | `~/.config/tmux/`, `~/.config/tmux-palette/` |
-| Plugins | `~/.config/tmux/plugins/` (tpm, treemux and tmux-palette-plugin are [externals](externals.md)) |
+| Plugins | `~/.config/tmux/plugins/` (tpm and tmux-palette-plugin are [externals](externals.md)) |
 | Package | `tmux` (mise on Ubuntu) |
 
 The plain files are symlinks. The `executable_` scripts are copies: after an edit in place, run `chezmoi re-add <file>`.
@@ -19,7 +19,7 @@ The plain files are symlinks. The `executable_` scripts are copies: after an edi
 | Prefix | `ctrl+b`. `ctrl+space` opens the [command palette](#command-palette). |
 | `default-command` | `~/.config/tmux/login-shell.sh`: the login shell from `getent passwd` (`dscl` on macOS; else `/bin/sh`), started with `-l`, exported as `$SHELL` |
 | `default-shell` | `/bin/sh` (for `run-shell`, `if-shell`, `#()`, popups) |
-| Server `PATH` | Adds `/opt/homebrew/{sbin,bin}`, `~/.local/share/mise/shims`, `~/.cargo/bin` to the global environment when they exist |
+| Server `PATH` | Adds `/opt/homebrew/{sbin,bin}`, `/home/linuxbrew/.linuxbrew/{sbin,bin}`, `~/.local/share/mise/shims`, `~/.cargo/bin` to the global environment when they exist |
 | `default-terminal` | `tmux-256color`; `RGB` for every terminal; `clipboard` and `hyperlinks` features; `extkeys` for xterm-kitty. Run `tmux kill-server` to apply a feature change. |
 | `extended-keys` | `on`, format `csi-u` |
 | `base-index`, `pane-base-index` | `1`; `renumber-windows on` |
@@ -52,7 +52,6 @@ No key binds `M-[`, because it breaks the terminal queries of yazi.
 | `prefix E` | tmux-expose (every session as a live thumbnail) in a full-width popup; Ghostty `ctrl+backspace`. `E` again closes it. Replaces `select-layout -E`. |
 | `prefix a` | omp popup for this session, toggle (see [`pj-palette`](scripts.md#pj-palette)) |
 | `prefix y` / `prefix e` / `prefix g` | yazi / Neovim / lazygit in a new window in the pane directory (Ghostty `ctrl+shift+f` / — / `ctrl+shift+g`) |
-| `prefix Tab` / `prefix BSpace` | Treemux sidebar of this window, toggle; `BSpace` also focuses it (Ghostty `ctrl+shift+e`) |
 | `prefix h` / `prefix v` | Split below / right, in the pane directory |
 | `prefix x` | Kill pane |
 | `M-Enter` / `M-S-Enter` / `M-Escape` | Split below / split right / kill pane |
@@ -99,7 +98,6 @@ Load order: the cyberdream defaults, then `source-file -q ~/.local/state/omarchy
 
 | Pane option | Set by |
 | --- | --- |
-| `@treemux-nvim-addr` | The treemux sidebar |
 | `@workmux_role` | The workmux agent sidebar |
 | `@pane-fixed` | Palette **Neovim Split** (60%) and **Shell History** (25%), `pj-palette` task split (25%), the omp pane below nvim (33%) |
 
@@ -117,32 +115,12 @@ Every popup (except tmux-palette's own) opens through `~/.config/tmux/popup-full
 | `tmux-plugins/tmux-resurrect` | `@resurrect-dir $HOME/.local/share/tmux-resurrect`, `@resurrect-capture-pane-contents on`, `@resurrect-hook-post-save-layout` = `resurrect-omp.sh` |
 | `tmux-plugins/tmux-continuum` | `@continuum-save-interval 10`, `@continuum-restore on` |
 | `prdlk/tmux-palette-plugin` | `@palette-key C-Space`; needs Bun (`bun install` on first load) |
-| `prdlk/treemux` | `@treemux-tree-client neo-tree`, `@treemux-tree-position right`, `@treemux-tree-width '15%'`, `@treemux-nvim-command "NVIM_APPNAME=nvim-treemux nvim -u $HOME/.config/tmux/treemux_init.lua"`, `@treemux-refresh-interval 0.02`, `@treemux-persistent off` |
 
 [45-tmux-plugins](chezmoi-scripts.md#45-tmux-plugins) clones missing plugins on apply.
 
 ### Persistence
 
-resurrect saves sessions, windows, panes, directories, pane contents and default programs to `~/.local/share/tmux-resurrect` (`last` is the newest). continuum saves every 10 minutes and restores the last save when the first tmux server starts. `resurrect-omp.sh` saves each treemux pane as `tmux kill-pane`, so restored tree panes close.
-
-## Treemux sidebar
-
-A Neo-tree file tree at the right edge, 15% of the window width, full height. One tree per window at most.
-
-| Key (in the tree) | Action |
-| --- | --- |
-| `Enter` | Open in the nvim of the window; else split nvim off the shell pane at the git root (`@treemux-editor-position` / `-size`, default top 70%) |
-| `t` | Open in the shell pane, no split |
-| `-` / `_` | Send the quoted path to the shell pane with / without Enter (`N-`: pane N) |
-| `ctrl+_` | Copy the path to a tmux buffer |
-| `Q`, `q`, `ctrl+q`, `ZZ`, `alt+q` | Close the tree |
-| `ctrl+e` | Back to the editor (in nvim, `ctrl+e` focuses or opens the tree) |
-| `h` / `l`, `O`, `Y`, `<C-j>` / `<C-k>` | Collapse / expand, open with the system app, copy path, fuzzy finder move |
-| Editor mappings | Normal-mode mappings of `~/.config/nvim/lua/plugins/astrocore.lua`, the `<C-…>` / `<Leader>…` chords of the editor plugin specs, and `<Leader>u`, run in the editor nvim over RPC |
-
-Not forwarded: `F`, `J`, `K`, `vv`, `<C-p>`, `<C-c>`, `H`/`L`, `<Tab>`, `T` (top of tree).
-
-The tree nvim runs `treemux_init.lua` under `NVIM_APPNAME=nvim-treemux` (state in `~/.local/share/nvim-treemux`). Shared plugins are pinned to the editor's `lazy-lock.json`. After `:Lazy update` in the editor, run `:Lazy sync` in the tree. `~/.local/share/tmux/treemux/directory_widths.txt` is a symlink to `/dev/null`.
+resurrect saves sessions, windows, panes, directories, pane contents and default programs to `~/.local/share/tmux-resurrect` (`last` is the newest). continuum saves every 10 minutes and restores the last save when the first tmux server starts.
 
 ## Command palette
 

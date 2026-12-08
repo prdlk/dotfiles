@@ -46,7 +46,7 @@ The config is the external [prdlk/nvim](https://github.com/prdlk/nvim) at `~/.co
 | [Aliases](aliases.md) | `e`, `vim` (fish), `e.v`, `e.t` |
 | [yazi](yazi.md) | `edit` opener and <kbd>Ctrl</kbd>+<kbd>v</kbd> / <kbd>Ctrl</kbd>+<kbd>x</kbd> through `yazi-nvim-open`, which needs `_G.EditFromYazi` (`lua/config/yazi_session.lua`) |
 | [git](git.md#difftool) | `git difftool` runs `:CodeDiff` |
-| [tmux](tmux.md#treemux-sidebar) | treemux, `omp-continue` (`:OmpContinue`), smart-splits pane keys |
+| [tmux](tmux.md) | `omp-continue` (`:OmpContinue`), smart-splits pane keys |
 
 ## LeetCode CLI
 
@@ -69,7 +69,7 @@ The config is the external [prdlk/nvim](https://github.com/prdlk/nvim) at `~/.co
 | `ripgrep` | Neovim, `cp-appid` |
 | `zoxide` | `zoxide init fish`, the `cd` functions, `ghg-clone`, `tmux-sessions` |
 | `jq` | `pj`, the palette scripts, fish pnpm helpers, `skills-sync`, `gtm` |
-| `gum` | `ai`, `ghn`, `gtm`, `ghg-clone`, `workmux-palette`, fish pnpm helpers |
+| `gum` | `topgrade-window` (the `chezmoi update` / `update` confirm), `ai`, `ghn`, `gtm`, `ghg-clone`, `workmux-palette`, fish pnpm helpers |
 | `btop` | Palette item **btop**; Waybar on Omarchy |
 | `unzip` | Mason (Neovim) |
 | `onefetch` | `gho`, `pick ghq-repos` |
