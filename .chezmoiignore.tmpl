@@ -20,10 +20,6 @@ install.sh
 # ~/.config/chezmoi/key.txt at init. Never applied as ~/key.txt.age.
 key.txt.age
 
-# omp's provider credentials, age-encrypted; imported into omp's credential
-# store by run_onchange_after_42-omp-auth, never applied as a file.
-omp-credentials.json.age
-
 # Without a usable age key every encrypted_ file is left out, so apply never
 # tries to decrypt it: no key (master password skipped at `chezmoi init`), or
 # a key that is not the identity of the configured recipient (a stale key
@@ -35,7 +31,7 @@ omp-credentials.json.age
 {{-   warnf "%s does not match the age recipient; secrets skipped, run chezmoi init to enter the master password" $key }}
 {{- end }}
 {{- if not $usable }}
-{{-   range concat (glob (joinPath .chezmoi.sourceDir "**/encrypted_*")) (glob (joinPath .chezmoi.sourceDir "**/create_encrypted_*")) }}
+{{-   range glob (joinPath .chezmoi.sourceDir "**/encrypted_*") }}
 {{-     $target := list }}
 {{-     range splitList "/" (trimPrefix (printf "%s/" $.chezmoi.sourceDir) .) }}
 {{-       $c := regexReplaceAll "^((after|before|create|empty|encrypted|exact|executable|external|literal|modify|once|onchange|private|readonly|remove|run|symlink)_)+" . "" }}
@@ -58,6 +54,23 @@ omp-credentials.json.age
 {{-   range .privateExternals }}
 {{ . }}
 {{-   end }}
+{{- end }}
+
+# The password store: only where data.secrets is true and git has prad.codes
+# credentials, else its clone would fail or is not wanted.
+{{- if or (not (get . "secrets")) (ne (includeTemplate "prad-codes-access" .) "yes") }}
+.password-store
+{{- end }}
+
+# Files rendered from the password store with `pass`: left out until it can
+# decrypt here (.chezmoitemplates/pass-ready), so apply never calls a pass
+# that would fail.
+{{- if ne (includeTemplate "pass-ready" .) "yes" }}
+.config/fish/conf.d/secrets.fish
+.ssh/id_ed25519
+.ssh/id_ed25519.pub
+.ssh/config
+.atuin/data/key
 {{- end }}
 
 # Existing configs kept at `chezmoi init` (data.replace = false): their external

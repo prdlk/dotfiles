@@ -14,6 +14,12 @@
 2. Full or slim install, once per machine (data.install). Full installs all
    of .chezmoidata/packages.yaml; slim skips the cargo crates (servers).
    Without a terminal pass it: `--promptChoice 'Install=slim'`.
+2b. Whether this machine uses the password store (data.secrets), once per
+   machine; default no. Yes: chezmoi clones prad.codes/env/password-store to
+   ~/.password-store and renders the fish secrets, the ssh key and config,
+   the atuin key and the omp credentials from it with `pass` (the GPG key
+   on the YubiKey, or the age-encrypted one). No: none of that is cloned,
+   asked or written. Without a terminal: `--promptBool 'Password store=true'`.
 3. For each existing config in the way of a git-repo external (a non-empty
    directory or file that is not a checkout): replace it, the old copy kept
    as <path>.bak-<time>, or keep it and skip that external (data.replace).
@@ -91,6 +97,7 @@ echo "Secrets skipped after three wrong passwords; run chezmoi init again to add
 ` .chezmoi.executable $identity $encrypted $recipient -}}
 {{- end -}}
 {{- $install := promptChoiceOnce . "install" "Install" (list "full" "slim") "full" -}}
+{{- $secrets := promptBoolOnce . "secrets" "Password store" false -}}
 {{- /* 3. Existing configs in the way of a git-repo external: replace each (old
 copy kept) or keep it and skip that external. Asked once per path while it is
 in the way; 05-externals acts on the answers, .chezmoiignore.tmpl skips the
@@ -98,6 +105,8 @@ kept ones. Private externals are left out without GitHub HTTPS credentials. */ -
 {{- $access := output "sh" "-c" "printf 'protocol=https\\nhost=github.com\\n\\n' | GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true SSH_ASKPASS=true git credential fill 2>/dev/null | grep -q '^password=.' && echo yes || true" | trim -}}
 {{- $skip := list -}}
 {{- if ne $access "yes" }}{{ $skip = (include (joinPath .chezmoi.sourceDir ".chezmoidata/externals.yaml") | fromYaml).privateExternals }}{{ end -}}
+{{- $pradCodes := output "sh" "-c" "printf 'protocol=https\\nhost=prad.codes\\n\\n' | GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true SSH_ASKPASS=true git credential fill 2>/dev/null | grep -q '^password=.' && echo yes || true" | trim -}}
+{{- if or (not $secrets) (ne $pradCodes "yes") }}{{ $skip = append $skip ".password-store" }}{{ end -}}
 {{- $files := glob (joinPath .chezmoi.sourceDir ".chezmoiexternals" "*.toml") -}}
 {{- if stat (joinPath .chezmoi.sourceDir ".chezmoiexternal.toml") -}}
 {{-   $files = append $files (joinPath .chezmoi.sourceDir ".chezmoiexternal.toml") -}}
@@ -257,6 +266,9 @@ encryption = "age"
     # only): the servers. Asked once at `chezmoi init`, kept after; ask again
     # with `chezmoi init --prompt`.
     install = {{ $install | quote }}
+    # true: the password store (~/.password-store) and the secrets rendered
+    # from it with `pass`. Asked once at `chezmoi init`; default false.
+    secrets = {{ $secrets }}
 
 # Existing configs that were in the way of a git-repo external at init:
 # true = move aside and clone (05-externals), false = keep, external skipped.

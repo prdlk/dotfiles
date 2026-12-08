@@ -1,0 +1,5 @@
+{{- /* "yes" when git has HTTPS credentials for prad.codes (a stored token, gt's
+login), else empty. Like github-access: asks git's credential helpers without
+prompting; local state only, no network. Used to leave the password store
+external out where it cannot be cloned. */ -}}
+{{- output "sh" "-c" "printf 'protocol=https\\nhost=prad.codes\\n\\n' | GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true SSH_ASKPASS=true git credential fill 2>/dev/null | grep -q '^password=.' && echo yes || true" | trim -}}

@@ -1,6 +1,6 @@
 {{- /* "yes" when ~/.config/chezmoi/key.txt is the identity of the configured
-age recipient, so the secrets (encrypted_ files, omp-credentials.json.age) can
-be decrypted; else empty: no key (master password skipped at `chezmoi init`),
+age recipient, so the encrypted_ files (the GPG secret keys) can be
+decrypted; else empty: no key (master password skipped at `chezmoi init`),
 or a stale key from another setup. */ -}}
 {{- $key := joinPath .chezmoi.homeDir ".config/chezmoi/key.txt" -}}
 {{- if stat $key -}}

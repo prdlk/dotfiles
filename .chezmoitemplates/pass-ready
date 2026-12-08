@@ -1,0 +1,10 @@
+{{- /* "yes" when this machine can render secrets from the password store: it
+uses the store (data.secrets), pass is installed, ~/.password-store is cloned,
+and gpg has a secret key (or the YubiKey's stub) for the store's .gpg-id. Else
+empty: .chezmoiignore.tmpl then leaves every pass-rendered file out, and
+99-omp-auth does nothing. On a new machine the store is cloned and the GPG key
+imported during the first apply, so the secrets come with the second. */ -}}
+{{- $gpgid := joinPath .chezmoi.homeDir ".password-store/.gpg-id" -}}
+{{- if and (get . "secrets") (lookPath "pass") (stat $gpgid) -}}
+{{-   output "sh" "-c" "gpg --batch --list-secret-keys -- \"$(head -n 1 \"$0\")\" >/dev/null 2>&1 && echo yes || true" $gpgid | trim -}}
+{{- end -}}
