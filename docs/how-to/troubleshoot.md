@@ -59,7 +59,7 @@ A tool replaced a symlink with a changed file. [06-overrides](../reference/chezm
 
 ## atuin fails with a migration error
 
-`migration … was previously applied but is missing in the resolved migrations` means that an old atuin binary runs. Remove `~/.atuin/bin` and the `PATH` lines for it. Use only the packaged atuin.
+`migration … was previously applied but is missing in the resolved migrations` means that an old atuin binary runs. Keep only `~/.atuin/bin/atuin`: remove any package-manager copy (`pacman -Rns atuin`, `brew uninstall atuin`, `mise unuse -g atuin`; `chezmoi apply` does this when 15-tools runs), then run `atuin update`.
 
 ## The fish colors are not cyberdream
 

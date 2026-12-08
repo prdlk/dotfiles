@@ -18,7 +18,8 @@ dot_bashrc, dot_zshrc, dot_gitconfig.tmpl
 dot_omp/                    omp config: marketplaces.json, plugins/, private_agent/
 private_dot_ssh/            encrypted ssh config and key pair
 private_dot_gnupg/          encrypted GPG secret keys
-dot_config/                 atuin bash bat fish gh gh-dash go lazydocker lazygit shell
+private_dot_atuin/          atuin config, themes and encrypted sync key
+dot_config/                 bash bat fish gh gh-dash go lazydocker lazygit shell
                             starship.toml.tmpl tmux tmux-palette topgrade.toml.tmpl
                             workmux yazi zsh
 dot_local/bin/              scripts for every shell
@@ -48,7 +49,7 @@ chezmoi ignores every source entry whose name starts with `.` (`.claude/`, `.git
 | Source form | Meaning | Example |
 | --- | --- | --- |
 | `dot_` | Target name starts with `.` | `dot_config` → `~/.config` |
-| `private_` | Target mode `0600` / `0700` | `dot_config/atuin/private_config.toml` |
+| `private_` | Target mode `0600` / `0700` | `private_dot_atuin/private_config.toml` |
 | `executable_` | Target has the executable bit | Every file in `dot_local/bin/` |
 | `encrypted_` … `.age` | age-encrypted; decrypted on apply | `private_dot_ssh/encrypted_private_config.age` |
 | `symlink_`, `empty_` | Symlink target / keep when empty | Not used |
@@ -68,7 +69,8 @@ Patterns match target paths relative to `$HOME`. chezmoi does not write or remov
 | `install.sh` | Always | Bootstrap script, run from GitHub or the checkout |
 | `key.txt.age` | Always | Init decrypts it to `~/.config/chezmoi/key.txt` |
 | `omp-credentials.json.age` | Always | [42-omp-auth](chezmoi-scripts.md#42-omp-auth) imports it into omp |
-| Target of every `encrypted_` source file | No usable age key (`age-key` template) | Apply cannot decrypt them. See [Master password](init.md#master-password). |
+| Target of every `encrypted_` and `create_encrypted_` source file | No usable age key (`age-key` template) | Apply cannot decrypt them. See [Master password](init.md#master-password). |
+| `.atuin/data/key` | `~/.local/share/atuin` exists and `~/.atuin/data` does not | atuin still uses that legacy data dir; writing the key would create `~/.atuin/data` and hide it. See [atuin](atuin.md). |
 | `.local/bin/hermes` | On goliath | goliath has the real `hermes` at that path |
 | Each path from `data.replace` with value `false` | Always | Existing configs kept at init. See [Existing configs](init.md#existing-configs). |
 | `.config/tmux-palette/theme.json` | `omarchy` on `PATH` | The desktop layer links it |
@@ -82,4 +84,4 @@ Patterns match target paths relative to `$HOME`. chezmoi does not write or remov
 
 ## .chezmoiremove
 
-`.chezmoiremove` lists targets that this repo wrote as real files or clones and no longer manages. Examples: retired `~/.local/bin` scripts (such as `dotup`), `~/.config/yazi.toml`, a retired bat syntax clone. Without Omarchy, it also removes `~/.local/bin/ghostty-ssh` and `ghostty-tmux` (they moved to the desktop layer). chezmoi removes these targets on apply. Retired plain files were symlinks; [50-stale-links](chezmoi-scripts.md#50-stale-links) removes those.
+`.chezmoiremove` lists targets that this repo wrote as real files or clones and no longer manages. Examples: retired `~/.local/bin` scripts (such as `dotup`), `~/.config/yazi.toml`, a retired bat syntax clone, the old atuin config `~/.config/atuin/config.toml` (moved to `~/.atuin`). Without Omarchy, it also removes `~/.local/bin/ghostty-ssh` and `ghostty-tmux` (they moved to the desktop layer). chezmoi removes these targets on apply. Retired plain files were symlinks; [50-stale-links](chezmoi-scripts.md#50-stale-links) removes those.

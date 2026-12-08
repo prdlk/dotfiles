@@ -25,7 +25,7 @@ Interactive shells only. In order:
 5. Sources every `~/.config/bash/functions/*.bash`.
 6. `eval "$(starship init bash)"` if starship exists.
 7. `FZF_CTRL_T_OPTS` and `FZF_ALT_C_OPTS` (as in [fish](fish.md#10-envfish)), `eval "$(fzf --bash)"`, then sources `keybinds.bash`.
-8. `eval "$(atuin init bash)"` if atuin exists.
+8. Sources `~/.atuin/bin/env` (puts `~/.atuin/bin` on `PATH`) if it exists, then `eval "$(atuin init bash)"` if atuin exists.
 
 ## ~/.zshrc
 
@@ -38,7 +38,7 @@ Interactive shells only. In order:
 7. Window title (`precmd`): `%~`, with the first 10 characters of the hostname over SSH. In tmux it also sets the window name (`ESC k`).
 8. fzf options as in bash, then `source <(fzf --zsh)`.
 9. The first `zsh-syntax-highlighting.zsh` in `/usr/share/zsh/plugins/zsh-syntax-highlighting/`, `/usr/share/zsh-syntax-highlighting/` or `$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/`.
-10. `eval "$(atuin init zsh)"`. This line comes after syntax highlighting, although a comment says that highlighting must be last.
+10. Sources `~/.atuin/bin/env` if it exists, then `eval "$(atuin init zsh)"`. This comes after syntax highlighting, although a comment says that highlighting must be last.
 
 ## Key binding mechanics
 

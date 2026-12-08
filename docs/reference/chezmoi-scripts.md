@@ -74,6 +74,8 @@ Installs tools that do not come from the OS package manager. It puts `~/.cargo/b
 | Step | Condition | Action |
 | --- | --- | --- |
 | Homebrew environment | macOS | `brew shellenv` |
+| atuin | `~/.atuin/bin/atuin` missing | `curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuin.sh \| ATUIN_NO_MODIFY_PATH=1 sh -s -- --non-interactive --only`: the binary only, no `atuin setup`, no rc file edits |
+| Old atuin | A package-manager atuin is installed | `sudo pacman -Rns --noconfirm atuin` (Arch), `brew uninstall --formula atuin` (macOS), `mise unuse -g atuin` (Ubuntu); a failure is a warning |
 | mise | Ubuntu, no `mise` | `curl -fsSL https://mise.run \| sh` |
 | rustup | `packages.shared.cargo` not empty, no `cargo` | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh -s -- -y --no-modify-path` |
 | cargo-binstall | Not on `PATH` | From its release script `install-from-binstall-release.sh` |

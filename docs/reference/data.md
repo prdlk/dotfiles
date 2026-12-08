@@ -34,7 +34,7 @@ Per-OS deviations, by group (the comments in `packages.yaml`):
 | Group | Tools | Deviations |
 | --- | --- | --- |
 | Install scripts | `git`, `curl`, `base-devel` / `build-essential`, `jq`, `mise`, `gum`, `gnupg`, `pass` | macOS has curl. Ubuntu gets mise from `https://mise.run`, and gum through mise. gum is required: `chezmoi update` asks with it before topgrade. `pass` uses the GPG key that `gnupg` holds. |
-| Shells | `fish`, `starship`, `atuin`, `zoxide`, `eza` | Ubuntu: fish from `ppa:fish-shell/release-4` (noble has 3.7); starship and atuin through mise. zsh is not installed. |
+| Shells | `fish`, `starship`, `zoxide`, `eza` | Ubuntu: fish from `ppa:fish-shell/release-4` (noble has 3.7); starship through mise. zsh is not installed. atuin is not in the manifest: its own installer, in [15-tools](chezmoi-scripts.md#15-tools). |
 | Editor and multiplexer | `neovim`, `tmux`, Victor Mono Nerd Font | Ubuntu: neovim (`aqua:neovim/neovim`) and tmux (`tmux/tmux-builds`) through mise, because noble's tmux 3.4 rejects `extended-keys-format`. Font: see [Platforms](platforms.md#per-os-differences). |
 | Neovim and tmux helpers | `ripgrep`, `fd`, `fzf`, `unzip`, `bat`, `lazygit`, `lazydocker`, `yazi`, `btop`, `onefetch` | Ubuntu: apt for `ripgrep`, `unzip`, `btop`; mise for the rest (apt's fzf 0.44 is older than the 0.60 that `pick` needs; apt renames `fd` and `bat`). |
 | yazi previewers and opener | `ffmpeg`, `7zip`, `poppler`, `resvg`, `imagemagick`, `mpv` | Homebrew: `sevenzip`. apt: `poppler-utils`. Ubuntu: `resvg` through mise; no `imagemagick`. |

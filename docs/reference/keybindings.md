@@ -19,7 +19,7 @@ The keys at the shell prompt in fish, zsh and bash. For tmux keys, see [tmux](tm
 | <kbd>ctrl-t</kbd> | fzf: insert picked files at the cursor | Same | Same |
 | <kbd>alt-c</kbd> | fzf: cd into a picked directory | Same | Same |
 | <kbd>ctrl-r</kbd> | atuin search | Same | Same |
-| <kbd>up</kbd> | atuin search, history of the current directory | Same | Same |
+| <kbd>up</kbd> | atuin search, every host and directory | Same | Same |
 | <kbd>ctrl-a</kbd> | [`omp-continue`](scripts.md#omp-continue) | [`omp-session`](scripts.md#omp-session) | — |
 | <kbd>ctrl-n</kbd> | `omp`: a new session | Same | — |
 | <kbd>right</kbd> | `omp` on an idle, empty prompt; else `forward-char` | — | — |

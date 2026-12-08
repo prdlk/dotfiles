@@ -50,3 +50,4 @@ Other steps use topgrade defaults. The `cargo` step runs `cargo install-update -
 | Name | Command |
 | --- | --- |
 | Agent skills (prdlk/skills) | `~/.local/bin/skills-sync --pull` |
+| Atuin | `~/.atuin/bin/atuin update` (topgrade's own atuin step needs `atuin-update`, which atuin's installer does not ship) |

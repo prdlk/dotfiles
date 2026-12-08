@@ -4,16 +4,29 @@ Shell history search for fish, bash and zsh, and the `atuin ai inline` command g
 
 | Source | Target |
 | --- | --- |
-| `dot_config/atuin/private_config.toml` | `~/.config/atuin/config.toml` (real file, mode 0600) |
-| `dot_config/atuin/themes/cyberdream.toml`, `cherry-blossom.toml` | `~/.config/atuin/themes/` (symlinks) |
+| `private_dot_atuin/private_config.toml` | `~/.atuin/config.toml` (real file, mode 0600) |
+| `private_dot_atuin/themes/cyberdream.toml`, `cherry-blossom.toml` | `~/.atuin/themes/` (symlinks) |
+| `private_dot_atuin/private_data/create_encrypted_private_key.age` | `~/.atuin/data/key`: the sync encryption key, age-encrypted, written only when missing (`create_`) |
 
-`config.toml` is a `private_` file, so it is a copy. After you edit it in place, run `chezmoi re-add ~/.config/atuin/config.toml`.
+`config.toml` is a `private_` file, so it is a copy. After you edit it in place, run `chezmoi re-add ~/.atuin/config.toml`.
+
+atuin 18.26 reads `~/.atuin/config.toml` when it exists and ignores `~/.config/atuin/config.toml`; `.chezmoiremove` deletes that old copy.
+
+The key is left out (`.chezmoiignore.tmpl`) where `~/.local/share/atuin` exists and `~/.atuin/data` does not: atuin keeps using that legacy data directory, with its own key and history, until `~/.atuin/data` exists, and writing the key would create it. It is also left out without the age key, like every encrypted file. The session (sign-in) is not in the repo: run `atuin login` once per machine; the account password is in `pass` (`atuin`).
 
 ## Installation
 
-`atuin` comes from [`packages.yaml`](data.md#packagesyaml). Each shell runs `atuin init` only if `atuin` is on `PATH`.
+[15-tools](chezmoi-scripts.md#15-tools) runs atuin's own installer on every OS when `~/.atuin/bin/atuin` is missing:
 
-> **Warning:** Do not install atuin with its curl installer. An old standalone copy in `~/.atuin/bin` once fell behind the package. The daemon then migrated the history database, and the old binary failed with `migration 20260818000000 was previously applied but is missing in the resolved migrations`.
+```sh
+curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuin.sh | ATUIN_NO_MODIFY_PATH=1 sh -s -- --non-interactive --only
+```
+
+`--non-interactive --only` installs the binary and skips `atuin setup` (no questions, no changes). `ATUIN_NO_MODIFY_PATH=1` keeps the installer out of the rc files, which are symlinks into this repo; fish (`conf.d/00-path.fish`), bash and zsh (`~/.atuin/bin/env`) and the tmux server put `~/.atuin/bin` on `PATH` themselves. topgrade upgrades it with `atuin update` (a custom command in `topgrade.toml`). Each shell runs `atuin init` only if `atuin` is on `PATH`.
+
+The same script removes a package-manager atuin: `pacman -Rns atuin` on Arch, `brew uninstall atuin` on macOS, `mise unuse -g atuin` on Ubuntu.
+
+> **Warning:** Keep one atuin binary. When a second, older copy is on `PATH`, it fails on the history database the newer daemon migrated: `migration 20260818000000 was previously applied but is missing in the resolved migrations`.
 
 ## Shell integration
 
@@ -24,7 +37,7 @@ Shell history search for fish, bash and zsh, and the `atuin ai inline` command g
 | bash | end of `~/.bashrc` | `eval "$(atuin init bash)"` |
 | zsh | end of `~/.zshrc` | `eval "$(atuin init zsh)"` |
 
-Keys: <kbd>ctrl-r</kbd> (search) and <kbd>up</kbd> (search in the history of the current directory) in all shells. In tmux, search opens in a popup (80% × 60%). See [Shell key bindings](keybindings.md).
+Keys: <kbd>ctrl-r</kbd> (search) and <kbd>up</kbd> (search across every host and directory) in all shells. See [Shell key bindings](keybindings.md).
 
 ## AI inline
 
@@ -46,30 +59,20 @@ atuin 18.21 removed `atuin ai init`. `config.fish` keeps a copy of the function 
 
 ## Configuration
 
-The settings that have an effect:
+`config.toml` is atuin 18.26's default file with these settings active (`atuin config check` finds no unknown keys):
 
 | Key | Value | Effect |
 | --- | --- | --- |
-| `filter_mode_shell_up_key_binding` | `"directory"` | <kbd>up</kbd> shows only the current directory |
-| `dotfiles.enabled` | `true` | atuin dotfiles feature |
+| `search_mode` | `"daemon-fuzzy"` | Fuzzy search through the daemon |
+| `enter_accept` | `true` | Enter runs the picked command |
+| `filter_mode_shell_up_key_binding` | `"global"` | <kbd>up</kbd> searches every host and directory |
+| `style` | `"auto"` | Compact or full by terminal size |
+| `inline_height_shell_up_key_binding` | `20` | <kbd>up</kbd> search takes 20 lines |
 | `daemon.enabled`, `daemon.autostart` | `true`, `true` | atuin starts and manages its daemon |
-| `pty_proxy.enabled` | `false` | No `atuin pty-proxy` |
+| `pty_proxy.enabled` | `true` | `atuin pty-proxy` (output capture) |
 | `theme.name` | `"cyberdream"` | `themes/cyberdream.toml` |
-| `tmux.enabled` | `true` | Search in a tmux popup (tmux 3.2+) |
-| `tmux.width` / `tmux.height` | `"80%"` / `"60%"` | Popup size |
+| `threads.enabled` | `true` | Captures agent conversations |
+| `output.enabled` | `true` | Captures what commands print |
 | `ai.enabled` | `true` | `atuin ai` |
 
-The repo has no sync server, key or session. atuin keeps its key and session in `~/.local/share/atuin`.
-
-> **Warning:** Some keys are below the `[dotfiles]` header. TOML puts them in `[dotfiles]`, so atuin ignores them:
->
-> | Key as written | Resolved |
-> | --- | --- |
-> | `search_mode = "daemon-fuzzy"` | `fuzzy` |
-> | `enter_accept = true` | `false` |
-> | `workspaces = true` | `false` |
-> | `style = "auto"` | `compact` |
-> | `inline_height_shell_up_key_binding = 20` | Unknown key |
-> | `auto_sync = true`, `update_check = true` | `true` (the default) |
->
-> `syntax_highlight = true` is under `[ai]`, not `[ui]`. To apply these settings, move the keys above `[dotfiles]`, and `syntax_highlight` into `[ui]`. `atuin config get --resolved` shows the result.
+Sync uses atuin's server (`https://api.atuin.sh`) with the defaults `auto_sync = true` and `sync_frequency = "5m"`.
