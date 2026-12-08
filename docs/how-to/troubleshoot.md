@@ -31,11 +31,11 @@ A config is in the way of an external, and init has no answer for it.
 
 ## Secrets are missing
 
-The machine has no usable age key. The apply prints a warning when the key does not match the recipient.
+On a new machine with the password store, the secrets come with the second apply: run `chezmoi apply` again. If they are still missing, check each condition of [`pass-ready`](../reference/ssh-and-gpg.md#pass-ready):
 
-1. Run `chezmoi init`.
-2. Type the master password.
-3. Run `chezmoi apply`.
+1. `chezmoi data | grep secrets` shows `true`. Otherwise see [Use the password store on a machine](manage-secrets.md#use-the-password-store-on-a-machine).
+2. `~/.password-store/.gpg-id` exists. Otherwise git has no HTTPS credentials for prad.codes: log in (for example with `gt`), then run `chezmoi apply`.
+3. `gpg --list-secret-keys` shows the key. Otherwise the machine has no usable age key (the apply prints a warning when the key does not match the recipient): run `chezmoi init`, type the master password, and run `chezmoi apply` twice. With the key on the YubiKey, plug in the card and run `gpg --card-status`.
 
 ## An external does not update
 
@@ -47,7 +47,7 @@ The machine has no usable age key. The apply prints a warning when the key does 
 
 ## fish is not the login shell
 
-Init step 5 needs a terminal. Run `chezmoi init` in a terminal. If the step fails, it prints a `✗` line with the reason. New tmux panes use the new shell only after a new tmux server: run `tmux kill-server`.
+Init step 6 needs a terminal. Run `chezmoi init` in a terminal. If the step fails, it prints a `✗` line with the reason. New tmux panes use the new shell only after a new tmux server: run `tmux kill-server`.
 
 ## .bak files appear next to configs
 

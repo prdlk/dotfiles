@@ -11,7 +11,7 @@ The setup uses three chezmoi commands and one script. Each one has a fixed job, 
 
 ## Questions only at init
 
-An apply that stops for a question is a problem: a long package install waits for a password, or a script in a container hangs. So every question is in `chezmoi init`: the master password, the Install choice, configs in the way, and the sudo password. The apply runs from start to end without input. Without a terminal, init skips the questions it can skip, and `--promptChoice` answers the Install question. The one exception is `chezmoi update` (and `update`): after the apply, it asks whether to start topgrade, since an upgrade is the one step you may want to put off. Without a terminal it does not ask.
+An apply that stops for a question is a problem: a long package install waits for a password, or a script in a container hangs. So every question is in `chezmoi init`: the master password, the Install choice, the Password store choice, configs in the way, and the sudo password. The apply runs from start to end without input. Without a terminal, init skips the questions it can skip, and `--promptChoice` and `--promptBool` answer the Install and Password store questions. The one exception is `chezmoi update` (and `update`): after the apply, it asks whether to start topgrade, since an upgrade is the one step you may want to put off. Without a terminal it does not ask.
 
 The fish login shell step is also in init, not in an apply script. `chsh` needs a password and changes the user database. That is a one-time machine setup, not a config file. Init runs it every time, but the step does nothing when fish is already the login shell.
 

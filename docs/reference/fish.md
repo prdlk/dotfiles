@@ -1,16 +1,16 @@
 # fish
 
-The fish config: `~/.config/fish` from `dot_config/fish`. fish is the main interactive shell and the login shell (init [step 5](init.md#fish-login-shell)).
+The fish config: `~/.config/fish` from `dot_config/fish`. fish is the main interactive shell and the login shell (init [step 6](init.md#fish-login-shell)).
 
 | Source | Target |
 | --- | --- |
 | `dot_config/fish/config.fish` | `~/.config/fish/config.fish` |
-| `dot_config/fish/conf.d/*.fish`, `20-aliases.fish.tmpl`, `encrypted_private_secrets.fish.age` | `~/.config/fish/conf.d/` |
+| `dot_config/fish/conf.d/*.fish`, `20-aliases.fish.tmpl`, `private_secrets.fish.tmpl` | `~/.config/fish/conf.d/` |
 | `dot_config/fish/functions/*.fish` | `~/.config/fish/functions/` |
 | `dot_config/fish/completions/*.fish` | `~/.config/fish/completions/` |
 | `dot_config/fish/themes/cyberdream.theme` | `~/.config/fish/themes/cyberdream.theme` |
 
-All targets are symlinks, except `20-aliases.fish` (template) and `secrets.fish` (encrypted). `fish_variables` is ignored and stays local.
+All targets are symlinks, except `20-aliases.fish` and `secrets.fish` (templates). `fish_variables` is ignored and stays local.
 
 ## Startup order
 
@@ -22,6 +22,7 @@ fish sources `conf.d/*.fish` in name order, then `config.fish`.
 | `10-env.fish` | Environment variables |
 | `20-aliases.fish` | [Aliases](aliases.md), rendered as plain functions |
 | `30-ssh-agent.fish` | One ssh-agent for all shells |
+| `35-gpg-pin-expiry.fish` | Clears the cached YubiKey PIN every 12 h |
 | `40-tools.fish` | mise, fzf, zoxide |
 | `50-terminal-title.fish` | tmux or screen window name |
 | `opencode-background-subagents.fish` | `OPENCODE_EXPERIMENTAL_BACKGROUND_SUBAGENTS=true`, `OPENCODE_ENABLE_EXA=1` |
@@ -77,6 +78,15 @@ Interactive shells only. An `SSH_AUTH_SOCK` from outside stays as it is.
 2. If no agent is alive, it starts `ssh-agent -c`, writes the variables to `~/.ssh/agent.env.fish`, and sources that file.
 3. If the agent has no identities (`ssh-add -l` exit 1), a background `sh` runs `ssh-add -q ~/.ssh/id_ed25519`. The key has no passphrase.
 
+### 35-gpg-pin-expiry.fish
+
+Interactive shells only, and only with `gpgconf`. The stamp file is `~/.local/state/gnupg/pin-flush`.
+
+1. Without the stamp, it creates the stamp and does nothing else.
+2. When the stamp is 12 h (43200 s) old or older, it touches the stamp and runs `gpgconf --reload gpg-agent` and `gpgconf --kill scdaemon`. scdaemon starts again on demand, and the next decryption asks for the PIN.
+
+gpg-agent caches a card PIN with no time limit, and the card stays verified, so `gpg-agent.conf`'s 12 h TTL does not cover it. See [Agent and smartcard](ssh-and-gpg.md#agent-and-smartcard).
+
 ### 40-tools.fish
 
 - mise, every shell. `MISE_FISH_AUTO_ACTIVATE=0` stops the second activation from Arch's `vendor_conf.d/mise-activate.fish`.
@@ -93,10 +103,9 @@ Inside tmux or screen (`TMUX` or `STY` set), `terminal_title` runs on every `PWD
 
 ### secrets.fish
 
-Source: `dot_config/fish/conf.d/encrypted_private_secrets.fish.age`. chezmoi writes it (mode 600) only with the age key. Edit it with `chezmoi edit ~/.config/fish/conf.d/secrets.fish`.
+Source: `dot_config/fish/conf.d/private_secrets.fish.tmpl`. chezmoi renders it (mode 600) from the [password store](ssh-and-gpg.md#password-store) only when [`pass-ready`](ssh-and-gpg.md#pass-ready) is `yes`. To change a key: `pass edit api/<name> && pass git push && chezmoi apply`.
 
-- Set: `INCEPTION_API_KEY`, `OPENCODE_GO_API_KEY`, `OPENROUTER_API_KEY`, `CEREBRAS_API_KEY`, `TYPESAFE_API_KEY`.
-- In comments: `PGDATABASE`, `GITLAB_TOKEN`, `OPPER_API_KEY`, `OPENAI_API_KEY`, `GROQ_API_KEY`, `WEBAWESOME_NPM_TOKEN`, `TAVILY_API_KEY`, `FINANCIAL_DATASETS_API_KEY`, `PIMLICO_API_KEY`, `WAKATIME_API_KEY`, `LINEAR_CLI_PROFILE`, `LINEAR_API_KEY`, `LINEAR_TEAM_ID`.
+Each line is `set -gx NAME {{ pass "api/<name>" | squote }}` (global, exported): `INCEPTION_API_KEY` (`api/inception`), `OPENCODE_GO_API_KEY` (`api/opencode-go`), `OPENROUTER_API_KEY` (`api/openrouter`), `CEREBRAS_API_KEY` (`api/cerebras`), `TYPESAFE_API_KEY` (`api/typesafe`).
 
 ## config.fish
 

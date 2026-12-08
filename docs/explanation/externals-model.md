@@ -1,6 +1,6 @@
 # About externals
 
-Some configs live in their own git repos: the Neovim config and two tmux plugins. chezmoi clones them as `git-repo` externals. The list is in [Externals](../reference/externals.md).
+Some configs live in their own git repos: the Neovim config, two tmux plugins and the password store. chezmoi clones them as `git-repo` externals. The list is in [Externals](../reference/externals.md).
 
 ## Why separate repos
 
@@ -29,4 +29,6 @@ On a new machine, `~/.config/nvim` can already exist (a config made by hand, for
 
 ## Private externals
 
-A server without GitHub credentials cannot clone a private repo, and a failed clone would stop the apply. So `.chezmoidata/externals.yaml` has a list of private externals, and machines without GitHub HTTPS credentials ignore them. At the moment, the list is empty. The omp config was the only private external. It is now local in this repo, and its secrets are age-encrypted (see [omp credentials](secrets.md#omp-credentials)).
+A server without GitHub credentials cannot clone a private repo, and a failed clone would stop the apply. So `.chezmoidata/externals.yaml` has a list of private externals, and machines without GitHub HTTPS credentials ignore them. At the moment, the list is empty. The omp config was the only private external. It is now local in this repo, and its credentials are in the password store (see [omp credentials](secrets.md#omp-credentials)).
+
+The password store is private too, but on prad.codes, not GitHub, and most machines do not want it. So it has its own condition: the init answer `data.secrets` and prad.codes credentials. See [Which machines get secrets](secrets.md#which-machines-get-secrets).

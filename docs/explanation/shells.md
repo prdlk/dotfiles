@@ -22,7 +22,7 @@ Every other helper is a script in `~/.local/bin`, with one implementation for al
 
 ## Why fish is the login shell
 
-tmux starts the login shell from the user database in every new pane. It does not use a fixed shell (see [tmux design](tmux.md#login-shell)). So `chsh` decides the shell of every tmux pane. `chezmoi init` makes fish the login shell (init [step 5](../reference/init.md#fish-login-shell)) and installs fish 4 where the OS has an older fish. The fish config needs 4.x.
+tmux starts the login shell from the user database in every new pane. It does not use a fixed shell (see [tmux design](tmux.md#login-shell)). So `chsh` decides the shell of every tmux pane. `chezmoi init` makes fish the login shell (init [step 6](../reference/init.md#fish-login-shell)) and installs fish 4 where the OS has an older fish. The fish config needs 4.x.
 
 ## Startup speed
 

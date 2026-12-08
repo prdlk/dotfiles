@@ -24,7 +24,7 @@ Consumers: `run_onchange_before_10-packages.sh.tmpl` (selects the package manage
 | `packages.tools` keys | `arch`, `aur` | `brew`, `cask` | `apt`, else `mise` |
 | Bootstrapped | `yay`, if no AUR helper exists | Homebrew (with the Xcode command line tools) | mise (`https://mise.run`), the fish 4 PPA |
 | Victor Mono Nerd Font | `ttf-victor-mono-nerd` package | `font-victor-mono-nerd-font` cask | Download into `~/.local/share/fonts/VictorMonoNerdFont`, then `fc-cache` |
-| fish (init step 5) | pacman | Homebrew | `ppa:fish-shell/release-4` |
+| fish (init step 6) | pacman | Homebrew | `ppa:fish-shell/release-4` |
 | Upgrades (topgrade `system` step) | `omarchy update` on Omarchy, else pacman | Homebrew only; `softwareupdate` is off | apt |
 | Omarchy desktop layer | Installed separately when `omarchy` is on `PATH` | Not available | Not available |
 

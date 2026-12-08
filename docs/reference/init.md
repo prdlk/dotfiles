@@ -1,6 +1,6 @@
 # install.sh and chezmoi init
 
-The bootstrap script, the five `chezmoi init` steps, and the config file that `chezmoi init` writes.
+The bootstrap script, the six `chezmoi init` steps, and the config file that `chezmoi init` writes.
 
 ## install.sh
 
@@ -35,11 +35,12 @@ If `curl` and `wget` are both missing, the script stops with exit 1 and `install
 | --- | --- | --- |
 | 1. [Master password](#master-password) | While `~/.config/chezmoi/key.txt` is missing or is not the identity of `age.recipient` | `~/.config/chezmoi/key.txt` |
 | 2. [Install](#install) | Once per machine | `data.install` |
-| 3. [Existing configs](#existing-configs) | Once per external target that is in the way | `[data.replace]` |
-| 4. [sudo](#sudo) | First init only | — |
-| 5. [fish login shell](#fish-login-shell) | Every init; no question | The user database |
+| 3. [Password store](#password-store) | Once per machine | `data.secrets` |
+| 4. [Existing configs](#existing-configs) | Once per external target that is in the way | `[data.replace]` |
+| 5. [sudo](#sudo) | First init only | — |
+| 6. [fish login shell](#fish-login-shell) | Every init; no question | The user database |
 
-Steps 1, 4 and 5 need a terminal (`/dev/tty`). Without one, they do nothing. Step 2 then needs `--promptChoice 'Install=full'` or `--promptChoice 'Install=slim'`.
+Steps 1, 5 and 6 need a terminal (`/dev/tty`). Without one, they do nothing. Steps 2 and 3 then need arguments: `--promptChoice 'Install=full'` or `--promptChoice 'Install=slim'`, and `--promptBool 'Password store=true'` or `--promptBool 'Password store=false'`.
 
 ### Master password
 
@@ -48,7 +49,7 @@ Steps 1, 4 and 5 need a terminal (`/dev/tty`). Without one, they do nothing. Ste
 - A correct password prints `✓ Password accepted; secrets unlocked.`.
 - Any other decrypt error (for example, a damaged `key.txt.age`) is printed, and the step skips the secrets.
 - A key that is not the identity of `age.recipient` moves to `key.txt.stale`, and the step asks again. This prevents the apply error `incorrect identity for recipient block`.
-- Enter alone, three wrong tries, or no terminal skip the secrets. Then `.chezmoiignore.tmpl` ignores every `encrypted_` target, and the next `chezmoi init` asks again.
+- Enter alone, three wrong tries, or no terminal skip the secrets. Then `.chezmoiignore.tmpl` ignores every `encrypted_` target (the GPG secret keys), and the next `chezmoi init` asks again. Without the GPG key, pass cannot decrypt, so the [password store](#password-store) secrets are left out too.
 
 ### Install
 
@@ -60,6 +61,15 @@ Steps 1, 4 and 5 need a terminal (`/dev/tty`). Without one, they do nothing. Ste
 | `slim` | All but `packages.shared.cargo` (no rustup, no crates). For servers. |
 
 Two other conditions apply to every choice. A machine without GitHub HTTPS credentials skips the private externals. A machine without the age key skips the encrypted files.
+
+### Password store
+
+`promptBoolOnce "Password store"`: asked once per machine. The default is no. `chezmoi init --prompt` asks again.
+
+| Answer | Effect |
+| --- | --- |
+| `true` | chezmoi clones the [password store](ssh-and-gpg.md#password-store) to `~/.password-store` (only with git HTTPS credentials for prad.codes) and renders the secrets from it once [`pass-ready`](ssh-and-gpg.md#pass-ready) is `yes` |
+| `false` | No clone, no question about `~/.password-store` in step 4, no `pass` call. The fish API keys, the ssh files, the atuin key and the omp credentials are not written. |
 
 ### Existing configs
 
@@ -109,6 +119,7 @@ encryption = "age"
 
 [data]
     install = "full"
+    secrets = true
 
 [data.replace]
     "<path>" = true
@@ -122,6 +133,7 @@ encryption = "age"
 | `age.recipient` | The public key. Safe to publish. |
 | `age.useBuiltin = true` | chezmoi's built-in age. The `age` binary is not necessary. |
 | `data.install` | Step 2. |
-| `data.replace` | Step 3: `"<path>" = true` (replace) or `false` (keep). |
+| `data.secrets` | Step 3. |
+| `data.replace` | Step 4: `"<path>" = true` (replace) or `false` (keep). |
 
 The git name and email come from `.chezmoidata/user.yaml`. Init does not ask for them. For all template data, see [Data files](data.md).

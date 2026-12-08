@@ -24,7 +24,7 @@ The documentation has four parts. Select the part for your need.
 - [Change a config](how-to/change-a-config.md): plain files, templates, private files, new files, scripts, removal.
 - [Add a package](how-to/add-a-package.md)
 - [Add an alias](how-to/add-an-alias.md)
-- [Manage secrets](how-to/manage-secrets.md): encrypted files, the master password, the GPG key, omp credentials.
+- [Manage secrets](how-to/manage-secrets.md): the password store, editing and adding secrets, the master password, the GPG key, the YubiKey, omp credentials.
 - [Work with externals](how-to/work-with-externals.md): edit, pull, move a config out or back in, move off the old omp checkout.
 - [Add or remove an agent skill](how-to/add-an-agent-skill.md)
 - [Customize tmux](how-to/customize-tmux.md): palette items, key bindings, tab icons.

@@ -6,13 +6,13 @@ Shell history search for fish, bash and zsh, and the `atuin ai inline` command g
 | --- | --- |
 | `private_dot_atuin/private_config.toml` | `~/.atuin/config.toml` (real file, mode 0600) |
 | `private_dot_atuin/themes/cyberdream.toml`, `cherry-blossom.toml` | `~/.atuin/themes/` (symlinks) |
-| `private_dot_atuin/private_data/create_encrypted_private_key.age` | `~/.atuin/data/key`: the sync encryption key, age-encrypted, written only when missing (`create_`) |
+| `private_dot_atuin/private_data/create_private_key.tmpl` | `~/.atuin/data/key` (mode 0600): the sync encryption key, from the [password store](ssh-and-gpg.md#password-store) entry `atuin/key` (`passRaw`), written only when missing (`create_`) |
 
 `config.toml` is a `private_` file, so it is a copy. After you edit it in place, run `chezmoi re-add ~/.atuin/config.toml`.
 
 atuin 18.26 reads `~/.atuin/config.toml` when it exists and ignores `~/.config/atuin/config.toml`; `.chezmoiremove` deletes that old copy.
 
-The key is left out (`.chezmoiignore.tmpl`) where `~/.local/share/atuin` exists and `~/.atuin/data` does not: atuin keeps using that legacy data directory, with its own key and history, until `~/.atuin/data` exists, and writing the key would create it. It is also left out without the age key, like every encrypted file. The session (sign-in) is not in the repo: run `atuin login` once per machine; the account password is in `pass` (`atuin`).
+The key is left out (`.chezmoiignore.tmpl`) where `~/.local/share/atuin` exists and `~/.atuin/data` does not: atuin keeps using that legacy data directory, with its own key and history, until `~/.atuin/data` exists, and writing the key would create it. It is also left out until [`pass-ready`](ssh-and-gpg.md#pass-ready) is `yes`. The session (sign-in) is not in the repo: run `atuin login` once per machine; the account password is in `pass` (`atuin`).
 
 ## Installation
 

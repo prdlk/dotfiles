@@ -8,9 +8,9 @@ The YAML files in `.chezmoidata/`. chezmoi merges them into the template data on
 | `aliases.yaml` | `.aliases` | `dot_config/shell/aliases.sh.tmpl`, `dot_config/fish/conf.d/20-aliases.fish.tmpl` |
 | `skills.yaml` | `.skills` | [25-skills](chezmoi-scripts.md#25-skills), [`skills-sync`](scripts.md#skills-sync) |
 | `user.yaml` | `.name`, `.email`, `.hosts` | `dot_gitconfig.tmpl`, `.chezmoitemplates/host-accent` |
-| `externals.yaml` | `.privateExternals` | `.chezmoiignore.tmpl`, [05-externals](chezmoi-scripts.md#05-externals), init step 3 |
+| `externals.yaml` | `.privateExternals` | `.chezmoiignore.tmpl`, [05-externals](chezmoi-scripts.md#05-externals), init step 4 |
 
-Other template data: `.chezmoi.os`, `.chezmoi.osRelease` (built in), and `.install` and `.replace` from the [config file](init.md#config-file).
+Other template data: `.chezmoi.os`, `.chezmoi.osRelease` (built in), and `.install`, `.secrets` and `.replace` from the [config file](init.md#config-file).
 
 ## packages.yaml
 
@@ -34,6 +34,7 @@ Per-OS deviations, by group (the comments in `packages.yaml`):
 | Group | Tools | Deviations |
 | --- | --- | --- |
 | Install scripts | `git`, `curl`, `base-devel` / `build-essential`, `jq`, `mise`, `gum`, `gnupg`, `pass` | macOS has curl. Ubuntu gets mise from `https://mise.run`, and gum through mise. gum is required: `chezmoi update` asks with it before topgrade. `pass` uses the GPG key that `gnupg` holds. |
+| YubiKey | `pcsclite` / `pcscd`, `ccid` / `libccid`, `scdaemon`, `yubikey-manager` / `ykman`, `pinentry-mac` | Arch: `pcsclite`, `ccid`, `yubikey-manager`; [10-packages](chezmoi-scripts.md#10-packages) enables `pcscd.socket`. Ubuntu: `pcscd`, `libccid`, `scdaemon`, `yubikey-manager`. macOS: `ykman` and `pinentry-mac` only; PC/SC is built in. Arch and Homebrew ship scdaemon in `gnupg`. See [Agent and smartcard](ssh-and-gpg.md#agent-and-smartcard). |
 | Shells | `fish`, `starship`, `zoxide`, `eza` | Ubuntu: fish from `ppa:fish-shell/release-4` (noble has 3.7); starship through mise. zsh is not installed. atuin is not in the manifest: its own installer, in [15-tools](chezmoi-scripts.md#15-tools). |
 | Editor and multiplexer | `neovim`, `tmux`, Victor Mono Nerd Font | Ubuntu: neovim (`aqua:neovim/neovim`) and tmux (`tmux/tmux-builds`) through mise, because noble's tmux 3.4 rejects `extended-keys-format`. Font: see [Platforms](platforms.md#per-os-differences). |
 | Neovim and tmux helpers | `ripgrep`, `fd`, `fzf`, `unzip`, `bat`, `lazygit`, `lazydocker`, `yazi`, `btop`, `onefetch` | Ubuntu: apt for `ripgrep`, `unzip`, `btop`; mise for the rest (apt's fzf 0.44 is older than the 0.60 that `pick` needs; apt renames `fd` and `bat`). |

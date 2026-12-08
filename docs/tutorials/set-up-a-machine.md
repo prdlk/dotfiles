@@ -40,13 +40,14 @@ install.sh: running: chezmoi init --apply  https://github.com/prdlk/dotfiles.git
 
 `chezmoi init` asks all its questions now, before any change. After the questions, the apply runs without a stop.
 
-1. **Master password.** Type it to unlock the secrets (the ssh key, API keys). A correct password shows `✓ Password accepted; secrets unlocked.` If you do not have the password, press Enter. The machine then works without secrets.
+1. **Master password.** Type it to unlock the GPG key, which decrypts the password store. A correct password shows `✓ Password accepted; secrets unlocked.` If you do not have the password, press Enter. The machine then works without secrets.
 2. **Install.** Type `full` for a workstation. (`slim` is for servers.)
-3. **Replace.** If a config is already in the way (for example an old `~/.config/nvim`), init asks to replace it. Accept the default. The old copy stays as `<path>.bak-<time>`.
-4. **sudo password.** Type it once. The package install then does not stop to ask.
-5. **fish.** Init installs fish and makes it your login shell. You see progress lines, then `✓ Login shell is now …/fish; new logins and tmux sessions use it.`
+3. **Password store.** Type `yes` on your own machine to get the secrets (the ssh key, API keys). Accept the default (no) on a server or a shared machine.
+4. **Replace.** If a config is already in the way (for example an old `~/.config/nvim`), init asks to replace it. Accept the default. The old copy stays as `<path>.bak-<time>`.
+5. **sudo password.** Type it once. The package install then does not stop to ask.
+6. **fish.** Init installs fish and makes it your login shell. You see progress lines, then `✓ Login shell is now …/fish; new logins and tmux sessions use it.`
 
-Notice that steps 1, 3 and 4 do not always appear. Init asks only what is still open.
+Notice that steps 1, 4 and 5 do not always appear. Init asks only what is still open.
 
 ## 4. Watch the apply
 
@@ -59,6 +60,8 @@ chezmoi diff
 ```
 
 The output is empty. That means that the machine matches the repo.
+
+If you answered yes at **Password store**, run `chezmoi apply` once more. The first apply cloned the store and wrote the GPG key; the second writes the secrets.
 
 ## 5. Try the new environment
 

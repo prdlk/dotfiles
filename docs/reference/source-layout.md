@@ -8,23 +8,24 @@ The repo is the chezmoi source directory `~/.local/share/chezmoi`. Remote: [prdl
 
 ```text
 .chezmoi.toml.tmpl          config template, rendered by chezmoi init
-.chezmoitemplates/          age-key, github-access, host-accent, os-family
+.chezmoitemplates/          age-key, github-access, host-accent, os-family, pass-ready,
+                            prad-codes-access
 .chezmoidata/               aliases, externals, packages, skills, user (.yaml)
 .chezmoiexternal.toml       nvim, tpm, tmux-palette-plugin
+.chezmoiexternals/          password-store.toml
 .chezmoiignore.tmpl         ignore rules
 .chezmoiremove              retired targets
 .chezmoiscripts/            every run_ script
 dot_bashrc, dot_zshrc, dot_gitconfig.tmpl
 dot_omp/                    omp config: marketplaces.json, plugins/, private_agent/
-private_dot_ssh/            encrypted ssh config and key pair
-private_dot_gnupg/          encrypted GPG secret keys
-private_dot_atuin/          atuin config, themes and encrypted sync key
+private_dot_ssh/            ssh config and key pair, rendered from pass
+private_dot_gnupg/          encrypted GPG secret keys, gpg-agent.conf, scdaemon.conf
+private_dot_atuin/          atuin config, themes and the sync key (from pass)
 dot_config/                 bash bat fish gh gh-dash go lazydocker lazygit shell
                             starship.toml.tmpl tmux tmux-palette topgrade.toml.tmpl
                             workmux yazi zsh
 dot_local/bin/              scripts for every shell
 key.txt.age                 the age identity, encrypted with the master password
-omp-credentials.json.age    omp credentials (omp auth export), age-encrypted
 install.sh                  bootstrap script
 docs/, AGENTS.md, README.md
 ```
@@ -32,12 +33,12 @@ docs/, AGENTS.md, README.md
 | Path | Target | Reference |
 | --- | --- | --- |
 | `.chezmoi.toml.tmpl` | `~/.config/chezmoi/chezmoi.toml` | [Init](init.md) |
-| `.chezmoitemplates/` | — | [os-family](platforms.md#os-family), [host-accent](data.md#useryaml), [age-key](../explanation/secrets.md#machines-without-the-password) |
+| `.chezmoitemplates/` | — | [os-family](platforms.md#os-family), [host-accent](data.md#useryaml), [age-key](../explanation/secrets.md#the-master-password), [pass-ready](ssh-and-gpg.md#pass-ready), `github-access` and `prad-codes-access` (below) |
 | `.chezmoidata/` | Template data | [Data files](data.md) |
-| `.chezmoiexternal.toml`, `.chezmoiexternals/` (none at the moment) | Git checkouts in `$HOME` | [Externals](externals.md) |
+| `.chezmoiexternal.toml`, `.chezmoiexternals/` | Git checkouts in `$HOME` | [Externals](externals.md) |
 | `.chezmoiscripts/` | — | [chezmoi scripts](chezmoi-scripts.md) |
 | `dot_omp/` | `~/.omp/` | [omp](omp.md) |
-| `omp-credentials.json.age` | — (imported into omp) | [omp](omp.md#credentials) |
+| `private_dot_ssh/`, `private_dot_gnupg/` | `~/.ssh/`, `~/.gnupg/` | [SSH and GPG](ssh-and-gpg.md) |
 | `dot_config/` | `~/.config/` | The tool pages in this section |
 | `dot_local/bin/` | `~/.local/bin/` | [Scripts](scripts.md) |
 | `install.sh` | — | [install.sh](init.md#installsh) |
@@ -51,7 +52,8 @@ chezmoi ignores every source entry whose name starts with `.` (`.claude/`, `.git
 | `dot_` | Target name starts with `.` | `dot_config` → `~/.config` |
 | `private_` | Target mode `0600` / `0700` | `private_dot_atuin/private_config.toml` |
 | `executable_` | Target has the executable bit | Every file in `dot_local/bin/` |
-| `encrypted_` … `.age` | age-encrypted; decrypted on apply | `private_dot_ssh/encrypted_private_config.age` |
+| `encrypted_` … `.age` | age-encrypted; decrypted on apply | `private_dot_gnupg/private_openpgp-revocs.d/encrypted_private_<fingerprint>.rev.age` |
+| `create_` | Written only when the target is missing | `private_dot_atuin/private_data/create_private_key.tmpl` |
 | `symlink_`, `empty_` | Symlink target / keep when empty | Not used |
 | `.tmpl` | Go template, rendered with chezmoi data | `dot_gitconfig.tmpl` |
 | `run_` + `once_` / `onchange_` + `before_` / `after_` | Script and its schedule | [chezmoi scripts](chezmoi-scripts.md) |
@@ -68,8 +70,9 @@ Patterns match target paths relative to `$HOME`. chezmoi does not write or remov
 | `README.md`, `CLAUDE.md`, `AGENTS.md`, `docs` | Always | Repo documents |
 | `install.sh` | Always | Bootstrap script, run from GitHub or the checkout |
 | `key.txt.age` | Always | Init decrypts it to `~/.config/chezmoi/key.txt` |
-| `omp-credentials.json.age` | Always | [42-omp-auth](chezmoi-scripts.md#42-omp-auth) imports it into omp |
-| Target of every `encrypted_` and `create_encrypted_` source file | No usable age key (`age-key` template) | Apply cannot decrypt them. See [Master password](init.md#master-password). |
+| Target of every `encrypted_` source file | No usable age key (`age-key` template) | Apply cannot decrypt them. See [Master password](init.md#master-password). |
+| `.password-store` | `data.secrets` is false, or git has no HTTPS credentials for prad.codes (`prad-codes-access` template) | The store is not wanted, or its clone would fail. See [Password store](ssh-and-gpg.md#password-store). |
+| `.config/fish/conf.d/secrets.fish`, `.ssh/id_ed25519`, `.ssh/id_ed25519.pub`, `.ssh/config`, `.atuin/data/key` | [`pass-ready`](ssh-and-gpg.md#pass-ready) is not `yes` | Rendered from pass; apply never calls a `pass` that would fail |
 | `.atuin/data/key` | `~/.local/share/atuin` exists and `~/.atuin/data` does not | atuin still uses that legacy data dir; writing the key would create `~/.atuin/data` and hide it. See [atuin](atuin.md). |
 | `.local/bin/hermes` | On goliath | goliath has the real `hermes` at that path |
 | Each path from `data.replace` with value `false` | Always | Existing configs kept at init. See [Existing configs](init.md#existing-configs). |

@@ -10,7 +10,7 @@ The Omarchy desktop layer (Hyprland, Waybar, uwsm, vicinae, fontconfig, mimeapps
 
 ## The three commands
 
-- `chezmoi init` sets up a machine: clones this repo and asks every question up front (master password, Install `full`/`slim`, replace configs in the way of an external), writing `~/.config/chezmoi/chezmoi.toml`; its last step makes fish the login shell (installs fish if missing, `chsh`; silent when already done). `chezmoi init --apply` does both. On a machine without chezmoi, the repo-root `install.sh` installs chezmoi into `~/.local/bin`, then runs `chezmoi init --apply` (`docs/reference/init.md`).
+- `chezmoi init` sets up a machine: clones this repo and asks every question up front (master password, Install `full`/`slim`, Password store yes/no, replace configs in the way of an external), writing `~/.config/chezmoi/chezmoi.toml`; its last step makes fish the login shell (installs fish if missing, `chsh`; silent when already done). `chezmoi init --apply` does both. On a machine without chezmoi, the repo-root `install.sh` installs chezmoi into `~/.local/bin`, then runs `chezmoi init --apply` (`docs/reference/init.md`).
 - `chezmoi apply` installs the tools (`10-packages`, `15-tools`, `20-gh-extensions`, `25-skills`, `35-yazi-plugins`, …) and links the configs; it clones missing externals but never pulls them and never upgrades packages.
 - `chezmoi update` pulls this repo, applies, syncs every external (`05-externals`) and starts topgrade last in a tmux window of its own (`90-topgrade` → `~/.local/bin/topgrade-window`, config `dot_config/topgrade.toml.tmpl`), returning at once.
 - `update` (`dot_local/bin/executable_update`) is the machine-wide one: every chezmoi layer (`chezmoi`, then each `~/.local/bin/chezmoi-*` wrapper), then topgrade once (it sets `UPDATE_DEFER_TOPGRADE=1` so `90-topgrade` skips), then reloads tmux and Ghostty. `update --apply` applies every layer without pulling or upgrading.
@@ -26,7 +26,8 @@ Config lives in two places. Check which one before editing.
 - Ignore rules: `.chezmoiignore.tmpl`. Repo docs (`AGENTS.md`, `README.md`, `docs/`) are listed there so they never land in `$HOME`.
 - No machine roles: what differs per machine is decided by OS (`.chezmoi.os`, `.chezmoi.osRelease.id`) and, for the desktop layer, by Omarchy being installed.
 - Every config here must work on Arch, macOS and Ubuntu, or be gated on `.chezmoi.os` in `.chezmoiignore.tmpl` / the script.
-- omp (`~/.omp`): its config is local here (`dot_omp/private_agent/`: `config.yml`, `models.yml`, `mcp.json`, extensions, themes, …) and edits made through omp (`/settings`, `omp config set`) write through the links into this repo. Its provider credentials (API keys, OAuth logins) are `omp-credentials.json.age`, the age-encrypted `omp auth export`; `run_onchange_after_42-omp-auth` imports it with the master password's key. After a `/login` or `/logout`, run `omp-auth-save` and commit the file. Never commit a plaintext export.
+- omp (`~/.omp`): its config is local here (`dot_omp/private_agent/`: `config.yml`, `models.yml`, `mcp.json`, extensions, themes, …) and edits made through omp (`/settings`, `omp config set`) write through the links into this repo. Its provider credentials (API keys, OAuth logins) are the password store entry `omp/credentials` (the `omp auth export`); `run_onchange_after_99-omp-auth` imports it where pass can decrypt. After a `/login` or `/logout`, run `omp-auth-save` (stores and pushes it). Never commit a plaintext export.
+- Secrets (fish API keys, the ssh key and config, the atuin key, omp credentials) live in the password store (`~/.password-store`, private repo prad.codes/env/password-store, a git-repo external) and are rendered with chezmoi's `pass`/`passRaw` template functions. Only machines with `data.secrets = true` get the store; `.chezmoitemplates/pass-ready` gates every pass-rendered file. Add a secret with `pass insert`, then `pass git push`; never add one to this public repo.
 
 ## 2. Externals (`.chezmoiexternals/*.toml`, `.chezmoiexternal.toml`)
 
@@ -37,8 +38,9 @@ Config lives in two places. Check which one before editing.
 |`~/.config/nvim`|prdlk/nvim|`.chezmoiexternal.toml`|
 |`~/.config/tmux/plugins/tpm`|tmux-plugins/tpm|`.chezmoiexternal.toml`|
 |`~/.config/tmux/plugins/tmux-palette-plugin`|prdlk/tmux-palette-plugin|`.chezmoiexternal.toml` (fork)|
+|`~/.password-store`|prad.codes/env/password-store (private)|`.chezmoiexternals/password-store.toml`; only with `data.secrets = true` and prad.codes credentials|
 
-These stay on their GitHub URLs; they are separate repos, not part of this one. tmux (`dot_config/tmux`) and tmux-palette (`dot_config/tmux-palette`) are local files here, not externals. kitty and Ghostty live in the desktop layer.
+These stay on their GitHub URLs (the password store on prad.codes); they are separate repos, not part of this one. tmux (`dot_config/tmux`) and tmux-palette (`dot_config/tmux-palette`) are local files here, not externals. kitty and Ghostty live in the desktop layer.
 
 Editing: `cd ~/.config/<app>` (the live checkout), edit, commit, push there. Nothing to commit in this repo. Do not `chezmoi add` these paths.
 

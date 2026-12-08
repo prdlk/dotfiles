@@ -7,7 +7,7 @@ The omp agent config in `~/.omp`, its provider credentials, and the omp install.
 | Source | `dot_omp/` |
 | Target | `~/.omp/` (symlinks) |
 | Package | `github:can1357/oh-my-pi` in `packages.shared.mise`, installed by [15-tools](chezmoi-scripts.md#15-tools). It is not in the mise registry. |
-| Credentials | `omp-credentials.json.age`, imported by [42-omp-auth](chezmoi-scripts.md#42-omp-auth) |
+| Credentials | The password store entry `omp/credentials`, imported by [99-omp-auth](chezmoi-scripts.md#99-omp-auth) |
 | Keys | [Shell key bindings](keybindings.md) |
 
 ## Managed files
@@ -43,11 +43,11 @@ chezmoi does not write or remove these paths:
 
 ## Credentials
 
-`omp-credentials.json.age` at the repo root holds the output of `omp auth export`: API keys and OAuth logins, MCP OAuth logins included. It is age-encrypted to the chezmoi recipient. `.chezmoiignore.tmpl` ignores it, so it never becomes a file in `$HOME`.
+The [password store](ssh-and-gpg.md#password-store) entry `omp/credentials` holds the output of `omp auth export`: API keys and OAuth logins, MCP OAuth logins included. It never becomes a file in `$HOME`.
 
 | Step | Done by |
 | --- | --- |
-| Import on each machine with the age key | [42-omp-auth](chezmoi-scripts.md#42-omp-auth): `chezmoi decrypt` into `omp auth import -`. No plaintext file is written. |
+| Import on each machine where pass can decrypt | [99-omp-auth](chezmoi-scripts.md#99-omp-auth): `pass show omp/credentials` into `omp auth import -`. No plaintext file is written. |
 | Save after `/login` or `/logout` | [`omp-auth-save`](scripts.md#omp-auth-save) |
 
-`omp auth import` merges the credentials into `~/.omp/agent/agent.db`. A machine without the age key does not import them. For the procedure, see [Sync omp credentials](../how-to/manage-secrets.md#sync-omp-credentials). For the refresh-token risk, see [omp credentials](../explanation/secrets.md#omp-credentials).
+`omp auth import` merges the credentials into `~/.omp/agent/agent.db`. For the procedure, see [Sync omp credentials](../how-to/manage-secrets.md#sync-omp-credentials). For the refresh-token risk, see [omp credentials](../explanation/secrets.md#omp-credentials).

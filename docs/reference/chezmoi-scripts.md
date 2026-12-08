@@ -18,10 +18,10 @@ Every `run_` script in `.chezmoiscripts/`. Scripts in that directory run as if t
 | 7 | [`run_onchange_after_30-bat-cache.sh.tmpl`](#30-bat-cache) | after | sha256 of `dot_config/bat/themes/cyberdream.tmTheme` or `dot_config/bat/config` changes | `bat cache --build` |
 | 8 | [`run_onchange_after_35-yazi-plugins.sh.tmpl`](#35-yazi-plugins) | after | sha256 of `dot_config/yazi/package.toml` changes | `ya pkg install` |
 | 9 | [`run_onchange_after_40-gpg-import.sh`](#40-gpg-import) | after | The public key in it changes | GPG public key and trust |
-| 10 | [`run_onchange_after_42-omp-auth.sh.tmpl`](#42-omp-auth) | after | sha256 of `omp-credentials.json.age` changes; only with a usable age key | omp credentials |
-| 11 | [`run_after_45-tmux-plugins.sh`](#45-tmux-plugins) | after | Every apply | Clones missing tmux plugins |
-| 12 | [`run_after_50-stale-links.sh.tmpl`](#50-stale-links) | after | Every apply | Removes dangling links |
-| 13 | [`run_after_90-topgrade.sh`](#90-topgrade) | after | `chezmoi update` only | Starts topgrade |
+| 10 | [`run_after_45-tmux-plugins.sh`](#45-tmux-plugins) | after | Every apply | Clones missing tmux plugins |
+| 11 | [`run_after_50-stale-links.sh.tmpl`](#50-stale-links) | after | Every apply | Removes dangling links |
+| 12 | [`run_after_90-topgrade.sh`](#90-topgrade) | after | `chezmoi update` only | Starts topgrade |
+| 13 | [`run_onchange_after_99-omp-auth.sh.tmpl`](#99-omp-auth) | after | sha256 of the pass entry `omp/credentials` changes; only when `pass-ready` | omp credentials |
 
 General facts:
 
@@ -39,6 +39,7 @@ General facts:
   - `true`: moves the target to `<target>.bak-<YYYYmmdd-HHMMSS>` and runs `git clone <url> <target>`. If the clone fails, it moves the original back and exits 1.
   - `false`: the target is ignored, so the script does not check it.
   - No answer: it lists the targets and exits 1. This stops the apply with a request to run `chezmoi init`.
+- It skips the targets that `.chezmoiignore.tmpl` leaves out for lack of access: the private externals without GitHub credentials, and `~/.password-store` without `data.secrets` or prad.codes credentials.
 - Under `chezmoi update` (`CHEZMOI_COMMAND=update`), it runs `git pull <pull.args>` with `GIT_TERMINAL_PROMPT=0` in every checkout. See [Externals](externals.md#behavior-per-command).
 
 ## 06-overrides
@@ -61,7 +62,7 @@ Installs every `packages.tools` entry of [`packages.yaml`](data.md#packagesyaml)
 
 | Family | Steps |
 | --- | --- |
-| `arch` | 1. `pacman -T` removes `arch` names that an installed package provides (`mise-bin` provides `mise`). 2. `pacman -S --needed --noconfirm` installs the rest. 3. The `aur` names go through the same `pacman -T` filter. 4. With AUR names left and no `yay` or `paru`, it bootstraps `yay`: from a sync repo if `pacman -Si yay` finds it, else it builds `yay-bin` with `makepkg -si` (not as root). 5. `yay -S --needed --noconfirm` (else `paru`). Without a helper, it prints `warning: no yay/paru and none could be bootstrapped — skipping AUR packages: …`. |
+| `arch` | 1. `pacman -T` removes `arch` names that an installed package provides (`mise-bin` provides `mise`). 2. `pacman -S --needed --noconfirm` installs the rest. 3. The `aur` names go through the same `pacman -T` filter. 4. With AUR names left and no `yay` or `paru`, it bootstraps `yay`: from a sync repo if `pacman -Si yay` finds it, else it builds `yay-bin` with `makepkg -si` (not as root). 5. `yay -S --needed --noconfirm` (else `paru`). Without a helper, it prints `warning: no yay/paru and none could be bootstrapped — skipping AUR packages: …`. 6. When `pcsclite` is installed, systemd runs (`/run/systemd/system` exists) and `pcscd.socket` is not enabled, it runs `systemctl enable --now pcscd.socket` (for the YubiKey). |
 | `darwin` | 1. Finds `brew` at `/opt/homebrew/bin/brew` or `/usr/local/bin/brew`, else runs Homebrew's official installer with `NONINTERACTIVE=1`. 2. Loads `brew shellenv`. 3. Installs missing `brew` formulae, then missing `cask` entries. It upgrades nothing. |
 | `debian` | 1. `apt-get update`, then `ca-certificates`, `curl`, `gnupg`, `software-properties-common`, `xz-utils`. 2. Adds `ppa:fish-shell/release-4` if no `fish-shell` source exists, then `apt-get update`. 3. `apt-get install -y` of every `apt` entry. 4. If `~/.local/share/fonts/VictorMonoNerdFont` is missing, downloads nerd-fonts `VictorMono.tar.xz` into it and runs `fc-cache -f`. Ubuntu `mise` entries come from [15-tools](#15-tools). |
 
@@ -111,16 +112,6 @@ Runs `ya pkg install`. It exits 0 if `ya` or `${XDG_CONFIG_HOME:-$HOME/.config}/
 
 Holds the armored GPG public key. It runs `gpg --batch --import`, then sets ownertrust to ultimate (`<fingerprint>:6:` into `gpg --import-ownertrust`). It exits 0 without `gpg`. See [SSH and GPG](ssh-and-gpg.md#gpg).
 
-## 42-omp-auth
-
-Imports the omp credentials from `omp-credentials.json.age` (the encrypted `omp auth export`). See [omp](omp.md#credentials).
-
-- It renders only when `~/.config/chezmoi/key.txt` is the identity of the age recipient (template `.chezmoitemplates/age-key`). Without that key, the script is empty and does not run.
-- A comment holds the sha256 of `omp-credentials.json.age`, so the script runs again when the file changes.
-- It puts `~/.local/bin` and the mise shims (`~/.local/share/mise/shims`) first on `PATH`.
-- No `omp`: it prints `omp-auth: omp is not installed; credentials not imported` and exits 0.
-- Otherwise it runs `chezmoi decrypt omp-credentials.json.age | omp auth import -`. omp merges the credentials into `~/.omp/agent/agent.db`. No plaintext file is written.
-
 ## 45-tmux-plugins
 
 Reads every `set -g @plugin '<owner>/<repo>[#branch]'` line of `${XDG_CONFIG_HOME:-~/.config}/tmux/tmux.conf`. For each plugin whose directory in `~/.config/tmux/plugins/` is missing, it runs `git clone --depth 1 --recursive --shallow-submodules` from `https://github.com/<owner>/<repo>` (or the full URL), on `#branch` if set. It exits 0 if `tmux.conf` is missing. It exits 1 and lists failed clones after it tries all plugins. tpm (`prefix U`) updates the plugins.
@@ -132,3 +123,13 @@ chezmoi does not remove a target whose source is gone, so a symlink to a deleted
 ## 90-topgrade
 
 Exits at once unless `CHEZMOI_COMMAND=update`. It also exits when `UPDATE_DEFER_TOPGRADE` is set ([`update`](scripts.md#update) sets it). Otherwise it runs [`topgrade-window`](scripts.md#topgrade-window), which asks with `gum confirm` before starting topgrade, and returns. A failed topgrade step does not fail `chezmoi update`; answering No exits 0, Ctrl-C exits 130. `chezmoi update --exclude=scripts` skips it.
+
+## 99-omp-auth
+
+Imports the omp credentials from the password store entry `omp/credentials` (the output of `omp auth export`). It is the last script of an apply. See [omp](omp.md#credentials).
+
+- It renders only when [`pass-ready`](ssh-and-gpg.md#pass-ready) is `yes`. Otherwise the script is empty and does not run.
+- A comment holds the sha256 of `passRaw "omp/credentials"`, so the script runs again when the entry changes.
+- It puts `~/.local/bin` and the mise shims (`~/.local/share/mise/shims`) first on `PATH`.
+- No `omp`: it prints `omp-auth: omp is not installed; credentials not imported` and exits 0.
+- Otherwise it runs `pass show omp/credentials | omp auth import -`. omp merges the credentials into `~/.omp/agent/agent.db`. No plaintext file is written.

@@ -10,12 +10,12 @@ Without a terminal (a script, a container without `-it`), init cannot ask questi
 sh -c "$(curl -fsSL https://dots.prd.lk/install.sh)" -- --promptChoice 'Install=slim'
 ```
 
-The master password, sudo and fish steps do nothing without a terminal. To get them later, run `chezmoi init` in a terminal.
+The master password, sudo and fish steps do nothing without a terminal. To get them later, run `chezmoi init` in a terminal. Like Install, the Password store question needs its answer as an argument: add `--promptBool 'Password store=true'` (or `=false`).
 
 ## Install a server
 
 1. Use `--promptChoice 'Install=slim'`, or select `slim` at the prompt. This skips rustup and the cargo crates.
-2. Press Enter at the master password prompt if the server must not have the ssh key and API keys.
+2. Answer no at **Password store** (the default), or use `--promptBool 'Password store=false'`. The server then gets no ssh key and no API keys. Press Enter at the master password prompt if the server must not have the GPG key either.
 
 Without GitHub credentials, the private externals are skipped automatically.
 
