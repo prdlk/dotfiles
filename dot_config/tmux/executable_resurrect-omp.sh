@@ -11,13 +11,6 @@
 # `fresh`) is saved as plain `omp`. @resurrect-processes lists omp, so these
 # commands are replayed on restore.
 #
-# It also drops the treemux sidebars (panes with @treemux-nvim-addr): their
-# tree nvim cannot be replayed (it needs treemux's registration), so a restored
-# one was a plain shell in the sidebar's column, and the window's
-# `nvim +OmpContinue` then opened a second tree beside it. Their saved command
-# becomes `tmux kill-pane`, which @resurrect-processes also lists, so the
-# restored pane closes itself and the window keeps one tree at most.
-#
 # $1: the resurrect save file (tab-separated; pane lines: 2 session,
 # 3 window, 6 pane index, 11 ":<full command>").
 
@@ -26,15 +19,10 @@ file=$1
 crumbs="$HOME/.omp/agent/terminal-sessions"
 now=$(date +%s)
 
-# session<TAB>window<TAB>pane<TAB>command, one line per omp or treemux pane.
-# The tree's address comes last: read collapses an empty field between tabs.
+# session<TAB>window<TAB>pane<TAB>command, one line per omp pane.
 map=$(
-	tmux list-panes -a -F '#{session_name}	#{window_index}	#{pane_index}	#{pane_pid}	#{pane_tty}	#{@treemux-nvim-addr}' |
-		while IFS=$'\t' read -r session window pane pid tty tree; do
-			if [ -n "$tree" ]; then
-				printf '%s\t%s\t%s\t%s\n' "$session" "$window" "$pane" "tmux kill-pane"
-				continue
-			fi
+	tmux list-panes -a -F '#{session_name}	#{window_index}	#{pane_index}	#{pane_pid}	#{pane_tty}' |
+		while IFS=$'\t' read -r session window pane pid tty; do
 			# omp is the pane's process (pj-palette --bg) or a child of its shell.
 			if [ "$(cat "/proc/$pid/comm" 2>/dev/null)" != omp ]; then
 				pid=$(pgrep -x -P "$pid" omp | head -n 1)
