@@ -26,6 +26,13 @@ packages:
     - {arch: gum, brew: gum, mise: gum} # required: chezmoi update's topgrade confirm (topgrade-window); the shell scripts' and workmux palette's prompts
     - {arch: gnupg, brew: gnupg, apt: gnupg} # 40-gpg-import (the keys in ~/.gnupg)
     - {arch: pass, brew: pass, apt: pass} # password store (~/.password-store), decrypted with the GPG key 40-gpg-import imports
+    # YubiKey: the OpenPGP card pass decrypts with. scdaemon and ykman share
+    # it through PC/SC (~/.gnupg/scdaemon.conf: disable-ccid, pcsc-shared).
+    - {arch: pcsclite, apt: pcscd} # macOS: PC/SC is built in; Arch: 10-packages enables pcscd.socket
+    - {arch: ccid, apt: libccid} # pcscd's USB smartcard driver
+    - {apt: scdaemon} # Arch and Homebrew ship it in gnupg
+    - {arch: yubikey-manager, brew: ykman, apt: yubikey-manager} # ykman: card PINs, touch policy
+    - {brew: pinentry-mac} # gpg-agent.conf's pinentry on macOS; Linux uses gnupg's pinentry
     # shells tmux starts (the login shell) and their prompt and history
     - {arch: fish, brew: fish, apt: fish} # Ubuntu: ppa:fish-shell/release-4 (noble's archive has 3.7)
     - {arch: starship, brew: starship, mise: starship}
