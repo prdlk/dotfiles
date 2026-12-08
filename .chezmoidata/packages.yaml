@@ -9,7 +9,7 @@ packages:
   # (.chezmoiscripts/run_onchange_before_10-packages.sh.tmpl, and
   # run_onchange_after_15-tools.sh.tmpl for `mise`).
   #   arch: pacman name     aur: AUR name (Arch)
-  #   brew: formula         cask: cask (macOS)
+  #   brew: formula, or tap/formula   cask: cask (macOS)
   #   apt:  Ubuntu package
   #   mise: mise spec, used on Ubuntu when the entry has no `apt` (apt lacks
   #         the tool, ships it years behind, or under another binary name)
@@ -61,6 +61,8 @@ packages:
     - {arch: gitea-cli, brew: gitea-cli} # `gt`; no apt package or mise spec, on Ubuntu use upstream's install script
     # chezmoi update's package upgrade (.chezmoiscripts/run_after_90-topgrade.sh)
     - {aur: topgrade, brew: topgrade, mise: topgrade}
+    # omp's MCP servers (dot_omp/private_agent/mcp.json)
+    - {aur: fff-mcp-bin, brew: dmtrkovalenko/fff/fff-mcp, mise: "github:dmtrKovalenko/fff[matching=fff-mcp,bin=fff-mcp]"} # fff: file and content search
   shared:
     # lazygit's keys: gh commit, gh dash, gh clean-branches
     gh_extensions:
