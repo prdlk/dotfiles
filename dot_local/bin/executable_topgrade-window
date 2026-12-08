@@ -11,6 +11,10 @@
 # `tmux attach -t topgrade`). Without tmux: topgrade runs right here.
 # A `topgrade` window or session that is already there is left to finish.
 #
+# Before starting it, `gum confirm` asks on the terminal (default Yes); No
+# skips this run and exits 0. Without a terminal (cron, ssh without a tty) it
+# starts without asking. gum is required: without it, nothing starts (exit 1).
+#
 # Cooldown: after a run where every step passed, the next start within
 # $TOPGRADE_COOLDOWN_HOURS (default 6) hours is skipped, since there is
 # nothing new to upgrade yet. A failed run sets no stamp, so the next one
@@ -37,6 +41,25 @@ run() {
     printf '\n%s\n' "$msg"
     [ -z "${TMUX:-}" ] || tmux display-message "$msg" 2>/dev/null
     return "$status"
+}
+
+# Ask on the terminal, whatever stdin is: chezmoi and `update` may not pass
+# theirs on. No terminal: nobody to ask, so start.
+ask() {
+    (: </dev/tty) 2>/dev/null || return 0
+    if ! command -v gum >/dev/null 2>&1; then
+        echo "error: gum is not installed (.chezmoidata/packages.yaml); topgrade not started" >&2
+        exit 1
+    fi
+    gum confirm "Upgrade packages with topgrade now?" </dev/tty 2>/dev/tty
+    case $? in
+    0) ;;
+    1)
+        echo "$name: skipped"
+        exit 0
+        ;;
+    *) exit 130 ;;
+    esac
 }
 
 case ${1:-} in
@@ -76,6 +99,7 @@ if [ -n "${TMUX:-}" ] && command -v tmux >/dev/null 2>&1; then
         echo "$name: a $name window is already running in this tmux session"
         exit 0
     fi
+    ask
     tmux new-window -d -n "$name" -c "$HOME" "'$self' --run"
     echo "$name: running in tmux window '$name' (switch to it for the sudo password)"
 elif command -v tmux >/dev/null 2>&1; then
@@ -83,9 +107,11 @@ elif command -v tmux >/dev/null 2>&1; then
         echo "$name: tmux session '$name' is already running (tmux attach -t $name)"
         exit 0
     fi
+    ask
     tmux new-session -d -s "$name" -c "$HOME" "'$self' --run"
     echo "$name: running in tmux session '$name' (tmux attach -t $name)"
 elif (: </dev/tty) 2>/dev/null; then
+    ask
     run </dev/tty
 else
     echo "warning: no tmux and no terminal; run topgrade to upgrade packages" >&2

@@ -22,7 +22,7 @@
 #                                output line as a tmux message
 #
 # Both adds use the `shell` layout from workmux's config.yaml: the session
-# opens on a plain fish shell, without the nvim/omp/treemux layout.
+# opens on a plain fish shell, without the nvim/omp layout.
 #
 # Lifecycle commands (add, merge, remove) run in a popup: they print hook
 # output and may ask y/n (remove with unmerged commits). Open and close are
