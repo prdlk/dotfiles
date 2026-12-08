@@ -15,16 +15,17 @@ command -v git >/dev/null 2>&1 || exit 0
 stamp=$(date +%Y%m%d-%H%M%S)
 git -C "$src" ls-files -- 'dot_*' | while IFS= read -r f; do
     # Only plain files are links: templates, encrypted files and anything
-    # under another chezmoi attribute are real files that chezmoi writes.
-    case "/$f" in
+    # under another chezmoi attribute are real files that chezmoi writes. A
+    # directory's attributes (private_agent) leave its files links.
+    case "/${f##*/}" in
     *.tmpl | *.age) continue ;;
-    */after_* | */before_* | */create_* | */empty_* | */encrypted_* | */exact_* | */executable_* | */external_* | */literal_* | */modify_* | */once_* | */onchange_* | */private_* | */readonly_* | */remove_* | */run_* | */symlink_*) continue ;;
+    /after_* | /before_* | /create_* | /empty_* | /encrypted_* | /exact_* | /executable_* | /external_* | /literal_* | /modify_* | /once_* | /onchange_* | /private_* | /readonly_* | /remove_* | /run_* | /symlink_*) continue ;;
     esac
 {{- if lookPath "omarchy" }}
     # Ignored on Omarchy (.chezmoiignore.tmpl): the desktop layer links it.
     [ "$f" = dot_config/tmux-palette/theme.json ] && continue
 {{- end }}
-    target="$dest/$(printf '%s\n' "$f" | sed 's#^dot_#.#; s#/dot_#/.#g')"
+    target="$dest/$(printf '%s\n' "$f" | sed -E 's#(^|/)((exact|private|readonly)_)+#\1#g; s#(^|/)dot_#\1.#g')"
     [ -f "$target" ] && [ ! -L "$target" ] || continue
     if cmp -s "$target" "$src/$f"; then
         rm -f "$target"

@@ -1,0 +1,17 @@
+{{- if eq (includeTemplate "age-key" .) "yes" -}}
+#!/bin/sh
+# Import omp's provider credentials (API keys and OAuth logins, MCP OAuth too)
+# from omp-credentials.json.age, the age-encrypted output of `omp auth export`.
+# `omp auth import` merges them into ~/.omp/agent/agent.db. Only with the
+# master password's age key; reruns when the encrypted file changes. Refresh
+# it after a /login on any machine: omp-auth-save.
+# credentials hash: {{ include "omp-credentials.json.age" | sha256sum }}
+set -eu
+# Where mise (15-tools) puts omp; chezmoi's environment can predate both.
+PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+if ! command -v omp >/dev/null 2>&1; then
+    echo "omp-auth: omp is not installed; credentials not imported" >&2
+    exit 0
+fi
+"{{ .chezmoi.executable }}" decrypt "{{ joinPath .chezmoi.sourceDir "omp-credentials.json.age" }}" | omp auth import -
+{{ end -}}
