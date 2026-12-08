@@ -1,5 +1,4 @@
 # Externals whose repos are private: cloned only where git has GitHub HTTPS
 # credentials (.chezmoitemplates/github-access); elsewhere (the servers)
 # .chezmoiignore.tmpl leaves them out and 05-externals skips them.
-privateExternals:
-  - .omp
+privateExternals: []
