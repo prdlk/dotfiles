@@ -57,3 +57,6 @@ arch_package_manager = "pacman"
 # Fast-forwards the prdlk/skills checkout, then reinstalls every skill from
 # prdlk/skills and drops skills from anywhere else (~/.local/bin/skills-sync).
 "Agent skills (prdlk/skills)" = "~/.local/bin/skills-sync --pull"
+# atuin comes from its own installer (~/.atuin/bin, 15-tools), which topgrade's
+# atuin step (atuin-update) does not cover.
+"Atuin" = "~/.atuin/bin/atuin update"
