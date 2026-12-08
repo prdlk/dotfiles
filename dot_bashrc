@@ -83,9 +83,8 @@ command -v fzf >/dev/null 2>&1 && eval "$(fzf --bash)"
 # Readline keybinds — bash ports of fish_user_key_bindings.fish (fzf pickers)
 [ -f "$HOME/.config/bash/keybinds.bash" ] && . "$HOME/.config/bash/keybinds.bash"
 
-# atuin comes from the package manager (/usr/bin). No ~/.atuin/bin: an old
-# standalone install there shadowed it on PATH and its older schema rejected
-# the history DB the newer daemon had migrated.
+# atuin comes from its own installer (~/.atuin/bin; 15-tools), put on PATH
+# here by its env file. No package-manager copy: a second, older binary on
+# PATH rejects the history DB the newer daemon has migrated.
+[ -f "$HOME/.atuin/bin/env" ] && . "$HOME/.atuin/bin/env"
 command -v atuin >/dev/null 2>&1 && eval "$(atuin init bash)"
-
-. "$HOME/.atuin/bin/env"

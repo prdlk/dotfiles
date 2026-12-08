@@ -39,7 +39,7 @@ if not set -q ATUIN_SESSION; or test "$ATUIN_SHLVL" != "$SHLVL"
     set -gx ATUIN_SESSION (_atuin_uuid)
     set -gx ATUIN_SHLVL $SHLVL
 end
-_cached_source -d ~/.config/atuin/config.toml -- atuin init fish
+_cached_source -d ~/.atuin/config.toml -- atuin init fish
 
 # atuin 18.21 dropped `atuin ai init`; the `?` binding it used to emit is
 # functions/_atuin_ai_question_mark.fish.

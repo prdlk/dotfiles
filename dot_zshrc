@@ -129,7 +129,6 @@ for _zsh_hl in \
 done
 unset _zsh_hl
 
-# atuin comes from the package manager (/usr/bin); see ~/.bashrc.
+# atuin comes from its own installer (~/.atuin/bin); see ~/.bashrc.
+[ -f "$HOME/.atuin/bin/env" ] && . "$HOME/.atuin/bin/env"
 command -v atuin >/dev/null 2>&1 && eval "$(atuin init zsh)"
-
-. "$HOME/.atuin/bin/env"
