@@ -1,0 +1,35 @@
+{
+  "plugins": {
+    "omp.nvim": {
+      "version": "3.0.0",
+      "enabledFeatures": null,
+      "enabled": true
+    },
+    "@dietrichgebert/ponytail": {
+      "version": "4.13.0",
+      "enabledFeatures": null,
+      "enabled": true
+    },
+    "skills": {
+      "version": "0.0.0",
+      "enabledFeatures": null,
+      "enabled": true
+    },
+    "floorplan": {
+      "version": "0.11.0",
+      "enabledFeatures": null,
+      "enabled": true
+    },
+    "terraform": {
+      "version": "1.0.0",
+      "enabledFeatures": null,
+      "enabled": true
+    },
+    "@ollama/pi-web-search": {
+      "version": "0.0.5",
+      "enabledFeatures": null,
+      "enabled": true
+    }
+  },
+  "settings": {}
+}

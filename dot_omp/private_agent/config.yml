@@ -1,0 +1,57 @@
+composer:
+  shape: borderless
+hideThinkingBlock: false
+modelPresets:
+  Primary:
+    defaultThinkingLevel: high
+    modelRoles:
+      default: anthropic/claude-opus-5-5:high
+      plan: anthropic/claude-fable-5-1:high
+      smol: anthropic/claude-haiku-5-5
+  Q4-26:
+    modelRoles:
+      PM: anthropic/claude-sonnet-5-5
+      advisor: anthropic/claude-fable-5-2:max
+      commit: inception/mercury-3
+      dictation: local/parakeet-tdt-0.6b-v2
+      image: openrouter/google/gemini-nano-banana-2.1
+      judge: anthropic/claude-fable-5-2:high
+      memory: opencode-go/gemini-4-argon-contributor:medium
+      plan: antigravity-cli/gemini-4-neon:xhigh
+      slow: anthropic/claude-fable-5-2:high
+      smol: anthropic/claude-sonnet-5-5:low
+      speech: local/phonon-31m
+      task: anthropic/claude-opus-5-5
+      tiny: opencode-go/step-5-preview:auto
+      vision: antigravity-cli/gemini-3.8-flash
+      web: web/exa
+      default: anthropic/claude-opus-5-5:high
+    defaultThinkingLevel: high
+modelRoles:
+  PM: anthropic/claude-sonnet-5-5
+  advisor: anthropic/claude-fable-5-2:max
+  commit: inception/mercury-3
+  dictation: local/parakeet-tdt-0.6b-v2
+  image: openrouter/google/gemini-nano-banana-2.1
+  judge: anthropic/claude-fable-5-2:high
+  memory: opencode-go/gemini-4-argon-contributor:medium
+  plan: anthropic/claude-fable-5-2:high
+  slow: anthropic/claude-fable-5-2:high
+  smol: anthropic/claude-sonnet-5-5:low
+  speech: local/phonon-31m
+  task: anthropic/claude-opus-5-5
+  tiny: opencode-go/step-5-preview:auto
+  vision: antigravity-cli/gemini-3.8-flash
+  web: web/exa
+  default: anthropic/claude-opus-5-5:high
+setupVersion: 3
+symbolPreset: nerd
+theme:
+  dark: omarchy
+  light: omarchy
+update:
+  auto: true
+browser:
+  relay: true
+autolearn:
+  enabled: true

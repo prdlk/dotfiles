@@ -1,0 +1,18 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "omp-plugins",
+      "dependencies": {
+        "@ollama/pi-web-search": "^0.0.5",
+        "omp.nvim": "^3.0.0",
+      },
+    },
+  },
+  "packages": {
+    "@ollama/pi-web-search": ["@ollama/pi-web-search@0.0.5", "", {}, "sha512-qz6T31cccn5vg/+BeEwEylYpDU2hdrVGKhUzi4m7FZv5z9RTqF1HUQ8p4kHXhd0aYjd8TMcZvonjwnpTHPnYsQ=="],
+
+    "omp.nvim": ["omp.nvim@3.0.0", "", {}, "sha512-GgOmvElwCDb7TCuL2lLVBRxK5FSXd9JoOqWTLlnBHH7xHJO2urCtxULWTH2XQg4Vk8Q7TJu70FXVSLdkSoHRHA=="],
+  }
+}

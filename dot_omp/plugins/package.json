@@ -1,0 +1,8 @@
+{
+  "name": "omp-plugins",
+  "private": true,
+  "dependencies": {
+    "@ollama/pi-web-search": "^0.0.5",
+    "omp.nvim": "^3.0.0"
+  }
+}

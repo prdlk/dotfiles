@@ -1,0 +1,6 @@
+# Ctrl+E opens the draft in the external editor (Neovim, extensions/
+# external-editor.ts); line end keeps End only, since the prompt editor's
+# Ctrl+E (line end) would otherwise take the key first.
+app.editor.external: Ctrl+E
+tui.editor.cursorLineEnd: End
+app.exit: Ctrl+Q
