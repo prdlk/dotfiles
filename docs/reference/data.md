@@ -41,6 +41,7 @@ Per-OS deviations, by group (the comments in `packages.yaml`):
 | tmux palette | `python` / `python3` | Runs `atuin-pick`. macOS uses the `python3` of the Xcode tools. |
 | Git and forges | `github-cli`, `git-delta`, `gitea-cli` | `github-cli` is `gh` on Homebrew and mise. `gitea-cli` (`gt`) is on pacman and Homebrew only. |
 | chezmoi update | `topgrade` | AUR on Arch, Homebrew on macOS, mise on Ubuntu |
+| omp MCP servers | `fff-mcp` | AUR `fff-mcp-bin` on Arch; Homebrew tap formula `dmtrkovalenko/fff/fff-mcp` on macOS; mise `github:dmtrKovalenko/fff[matching=fff-mcp,bin=fff-mcp]` on Ubuntu (the release also ships libraries, so `matching` picks the server binary). |
 
 Not in the manifest: `leaf` (a yazi opener), `git-split-diffs` (the git `core.pager`), `suvadu`, zsh and `zsh-syntax-highlighting`, the leetcode CLI, `gh enhance`.
 

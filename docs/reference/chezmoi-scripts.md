@@ -80,7 +80,7 @@ Installs tools that do not come from the OS package manager. It puts `~/.cargo/b
 | rustup | `packages.shared.cargo` not empty, no `cargo` | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh -s -- -y --no-modify-path` |
 | cargo-binstall | Not on `PATH` | From its release script `install-from-binstall-release.sh` |
 | cargo crates | Every OS | `cargo binstall --no-confirm --locked --disable-telemetry <crate>` for each crate not in `cargo install --list` |
-| mise tools | `mise` installed (else a warning) | `mise use -g` for each tool not in `mise ls --global --json`, then `mise install`. The list is `packages.shared.mise`, plus on Ubuntu the `mise` spec of each `packages.tools` entry without `apt`. A tool in the global config keeps its version. |
+| mise tools | `mise` installed (else a warning) | `mise use -g` for each tool not in `mise ls --global --json` (matched by the spec without `@version` or `[options]`), then `mise install`. The list is `packages.shared.mise`, plus on Ubuntu the `mise` spec of each `packages.tools` entry without `apt`. A tool in the global config keeps its version. |
 | Old omp binary | `~/.local/bin/omp` is a regular file and `mise which omp` resolves | Deletes the file, because it is in front of the mise shims on `PATH` |
 
 `--no-modify-path`: the shell rc files already source `~/.cargo/env`.

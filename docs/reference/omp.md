@@ -26,7 +26,7 @@ Every file is a plain file, so each target is a symlink into the repo. omp write
 | `config.yml` | Settings. Theme: `omarchy` (dark and light). |
 | `models.yml` | Custom providers (`ollama`) |
 | `keybindings.yml` | omp key bindings |
-| `mcp.json` | MCP servers: `context7`, `github`, `obscura`, `tmux` |
+| `mcp.json` | MCP servers: `context7`, `github`, `obscura`, `tmux`, `atuin` (`atuin mcp`), `fff` (`fff-mcp`) |
 | `agents/prompt-optimizer.md` | A custom agent |
 | `commands/*.md` | Slash commands |
 | `extensions/*.ts` | Extensions, for example `workmux-status.ts` ([workmux](workmux.md)) |

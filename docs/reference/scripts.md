@@ -173,7 +173,7 @@ Runs `omp auth export | chezmoi encrypt --output "$(chezmoi source-path)/omp-cre
 
 ## omp-continue
 
-Runs `nvim +OmpContinue!` (`:OmpContinue` is in `~/.config/nvim/lua/config/omp_term.lua`). nvim restores the session of this worktree and branch. `omp --continue` opens in a pane below nvim (33%), and the omp pane is zoomed (`prefix z` unzooms). Outside tmux it starts a tmux session. **Started by:** fish <kbd>ctrl-a</kbd>. **Needs:** tmux, `nvim` with the nvim external, `omp`.
+Runs `nvim +OmpContinue!` (`:OmpContinue` is in `~/.config/nvim/lua/config/omp_term.lua`). nvim restores the session of this worktree and branch. `omp --continue` opens in a pane below nvim (33%), and the omp pane is zoomed (`prefix z` unzooms). Outside tmux it starts a tmux session. **Started by:** running `omp-continue` (no key binding). **Needs:** tmux, `nvim` with the nvim external, `omp`.
 
 ## omp-session
 
