@@ -15,7 +15,7 @@ function fish_user_key_bindings
         # (~/.local/bin/pick) below the prompt — same keys in zsh and bash;
         # _gho_bind/_pj_bind put the prompt back in place (or below any
         # output) afterwards. ctrl-t and alt-c are fzf's own. ctrl-a:
-        # omp-continue, the nvim + `omp --continue` + treemux tmux layout
+        # omp-continue, the nvim + `omp --continue` tmux layout
         # (zsh's ctrl-a still runs omp-session).
         # ctrl-n: always a new omp session.
         bind -M $mode ctrl-e 'nvim; commandline -f repaint'

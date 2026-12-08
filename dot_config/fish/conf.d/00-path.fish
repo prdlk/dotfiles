@@ -4,8 +4,9 @@
 # ~/.cargo/bin is handled by rustup.fish.
 fish_add_path $HOME/.local/bin
 
-# Homebrew (macOS): formulae and casks from .chezmoidata/packages.yaml.
-for brew in /opt/homebrew/bin/brew /usr/local/bin/brew
+# Homebrew: macOS (Apple silicon, Intel), then Linux (Linuxbrew). Formulae
+# and casks from .chezmoidata/packages.yaml on macOS.
+for brew in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew
     if test -x $brew
         $brew shellenv fish | source
         break
