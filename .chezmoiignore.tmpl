@@ -35,7 +35,7 @@ omp-credentials.json.age
 {{-   warnf "%s does not match the age recipient; secrets skipped, run chezmoi init to enter the master password" $key }}
 {{- end }}
 {{- if not $usable }}
-{{-   range glob (joinPath .chezmoi.sourceDir "**/encrypted_*") }}
+{{-   range concat (glob (joinPath .chezmoi.sourceDir "**/encrypted_*")) (glob (joinPath .chezmoi.sourceDir "**/create_encrypted_*")) }}
 {{-     $target := list }}
 {{-     range splitList "/" (trimPrefix (printf "%s/" $.chezmoi.sourceDir) .) }}
 {{-       $c := regexReplaceAll "^((after|before|create|empty|encrypted|exact|executable|external|literal|modify|once|onchange|private|readonly|remove|run|symlink)_)+" . "" }}
@@ -81,6 +81,14 @@ omp-credentials.json.age
 !.config/tmux/plugins/tpm
 !.config/tmux/plugins/tmux-palette-plugin
 .config/fish/fish_variables
+
+# atuin's sync key goes to ~/.atuin/data/key, but while ~/.atuin/data is
+# missing atuin keeps using a legacy ~/.local/share/atuin (its own key and
+# history). Writing the key there would create ~/.atuin/data and hide that
+# history, so leave it out on such a machine.
+{{- if and (stat (joinPath .chezmoi.homeDir ".local/share/atuin")) (not (stat (joinPath .chezmoi.homeDir ".atuin/data"))) }}
+.atuin/data/key
+{{- end }}
 
 # nvim external: lockfile, git metadata, agent tool state
 .config/nvim/lazy-lock.json

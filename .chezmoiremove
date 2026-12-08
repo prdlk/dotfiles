@@ -20,6 +20,9 @@
 .local/bin/dotup
 .config/bat/syntaxes/sublime-purescript-syntax
 .local/bin/mandible-pick
+# atuin's config moved to ~/.atuin/config.toml; atuin warns while the old copy
+# exists. Its themes were symlinks (swept by 50-stale-links).
+.config/atuin/config.toml
 {{- /* The Ghostty scripts moved to the Omarchy desktop layer, which writes them
 on Omarchy machines; elsewhere they are left over. */}}
 {{- if not (lookPath "omarchy") }}
