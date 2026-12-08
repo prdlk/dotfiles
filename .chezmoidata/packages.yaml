@@ -23,6 +23,7 @@ packages:
     - {arch: base-devel, apt: build-essential}
     - {arch: jq, brew: jq, apt: jq}
     - {arch: mise, brew: mise} # Ubuntu: https://mise.run, in 15-tools
+    - {arch: gum, brew: gum, mise: gum} # required: chezmoi update's topgrade confirm (topgrade-window); the shell scripts' and workmux palette's prompts
     - {arch: gnupg, brew: gnupg, apt: gnupg} # 40-gpg-import (the keys in ~/.gnupg)
     # shells tmux starts (the login shell) and their prompt and history
     - {arch: fish, brew: fish, apt: fish} # Ubuntu: ppa:fish-shell/release-4 (noble's archive has 3.7)
@@ -52,7 +53,6 @@ packages:
     - {arch: mpv, brew: mpv, apt: mpv}
     - {arch: btop, brew: btop, apt: btop}
     - {arch: onefetch, brew: onefetch, mise: onefetch} # pick ghq-repos, ghg/gho
-    - {arch: gum, brew: gum, mise: gum} # prompts in the shell scripts and the workmux palette
     # the rest of the tmux palette's items and scripts
     - {arch: python, apt: python3} # atuin-pick; macOS: python3 from the Xcode CLT
     # git and the forges (gitconfig pagers, lazygit's keys, ghn/gtm)

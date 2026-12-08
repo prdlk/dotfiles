@@ -23,16 +23,9 @@
     [".config/tmux/plugins/tpm".pull]
         args = ["--ff-only", "--no-rebase"]
 
-# The prdlk forks among the tmux plugins carry behavior tmux.conf relies on
-# (treemux: the full-height sidebar and its '15%' width; tmux-palette: the
-# custom palettes' query item), so they are externals too, to keep every
-# machine on the same commit. tpm finds them where it would have cloned them.
-[".config/tmux/plugins/treemux"]
-    type = "git-repo"
-    url = "https://github.com/prdlk/treemux.git"
-    [".config/tmux/plugins/treemux".pull]
-        args = ["--ff-only", "--no-rebase"]
-
+# The prdlk fork of tmux-palette carries behavior tmux.conf relies on (the
+# custom palettes' query item), so it is an external too, to keep every
+# machine on the same commit. tpm finds it where it would have cloned it.
 [".config/tmux/plugins/tmux-palette-plugin"]
     type = "git-repo"
     url = "https://github.com/prdlk/tmux-palette-plugin.git"
