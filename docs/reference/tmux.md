@@ -52,6 +52,7 @@ No key binds `M-[`, because it breaks the terminal queries of yazi.
 | `prefix E` | tmux-expose (every session as a live thumbnail) in a full-width popup; Ghostty `ctrl+backspace`. `E` again closes it. Replaces `select-layout -E`. |
 | `prefix a` | omp popup for this session, toggle (see [`pj-palette`](scripts.md#pj-palette)) |
 | `prefix y` / `prefix e` / `prefix g` | yazi / Neovim / lazygit in a new window in the pane directory (Ghostty `ctrl+shift+f` / — / `ctrl+shift+g`) |
+| `prefix f` | [`fff`](scripts.md#fff): file finder popup; nvim opens the pick, an agent gets `@path`, a shell the path (Ghostty `ctrl+shift+e`). Replaces `find-window`. |
 | `prefix h` / `prefix v` | Split below / right, in the pane directory |
 | `prefix x` | Kill pane |
 | `M-Enter` / `M-S-Enter` / `M-Escape` | Split below / split right / kill pane |

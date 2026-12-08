@@ -3,7 +3,7 @@
 `~/.local/bin/pick` (source `dot_local/bin/executable_pick`) is a bash script with every fzf picker. For the design, see [Pickers](../explanation/pickers.md).
 
 ```sh
-pick [ghq-repos | git-files | pj FILE [HEADER] | omp-sessions | jobs FILE | agents | obsidian | kitty-days]
+pick [ghq-repos | files | git-files | pj FILE [HEADER] | omp-sessions | jobs FILE | agents | obsidian | kitty-days]
 ```
 
 `pick` with no argument lists the pickers. An unknown argument prints the usage and exits 2. In the `pick` menu, `ghq-repos` starts `$SHELL` in the picked directory and `pj` runs `pj`.
@@ -11,6 +11,7 @@ pick [ghq-repos | git-files | pj FILE [HEADER] | omp-sessions | jobs FILE | agen
 | Command | Lists | Opened by |
 | --- | --- | --- |
 | [`pick ghq-repos`](#ghq-repos) | ghq repos or Obsidian vaults | <kbd>ctrl-o</kbd> (`gho`), yazi <kbd>Ctrl</kbd>+<kbd>g</kbd> |
+| [`pick files`](#files) | Files of the current repo, printed | [`fff`](scripts.md#fff) |
 | [`pick git-files`](#git-files) | Files of the current repo | <kbd>ctrl-e</kbd> in zsh and bash |
 | [`pick pj FILE [HEADER]`](#pj) | pj task records | <kbd>ctrl-p</kbd>, <kbd>down</kbd> on an empty prompt |
 | [`pick omp-sessions`](#omp-sessions) | omp sessions of this repo | zsh <kbd>ctrl-a</kbd> (`omp-session`) |
@@ -63,9 +64,13 @@ Preview (<kbd>ctrl-f</kbd> changes it): `graph` (`git log --graph --all`, 300 co
 
 **Needs:** `ghq`, `fd`, `git`, `eza`, `onefetch`, `lazygit`, `gop`, `nvim`.
 
+## files
+
+Sources: `tracked` (default; `git ls-files` from the toplevel, or `fd -t f` outside a repo) and `all` (`fd -t f -H -E .git`), both through `mtime-sort`. Paths are relative to `$PWD`. Preview: `bat -n` with `BAT_THEME=ansi`. <kbd>tab</kbd> marks files. <kbd>enter</kbd> prints the marked files (or the current file), one per line. **Needs:** `git`, `fd`, `bat`.
+
 ## git-files
 
-Sources: `tracked` (default; `git ls-files` from the toplevel, or `fd -t f` outside a repo) and `all` (`fd -t f -H -E .git`), both through `mtime-sort`. Preview: `bat -n` with `BAT_THEME=ansi`. <kbd>tab</kbd> marks files. <kbd>enter</kbd> opens the marked files (or the current file) in `nvim`. **Needs:** `git`, `fd`, `bat`, `nvim`.
+[`files`](#files), then <kbd>enter</kbd> opens the picks in `nvim`. **Needs:** `nvim`.
 
 ## pj
 

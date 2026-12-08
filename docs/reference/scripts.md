@@ -9,6 +9,7 @@ The desktop layer has the desktop scripts (`cp-appid`, `free-router`, `ghostty-s
 | [`ai`](#ai) | sh | Select an AI CLI with gum and start it |
 | [`atuin-pick`](#atuin-pick) | python3 | atuin history picker for a split |
 | [`dotsync`](#dotsync) | sh | Commit, rebase and push every config repo, then `update --apply` |
+| [`fff`](#fff) | bash | File finder popup that hands the pick to the pane's app |
 | [`ghg-clone`](#ghg-clone) | sh | `ghq get`, mirror setup, print the clone path |
 | [`ghn`](#ghn) | sh | Make a private repo, clone it, print the path |
 | [`ghqsync`](#ghqsync) | sh | Commit, rebase and push every ghq clone that you can push to |
@@ -59,6 +60,18 @@ dotsync --list   # print the repos
 5. `git push` when ahead.
 
 Then `update --apply`. A skipped or failed repo goes to stderr and sets exit status 1. The name is not `sync`, because coreutils `sync` must stay reachable. **Needs:** `git`, `chezmoi`, `update`, `gh` with `prdlk/gh-commit`.
+
+## fff
+
+`fff [PANE]` opens [`pick files`](pick.md#files) in a full-width tmux popup (`popup-full.sh`), in the cwd of PANE (default: the current pane). <kbd>tab</kbd> marks several files. <kbd>enter</kbd> hands the picks to PANE's app, found among the foreground processes of the pane's tty (argv[0] or argv[1], by basename):
+
+| App | Action |
+| --- | --- |
+| `nvim` | `nvim --server <socket> --remote-tab <absolute paths>`, so `:tab drop` as nvim's own file pickers. The socket is the pane's `@nvim-server` (set by the nvim config), else `$XDG_RUNTIME_DIR/nvim.<pid>.0` of nvim's `--embed` server process. |
+| An agent from [`pick agents`](pick.md#agents) (omp, claude, codex, opencode, …) | Bracketed paste of `@path ` per file, relative to the cwd; `@'path'` when the path has a space, `@` or `"` |
+| Anything else (a shell) | Bracketed paste of the paths, single-quoted when needed |
+
+Nothing is submitted. Outside tmux, `fff` prints the picks. **Started by:** tmux `prefix f`, Ghostty and kitty-tmux <kbd>ctrl+shift+e</kbd>. **Needs:** tmux, `pick` (`fzf`, `fd`, `bat`), `nvim`.
 
 ## ghg-clone
 

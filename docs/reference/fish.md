@@ -35,6 +35,7 @@ fish sources `conf.d/*.fish` in name order, then `config.fish`.
 | `~/.local/bin` | First, so `40-tools.fish` finds a mise from `mise.run` |
 | Homebrew (`brew shellenv fish`: `/opt/homebrew`, `/usr/local` on macOS, `/home/linuxbrew/.linuxbrew` on Linux; the first that exists) | Next |
 | `~/.bun/bin`, `~/.cache/.bun/bin`, `~/.local/share/go/bin` | Prepended |
+| `~/.atuin/bin` | Prepended, only if the directory exists (atuin's own installer) |
 | `~/.local/share/android-sdk/platform-tools`, `cmdline-tools/latest/bin`, `emulator` | Prepended, before the AUR `/opt/android-sdk/tools` |
 | `$PNPM_HOME/bin` | Prepended; `PNPM_HOME=~/.local/share/pnpm` |
 
