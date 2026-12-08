@@ -1,4 +1,4 @@
-# Environment — non-secret. Secrets live in conf.d/secrets.fish (age-encrypted in the dotfiles).
+# Environment — non-secret. Secrets live in conf.d/secrets.fish (rendered from the password store with pass).
 set -g fish_greeting
 
 # Bottom-pinned prompt toggle (config.fish + functions/clear.fish).

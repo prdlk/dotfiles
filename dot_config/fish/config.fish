@@ -4,7 +4,7 @@
 #   conf.d/20-aliases.fish       aliases (rendered from .chezmoidata/aliases.yaml)
 #   conf.d/40-tools.fish         mise / fzf / zoxide init
 #   conf.d/50-terminal-title.fish tmux window title
-#   conf.d/secrets.fish          API keys (age-encrypted in the dotfiles)
+#   conf.d/secrets.fish          API keys (rendered from the password store)
 #   functions/                   one autoloaded function per file
 #   functions/fish_user_key_bindings.fish  key bindings
 #
