@@ -1,7 +1,7 @@
 # workmux global config (https://workmux.dev). One tmux session per worktree,
-# laid out like fish's omp-continue: nvim with omp (focused) below it and
-# the treemux file tree at the window's right edge; the agent sidebar
-# (prefix W) opens on the left. Start work with `workmux add <branch>` in a
+# laid out like fish's omp-continue: nvim with omp (focused) below it; the
+# agent sidebar (prefix W) opens on the left. Start work with
+# `workmux add <branch>` in a
 # repo; the Workmux palette (prefix w, or ctrl+space → Workmux;
 # ~/.local/bin/workmux-palette) adds with the plain `shell` layout below.
 # A .workmux.yaml in a repo overrides any of this.
@@ -62,7 +62,7 @@ auto_name:
 # of the height; tmux's even-out hooks can spread the two while workmux
 # builds the window, so the pane then marks omp @pane-fixed (as
 # :OmpContinue's own split is, which keeps the hooks off this window) and
-# resizes it back to 33%. The treemux tree sits beside the nvim/omp column.
+# resizes it back to 33%.
 # exec keeps nvim the pane's command.
 windows:
   - panes:
@@ -76,15 +76,14 @@ windows:
         percentage: 33
 
 # `workmux add -l shell` (the palette's New item and typed branch): one
-# pane, tmux's default-command (the login shell, fish), so no nvim, omp or
-# treemux. A layout's panes replace the windows above for that worktree.
+# pane, tmux's default-command (the login shell, fish), so no nvim or omp.
+# A layout's panes replace the windows above for that worktree.
 layouts:
   shell:
     panes:
       - focus: true
 
-# The agent sidebar (prefix W, on the left): 15% of the window, as wide as
-# the treemux tree at the right edge.
+# The agent sidebar (prefix W, on the left): 15% of the window.
 sidebar:
   width: "15%"
 
