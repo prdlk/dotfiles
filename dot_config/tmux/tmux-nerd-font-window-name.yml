@@ -1,7 +1,7 @@
 config:
   fallback-icon: "󰣙" # show when no definition is found
   multi-pane-icon: "" # show when window has multiple panes (blank by default)
-  show-name: false # the name (the running program) comes from automatic-rename-format in tmux.conf
+  show-name: false # the name (the running program) comes from window-name.sh, which calls this plugin for the icon
   icon-position: "left" # show the icon to the "left" or "right" of the window name (defaults to left)
 icons:
   mprocs: "󰄪"
