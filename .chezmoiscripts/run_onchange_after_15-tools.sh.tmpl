@@ -1,6 +1,7 @@
 #!/bin/sh
 # Tools that come from their own installers rather than the OS package
-# manager: rustup (cargo) and the packages.shared.cargo crates, mise itself on
+# manager: atuin (setup.atuin.sh) on every OS, rustup (cargo) and the
+# packages.shared.cargo crates, mise itself on
 # Ubuntu, and the global mise tools: packages.shared.mise on every OS plus, on
 # Ubuntu, the packages.tools entries that have a `mise` spec and no `apt`.
 # Runs before 20-gh-extensions, whose fish session sources ~/.cargo/env.fish
@@ -27,6 +28,32 @@ done
 
 # mise is in neither the Ubuntu archive nor this manifest's apt list.
 command -v mise >/dev/null 2>&1 || curl -fsSL https://mise.run | sh
+{{- end }}
+
+# atuin: its own installer (setup.atuin.sh) on every OS, into ~/.atuin/bin;
+# `atuin update` (a topgrade command) upgrades it. --non-interactive --only:
+# the binary and nothing else, no `atuin setup` questions or changes (sign in
+# with `atuin login`). ATUIN_NO_MODIFY_PATH: the shell rc files are symlinks
+# into this repo and already put ~/.atuin/bin on PATH. The config and the
+# sync key are already in ~/.atuin, written by this apply.
+if [ ! -x "$HOME/.atuin/bin/atuin" ]; then
+    curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuin.sh | ATUIN_NO_MODIFY_PATH=1 sh -s -- --non-interactive --only
+fi
+# The package-manager atuin it replaces: a second, older binary on PATH
+# rejects the history database the newer one has migrated.
+{{- if eq $family "arch" }}
+if pacman -Q atuin >/dev/null 2>&1; then
+    if [ "$(id -u)" -eq 0 ]; then SUDO=""; else SUDO="sudo"; fi
+    $SUDO pacman -Rns --noconfirm atuin || echo "warning: could not remove the pacman atuin; remove it by hand" >&2
+fi
+{{- else if eq $family "darwin" }}
+if brew list --formula atuin >/dev/null 2>&1; then
+    brew uninstall --formula atuin || echo "warning: could not remove the Homebrew atuin; remove it by hand" >&2
+fi
+{{- else if eq $family "debian" }}
+if command -v mise >/dev/null 2>&1 && mise ls --global --json | jq -e 'has("atuin")' >/dev/null; then
+    mise unuse -g atuin || echo "warning: could not remove the mise atuin; run mise unuse -g atuin" >&2
+fi
 {{- end }}
 
 {{- if and .packages.shared.cargo (ne (toString (get . "install")) "slim") }}

@@ -12,7 +12,7 @@ import shlex
 import subprocess
 
 # kitty's launch env has no ATUIN_SESSION (atuin's shell init never ran), so
-# seed it here. atuin itself comes from the package manager, on PATH.
+# seed it here. atuin itself comes from its installer (~/.atuin/bin), on PATH.
 atuin = "atuin"
 if "ATUIN_SESSION" not in os.environ:
     os.environ["ATUIN_SESSION"] = subprocess.run(
