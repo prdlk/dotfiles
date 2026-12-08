@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# fff — find a file in a tmux popup and hand it to the app of the pane it was
+# opened from (tmux prefix f; Ghostty and kitty-tmux ctrl+shift+e). The
+# popup is `pick files` (fuzzy, bat preview, tab marks several, ctrl-s
+# tracked/all) in that pane's cwd. Enter sends the picks by the pane's
+# foreground app:
+#   nvim            opens them in that nvim (`:tab drop`, as nvim's own file
+#                   pickers do), over its RPC socket
+#   a coding agent  (`pick agents`' list: omp, claude, codex, opencode, …)
+#                   pastes `@path ` into its prompt, path relative to its cwd
+#   anything else   pastes the shell-quoted paths (a shell's command line)
+# Pastes are bracketed, so nothing is submitted.
+#
+# Usage: fff [PANE]          popup for PANE (default: the current pane)
+#        fff --popup PANE    the popup's own command
+# Outside tmux it prints the picks. Needs pick (fzf, fd, bat), tmux.
+
+set -uo pipefail
+self=$(readlink -f "$0")
+bin=${self%/*}
+
+[ -n "${TMUX:-}" ] || exec "$bin/pick" files
+
+if [ "${1-}" != --popup ]; then
+    pane=${1:-${TMUX_PANE:-$(tmux display -p '#{pane_id}')}}
+    cwd=$(tmux display -p -t "$pane" '#{pane_current_path}')
+    exec "$HOME/.config/tmux/popup-full.sh" -E -d "$cwd" "$(printf '%q --popup %q' "$self" "$pane")"
+fi
+pane=$2
+
+mapfile -t files < <(PICK_HEIGHT=100% "$bin/pick" files)
+[ ${#files[@]} -gt 0 ] || exit 0
+
+fail() { tmux display-message -t "$pane" "fff: $*"; exit 1; }
+
+# Bracketed paste of $1 into the pane.
+paste() {
+    printf '%s' "$1" | tmux load-buffer -b fff - &&
+        tmux paste-buffer -p -d -b fff -t "$pane"
+}
+
+IFS=$'\t' read -r tty server < <(tmux display -p -t "$pane" '#{pane_tty}	#{@nvim-server}')
+
+# The app is a process of the pane tty's foreground process group (stat
+# has `+`). Interpreter-run CLIs (node, bun, python) have their script as
+# argv[1], so argv[0] and argv[1] are both matched, by basename. nvim wins
+# over an agent: an agent that runs nvim as its editor shows nvim.
+agents=$("$bin/pick" --src agents | cut -f3)
+app=other nvim_pid=
+while read -r stat pid a0 a1 _; do
+    [[ $stat == *+* ]] || continue
+    for a in "$a0" "${a1-}"; do
+        name=${a##*/}
+        [ -n "$name" ] || continue
+        if [ "$name" = nvim ]; then
+            app=nvim nvim_pid=$pid
+            break 2
+        fi
+        grep -qxF -- "$name" <<<"$agents" && app=agent
+    done
+done < <(ps -t "${tty#/dev/}" -o stat=,pid=,args=)
+
+case $app in
+nvim)
+    # @nvim-server is published by the nvim config (config.omp_editor). Any
+    # other nvim listens on its default socket, nvim.<pid>.0 of the server
+    # process: the TUI's `nvim --embed` child, off the pane's tty.
+    if [ ! -S "$server" ]; then
+        for p in $(pgrep -x -P "$nvim_pid" nvim) "$nvim_pid"; do
+            server=${XDG_RUNTIME_DIR:-/tmp}/nvim.$p.0
+            [ -S "$server" ] && break
+        done
+    fi
+    [ -S "$server" ] || fail "no RPC socket for nvim $nvim_pid"
+    mapfile -t abs < <(realpath -s -- "${files[@]}")
+    err=$(nvim --clean --server "$server" --remote-tab "${abs[@]}" 2>&1) || fail "$err"
+    ;;
+agent)
+    # omp's quoting (config.omp_term): @'path' when the path has a space,
+    # an @ or a double quote.
+    text=
+    for f in "${files[@]}"; do
+        if [[ $f == *[[:space:]@\"]* ]]; then text+="@'$f' "; else text+="@$f "; fi
+    done
+    paste "$text"
+    ;;
+*)
+    # Single quotes ('\'' for a quote) read the same in sh, bash, zsh, fish.
+    text=
+    for f in "${files[@]}"; do
+        if [[ $f =~ ^[[:alnum:]_./+:,=-]+$ ]]; then text+="$f "; else text+="'${f//\'/\'\\\'\'}' "; fi
+    done
+    paste "$text"
+    ;;
+esac

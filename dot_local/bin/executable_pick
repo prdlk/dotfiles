@@ -9,9 +9,10 @@
 #                         first. Enter prints the directory (gho cds into it);
 #                         ctrl-e opens it in nvim, ctrl-b its web page (gop),
 #                         ctrl-g its log in lazygit
-#   pick git-files        the current repo's tracked files (every file outside
-#                         a repo), newest first; tab marks several, enter
-#                         opens them in nvim
+#   pick files            the current repo's tracked files (every file outside
+#                         a repo), newest first, bat preview; tab marks
+#                         several, enter prints them, relative to $PWD (fff)
+#   pick git-files        pick files, then opens the picks in nvim
 #   pick pj FILE [HEADER] pj's task records from FILE; enter runs the task
 #   pick omp-sessions     omp-session's sessions of this repo; enter resumes
 #                         one, ctrl-n starts a new session
@@ -278,11 +279,14 @@ ghq-repos)
         printf '%s\n' "$line"
     fi
     ;;
-git-files)
+files)
     export BAT_THEME=ansi
-    mapfile -t files < <(src tracked | pick_fzf --multi --prompt='tracked ❯ ' \
+    src tracked | pick_fzf --multi --prompt='tracked ❯ ' \
         --preview='bat -n --color=always {}' \
-        --bind="ctrl-s:transform:$q --cycle-src files")
+        --bind="ctrl-s:transform:$q --cycle-src files"
+    ;;
+git-files)
+    mapfile -t files < <("$self" files)
     [ ${#files[@]} -gt 0 ] || exit 1
     nvim -- "${files[@]}" </dev/tty >/dev/tty
     ;;
