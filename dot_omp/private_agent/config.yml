@@ -1,6 +1,6 @@
 composer:
   shape: borderless
-hideThinkingBlock: false
+hideThinkingBlock: true
 modelPresets:
   Primary:
     defaultThinkingLevel: high
