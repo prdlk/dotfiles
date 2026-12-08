@@ -7,7 +7,7 @@ The workmux global config: one git worktree and one tmux session per agent.
 | Source | `dot_config/workmux/config.yaml` |
 | Target | `~/.config/workmux/config.yaml` (symlink) |
 | Package | `workmux` in `packages.shared.mise` |
-| Status | omp extension `~/.omp/agent/extensions/workmux-status.ts` (omp external) |
+| Status | omp extension `~/.omp/agent/extensions/workmux-status.ts` (from `dot_omp`, see [omp](omp.md)) |
 | Controls | [Workmux palette](scripts.md#workmux-palette) (`prefix w`), dashboard (`prefix S`), sidebar (`prefix W`) |
 
 ## config.yaml

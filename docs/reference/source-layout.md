@@ -8,14 +8,14 @@ The repo is the chezmoi source directory `~/.local/share/chezmoi`. Remote: [prdl
 
 ```text
 .chezmoi.toml.tmpl          config template, rendered by chezmoi init
-.chezmoitemplates/          github-access, host-accent, os-family
+.chezmoitemplates/          age-key, github-access, host-accent, os-family
 .chezmoidata/               aliases, externals, packages, skills, user (.yaml)
 .chezmoiexternal.toml       nvim, tpm, treemux, tmux-palette-plugin
-.chezmoiexternals/          omp.toml
 .chezmoiignore.tmpl         ignore rules
 .chezmoiremove              retired targets
 .chezmoiscripts/            every run_ script
 dot_bashrc, dot_zshrc, dot_gitconfig.tmpl
+dot_omp/                    omp config: marketplaces.json, plugins/, private_agent/
 private_dot_ssh/            encrypted ssh config and key pair
 private_dot_gnupg/          encrypted GPG secret keys
 dot_config/                 atuin bash bat fish gh gh-dash go lazydocker lazygit shell
@@ -23,6 +23,7 @@ dot_config/                 atuin bash bat fish gh gh-dash go lazydocker lazygit
                             workmux yazi zsh
 dot_local/bin/              scripts for every shell
 key.txt.age                 the age identity, encrypted with the master password
+omp-credentials.json.age    omp credentials (omp auth export), age-encrypted
 install.sh                  bootstrap script
 docs/, AGENTS.md, README.md
 ```
@@ -30,10 +31,12 @@ docs/, AGENTS.md, README.md
 | Path | Target | Reference |
 | --- | --- | --- |
 | `.chezmoi.toml.tmpl` | `~/.config/chezmoi/chezmoi.toml` | [Init](init.md) |
-| `.chezmoitemplates/` | — | [os-family](platforms.md#os-family), [host-accent](data.md#useryaml) |
+| `.chezmoitemplates/` | — | [os-family](platforms.md#os-family), [host-accent](data.md#useryaml), [age-key](../explanation/secrets.md#machines-without-the-password) |
 | `.chezmoidata/` | Template data | [Data files](data.md) |
-| `.chezmoiexternal.toml`, `.chezmoiexternals/` | Git checkouts in `$HOME` | [Externals](externals.md) |
+| `.chezmoiexternal.toml`, `.chezmoiexternals/` (none at the moment) | Git checkouts in `$HOME` | [Externals](externals.md) |
 | `.chezmoiscripts/` | — | [chezmoi scripts](chezmoi-scripts.md) |
+| `dot_omp/` | `~/.omp/` | [omp](omp.md) |
+| `omp-credentials.json.age` | — (imported into omp) | [omp](omp.md#credentials) |
 | `dot_config/` | `~/.config/` | The tool pages in this section |
 | `dot_local/bin/` | `~/.local/bin/` | [Scripts](scripts.md) |
 | `install.sh` | — | [install.sh](init.md#installsh) |
@@ -60,11 +63,12 @@ Patterns match target paths relative to `$HOME`. chezmoi does not write or remov
 
 | Pattern | Condition | Reason |
 | --- | --- | --- |
-| Each `privateExternals` path (`.omp`) | No GitHub HTTPS credentials (`github-access` template) | The clone would fail and stop the apply |
+| Each `privateExternals` path (none at the moment) | No GitHub HTTPS credentials (`github-access` template) | The clone would fail and stop the apply |
 | `README.md`, `CLAUDE.md`, `AGENTS.md`, `docs` | Always | Repo documents |
 | `install.sh` | Always | Bootstrap script, run from GitHub or the checkout |
 | `key.txt.age` | Always | Init decrypts it to `~/.config/chezmoi/key.txt` |
-| Target of every `encrypted_` source file | No usable age key | Apply cannot decrypt them. See [Master password](init.md#master-password). |
+| `omp-credentials.json.age` | Always | [42-omp-auth](chezmoi-scripts.md#42-omp-auth) imports it into omp |
+| Target of every `encrypted_` source file | No usable age key (`age-key` template) | Apply cannot decrypt them. See [Master password](init.md#master-password). |
 | `.local/bin/hermes` | On goliath | goliath has the real `hermes` at that path |
 | Each path from `data.replace` with value `false` | Always | Existing configs kept at init. See [Existing configs](init.md#existing-configs). |
 | `.config/tmux-palette/theme.json` | `omarchy` on `PATH` | The desktop layer links it |

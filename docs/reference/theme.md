@@ -28,7 +28,8 @@ The palette is **cyberdream** ([cyberdream.nvim](https://github.com/scottmckendr
 | bat | `themes/cyberdream.tmTheme` | Dark terminals; `ansi` on light ones |
 | yazi | Built-in theme (ANSI). Flavors `cyberdream`, `cherry-blossom`, `ii-auto` ship but are not selected. | Built-in |
 | git (delta) | `[delta "dark"]` / `[delta "light"]` | `dark` |
-| nvim, omp | Their own repos | cyberdream |
+| nvim | Its own repo | cyberdream |
+| omp | `dot_omp/private_agent/themes/`: `cyberdream`, `cherry-blossom`, `omarchy` | `omarchy` (dark and light) |
 
 CherryBlossom variants ship for atuin and yazi, but are not selected.
 

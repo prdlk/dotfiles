@@ -24,8 +24,8 @@ The documentation has four parts. Select the part for your need.
 - [Change a config](how-to/change-a-config.md): plain files, templates, private files, new files, scripts, removal.
 - [Add a package](how-to/add-a-package.md)
 - [Add an alias](how-to/add-an-alias.md)
-- [Manage secrets](how-to/manage-secrets.md): encrypted files, the master password, the GPG key.
-- [Work with externals](how-to/work-with-externals.md): edit, pull, move a config out or back in.
+- [Manage secrets](how-to/manage-secrets.md): encrypted files, the master password, the GPG key, omp credentials.
+- [Work with externals](how-to/work-with-externals.md): edit, pull, move a config out or back in, move off the old omp checkout.
 - [Add or remove an agent skill](how-to/add-an-agent-skill.md)
 - [Customize tmux](how-to/customize-tmux.md): palette items, key bindings, tab icons.
 - [Fix common problems](how-to/troubleshoot.md)
@@ -42,6 +42,7 @@ The documentation has four parts. Select the part for your need.
 | [Externals](reference/externals.md) | [Starship](reference/starship.md) | [yazi](reference/yazi.md) |
 | [Theme](reference/theme.md) | [atuin](reference/atuin.md) | [topgrade](reference/topgrade.md) |
 | | | [workmux](reference/workmux.md) |
+| | | [omp](reference/omp.md) |
 | | | [SSH and GPG](reference/ssh-and-gpg.md) |
 | | | [Other tools](reference/tools.md): bat, lazydocker, Neovim, LeetCode |
 

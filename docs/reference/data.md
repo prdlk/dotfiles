@@ -107,4 +107,4 @@ skills:
 
 ## externals.yaml
 
-`privateExternals`: target paths of private externals (`.omp`). See [Private externals](externals.md#private-externals).
+`privateExternals`: target paths of private externals. At the moment, the list is empty (`[]`). See [Private externals](externals.md#private-externals).

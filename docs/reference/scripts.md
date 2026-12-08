@@ -18,6 +18,7 @@ The desktop layer has the desktop scripts (`cp-appid`, `free-router`, `ghostty-s
 | [`hermes`](#hermes) | sh | Run hermes on goliath |
 | [`host-accent`](#host-accent) | sh | Accent colors of a host |
 | [`mtime-sort`](#mtime-sort) | sh + perl | Sort path lines, newest first |
+| [`omp-auth-save`](#omp-auth-save) | bash | Encrypt omp's credentials into the repo |
 | [`omp-continue`](#omp-continue) | sh | nvim, `omp --continue` and treemux in tmux |
 | [`omp-session`](#omp-session) | python3 | Resume or start omp for the current repo |
 | [`pick`](#pick) | bash | The fzf pickers |
@@ -152,6 +153,10 @@ PLATE is the accent mixed 20% into `#16181a` (the active tmux tab). GLASS is 14%
 ## mtime-sort
 
 `… | mtime-sort [--repo]` prints stdin lines newest first, by the mtime of the last tab-separated field. `--repo` uses `<path>/.git/index`. Lines with a missing path are removed. Equal times keep the input order. **Used by:** most pickers, `pj --list`. **Needs:** `perl`.
+
+## omp-auth-save
+
+Runs `omp auth export | chezmoi encrypt --output "$(chezmoi source-path)/omp-credentials.json.age"`, then prints `omp-auth-save: wrote <path>; commit and push it`. The export holds every API key and OAuth login of omp, MCP OAuth logins included. Run it after `/login` or `/logout`. On the other machines, [42-omp-auth](chezmoi-scripts.md#42-omp-auth) imports the new file. See [Sync omp credentials](../how-to/manage-secrets.md#sync-omp-credentials). **Needs:** `omp`, `chezmoi` with the age recipient.
 
 ## omp-continue
 

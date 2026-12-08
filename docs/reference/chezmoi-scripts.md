@@ -18,9 +18,10 @@ Every `run_` script in `.chezmoiscripts/`. Scripts in that directory run as if t
 | 7 | [`run_onchange_after_30-bat-cache.sh.tmpl`](#30-bat-cache) | after | sha256 of `dot_config/bat/themes/cyberdream.tmTheme` or `dot_config/bat/config` changes | `bat cache --build` |
 | 8 | [`run_onchange_after_35-yazi-plugins.sh.tmpl`](#35-yazi-plugins) | after | sha256 of `dot_config/yazi/package.toml` changes | `ya pkg install` |
 | 9 | [`run_onchange_after_40-gpg-import.sh`](#40-gpg-import) | after | The public key in it changes | GPG public key and trust |
-| 10 | [`run_after_45-tmux-plugins.sh`](#45-tmux-plugins) | after | Every apply | Clones missing tmux plugins |
-| 11 | [`run_after_50-stale-links.sh.tmpl`](#50-stale-links) | after | Every apply | Removes dangling links |
-| 12 | [`run_after_90-topgrade.sh`](#90-topgrade) | after | `chezmoi update` only | Starts topgrade |
+| 10 | [`run_onchange_after_42-omp-auth.sh.tmpl`](#42-omp-auth) | after | sha256 of `omp-credentials.json.age` changes; only with a usable age key | omp credentials |
+| 11 | [`run_after_45-tmux-plugins.sh`](#45-tmux-plugins) | after | Every apply | Clones missing tmux plugins |
+| 12 | [`run_after_50-stale-links.sh.tmpl`](#50-stale-links) | after | Every apply | Removes dangling links |
+| 13 | [`run_after_90-topgrade.sh`](#90-topgrade) | after | `chezmoi update` only | Starts topgrade |
 
 General facts:
 
@@ -42,10 +43,12 @@ General facts:
 
 ## 06-overrides
 
-A tool that rewrites its config can replace a symlink with a regular file. chezmoi would then ask before it overwrites the file. Before every apply, the script checks each plain repo file (no template, no `.age`, no attribute prefix) whose target is a regular file:
+A tool that rewrites its config can replace a symlink with a regular file. chezmoi would then ask before it overwrites the file. Before every apply, the script checks each plain repo file under `dot_*` whose target is a regular file. A plain file is a file whose own name has no attribute prefix and does not end in `.tmpl` or `.age`. The attributes of a parent directory do not count: the files in `dot_omp/private_agent/` are plain files. To get the target path, the script removes the `exact_`, `private_` and `readonly_` directory prefixes and changes `dot_` to `.`. For each match:
 
 - If the file equals the repo file, the script removes it. Otherwise it moves the file to `<file>.bak-<YYYYmmdd-HHMMSS>` and prints the path.
 - It makes the symlink again, as chezmoi writes it.
+
+This also relinks the files of an old checkout that is now local in the repo, for example the old `~/.omp` checkout. See [Move off the old omp checkout](../how-to/work-with-externals.md#move-off-the-old-omp-checkout).
 
 It exits 0 without action when `git` is missing. On Omarchy it skips `~/.config/tmux-palette/theme.json`.
 
@@ -105,6 +108,16 @@ Runs `ya pkg install`. It exits 0 if `ya` or `${XDG_CONFIG_HOME:-$HOME/.config}/
 ## 40-gpg-import
 
 Holds the armored GPG public key. It runs `gpg --batch --import`, then sets ownertrust to ultimate (`<fingerprint>:6:` into `gpg --import-ownertrust`). It exits 0 without `gpg`. See [SSH and GPG](ssh-and-gpg.md#gpg).
+
+## 42-omp-auth
+
+Imports the omp credentials from `omp-credentials.json.age` (the encrypted `omp auth export`). See [omp](omp.md#credentials).
+
+- It renders only when `~/.config/chezmoi/key.txt` is the identity of the age recipient (template `.chezmoitemplates/age-key`). Without that key, the script is empty and does not run.
+- A comment holds the sha256 of `omp-credentials.json.age`, so the script runs again when the file changes.
+- It puts `~/.local/bin` and the mise shims (`~/.local/share/mise/shims`) first on `PATH`.
+- No `omp`: it prints `omp-auth: omp is not installed; credentials not imported` and exits 0.
+- Otherwise it runs `chezmoi decrypt omp-credentials.json.age | omp auth import -`. omp merges the credentials into `~/.omp/agent/agent.db`. No plaintext file is written.
 
 ## 45-tmux-plugins
 

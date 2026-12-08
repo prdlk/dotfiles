@@ -26,6 +26,7 @@ Config lives in two places. Check which one before editing.
 - Ignore rules: `.chezmoiignore.tmpl`. Repo docs (`AGENTS.md`, `README.md`, `docs/`) are listed there so they never land in `$HOME`.
 - No machine roles: what differs per machine is decided by OS (`.chezmoi.os`, `.chezmoi.osRelease.id`) and, for the desktop layer, by Omarchy being installed.
 - Every config here must work on Arch, macOS and Ubuntu, or be gated on `.chezmoi.os` in `.chezmoiignore.tmpl` / the script.
+- omp (`~/.omp`): its config is local here (`dot_omp/private_agent/`: `config.yml`, `models.yml`, `mcp.json`, extensions, themes, …) and edits made through omp (`/settings`, `omp config set`) write through the links into this repo. Its provider credentials (API keys, OAuth logins) are `omp-credentials.json.age`, the age-encrypted `omp auth export`; `run_onchange_after_42-omp-auth` imports it with the master password's key. After a `/login` or `/logout`, run `omp-auth-save` and commit the file. Never commit a plaintext export.
 
 ## 2. Externals (`.chezmoiexternals/*.toml`, `.chezmoiexternal.toml`)
 
@@ -33,7 +34,6 @@ Config lives in two places. Check which one before editing.
 
 |Target|Repo|Declared in|
 |---|---|---|
-|`~/.omp`|prdlk/omp (private)|`.chezmoiexternals/omp.toml`|
 |`~/.config/nvim`|prdlk/nvim|`.chezmoiexternal.toml`|
 |`~/.config/tmux/plugins/tpm`|tmux-plugins/tpm|`.chezmoiexternal.toml`|
 |`~/.config/tmux/plugins/treemux`|prdlk/treemux|`.chezmoiexternal.toml` (fork tmux.conf relies on)|
@@ -50,7 +50,7 @@ Pulling a remote change: `chezmoi update` (all externals), or `git pull` in the 
 ## Moving a config out to an external
 
 1. Create the repo, copy the files (strip chezmoi prefixes; a `symlink_x` file becomes a real symlink), commit, push.
-2. Add `.chezmoiexternals/<app>.toml` copying `omp.toml` (no `refreshPeriod`); a private repo also goes in `privateExternals` in `.chezmoidata/externals.yaml`.
+2. Add `.chezmoiexternals/<app>.toml` with one `git-repo` entry like those in `.chezmoiexternal.toml` (no `refreshPeriod`); a private repo also goes in `privateExternals` in `.chezmoidata/externals.yaml`.
 3. `git rm -r dot_config/<app>`; drop any `<app>`-specific lines from `.chezmoiignore.tmpl` / `.gitignore`.
 4. `mv ~/.config/<app> /tmp/bak && chezmoi apply --force ~/.config/<app>`; diff against the repo, then delete the backup.
 5. Update `docs/` (the tool's page in `docs/reference/`, `docs/reference/externals.md`, `docs/reference/source-layout.md`) and any alias pointing at the old source path (`.chezmoidata/aliases.yaml`, which also renders fish's `20-aliases.fish.tmpl`; fish-only aliases are in that template). The full procedure is `docs/how-to/work-with-externals.md`.

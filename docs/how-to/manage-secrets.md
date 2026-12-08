@@ -54,3 +54,25 @@ Do this after you add a subkey, change an expiry or a passphrase, or replace the
 
 4. Paste the output into `key='…'` in `.chezmoiscripts/run_onchange_after_40-gpg-import.sh`.
 5. Commit. The changed script imports the key on the next apply.
+
+## Sync omp credentials
+
+omp keeps its API keys and OAuth logins in `~/.omp/agent/agent.db`. The repo holds them as `omp-credentials.json.age`. See [omp](../reference/omp.md#credentials).
+
+### Save the credentials after a change
+
+Do this after `/login` or `/logout` in omp, on a machine with the age key.
+
+1. Run `omp-auth-save`.
+2. Commit `omp-credentials.json.age`.
+3. Push the commit.
+
+Do not commit a plaintext `omp auth export`.
+
+### Get the credentials on another machine
+
+1. Run `chezmoi update`.
+
+[42-omp-auth](../reference/chezmoi-scripts.md#42-omp-auth) sees the changed file and imports it. A machine without the age key does not import it. To unlock it, see [Unlock secrets on a machine that skipped them](#unlock-secrets-on-a-machine-that-skipped-them).
+
+> **Warning:** Some providers replace the OAuth refresh token at each refresh. When two machines use the same login, the newest refresh wins, and the login on the other machine can stop. If this occurs, run `/login` again on that machine, then do the steps in [Save the credentials after a change](#save-the-credentials-after-a-change). API keys do not have this problem. For the reason, see [omp credentials](../explanation/secrets.md#omp-credentials).

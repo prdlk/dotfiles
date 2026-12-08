@@ -50,7 +50,7 @@ Notice that steps 1, 3 and 4 do not always appear. Init asks only what is still 
 
 ## 4. Watch the apply
 
-The apply installs the system packages first. On Ubuntu and macOS this is the longest part. Then it links the configs, clones the externals (Neovim, the tmux plugins, omp), and installs the other tools.
+The apply installs the system packages first. On Ubuntu and macOS this is the longest part. Then it links the configs, clones the externals (Neovim, the tmux plugins), and installs the other tools.
 
 When the command ends, you get your prompt back. Check the result:
 

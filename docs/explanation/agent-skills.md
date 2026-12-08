@@ -31,4 +31,4 @@ On Omarchy, packages install some skills (`omarchy`, `omarchy-app`, `diagnose-cr
 
 ## Agent CLIs
 
-The repo installs only omp (a global mise tool). `ai` and [`pick agents`](../reference/pick.md#agents) start any agent CLI that is on `PATH`. The omp keys are in [Shell key bindings](../reference/keybindings.md). Claude Code (`~/.claude`) is not configured here; omp's config is the `~/.omp` external.
+The repo installs only omp (a global mise tool). `ai` and [`pick agents`](../reference/pick.md#agents) start any agent CLI that is on `PATH`. The omp keys are in [Shell key bindings](../reference/keybindings.md). Claude Code (`~/.claude`) is not configured here. omp's config is local in this repo (`dot_omp`, see [omp](../reference/omp.md)).

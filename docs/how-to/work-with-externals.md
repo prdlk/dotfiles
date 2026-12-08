@@ -4,7 +4,7 @@ An external is a git checkout in `$HOME` with its own repo. The list is in [Exte
 
 ## Edit an external
 
-1. Go to the checkout: `cd ~/.config/<app>` (or `~/.omp`).
+1. Go to the checkout: `cd ~/.config/<app>`.
 2. Edit, commit and push there.
 
 There is nothing to commit in this repo. Do not run `chezmoi add` on these paths.
@@ -23,7 +23,7 @@ A checkout with local commits does not fast-forward. Commit and push (or stash) 
 
 1. Make the new repo. Copy the files from `dot_config/<app>` and remove the chezmoi prefixes. A `symlink_x` file becomes a real symlink.
 2. Commit and push the new repo.
-3. Add `.chezmoiexternals/<app>.toml`. Copy `omp.toml` and do not add `refreshPeriod`.
+3. Add `.chezmoiexternals/<app>.toml`. Copy the format of an entry in `.chezmoiexternal.toml` and do not add `refreshPeriod`.
 4. For a private repo, add the target to `privateExternals` in `.chezmoidata/externals.yaml`.
 5. Run `git rm -r dot_config/<app>`.
 6. Remove the `<app>` lines from `.chezmoiignore.tmpl` and `.gitignore`.
@@ -43,6 +43,23 @@ A checkout with local commits does not fast-forward. Commit and push (or stash) 
 2. Run `git rm` on the `.toml` file.
 3. Move the `.git` directory of the checkout aside.
 4. Run `chezmoi apply --force ~/.config/<app>`.
+5. Remove the target from `privateExternals` in `.chezmoidata/externals.yaml`, if it is there.
+6. On each other machine, run `chezmoi update`. [06-overrides](../reference/chezmoi-scripts.md#06-overrides) replaces the regular files of the old checkout with links. Then move the `.git` directory of the old checkout aside.
+
+### Move off the old omp checkout
+
+`~/.omp` was a private external. It is now local in this repo (see [omp](../reference/omp.md)). Do these steps on a machine that still has the old checkout.
+
+1. Run `chezmoi update`.
+2. Read the output of 06-overrides. A file that was equal to the repo file is now a link. A file that was different is now a link too, and the old content stays as `<file>.bak-<time>`.
+3. Compare each `.bak-<time>` file with the link. Copy the changes that you want into the repo, then delete the backup.
+4. Move the old git data aside. The checkout does not sync any more:
+
+   ```sh
+   mkdir -p /tmp/omp-old && mv ~/.omp/.git ~/.omp/.gitignore /tmp/omp-old/
+   ```
+
+`~/.omp/loops` and the runtime state (`agent.db`, sessions, caches) stay on the disk. chezmoi does not manage them.
 
 ## Verify
 
