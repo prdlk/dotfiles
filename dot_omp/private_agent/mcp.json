@@ -33,7 +33,7 @@
       ]
     },
     "atuin": {
-      "command": "/home/prad/.atuin/bin/atuin",
+      "command": "atuin",
       "args": [
         "mcp"
       ]
