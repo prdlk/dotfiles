@@ -20,7 +20,7 @@ The keys at the shell prompt in fish, zsh and bash. For tmux keys, see [tmux](tm
 | <kbd>alt-c</kbd> | fzf: cd into a picked directory | Same | Same |
 | <kbd>ctrl-r</kbd> | atuin search | Same | Same |
 | <kbd>up</kbd> | atuin search, every host and directory | Same | Same |
-| <kbd>ctrl-a</kbd> | `atuin resume`: pick a captured agent thread and resume it ([atuin](atuin.md)) | [`omp-session`](scripts.md#omp-session) | — |
+| <kbd>ctrl-a</kbd> | `atuin resume --filter-mode workspace`: pick a captured agent thread of this git repository (every thread outside one; <kbd>ctrl-r</kbd> cycles filters) and resume it ([atuin](atuin.md)) | [`omp-session`](scripts.md#omp-session) | — |
 | <kbd>ctrl-n</kbd> | `omp`: a new session | Same | — |
 | <kbd>right</kbd> | `omp` on an idle, empty prompt; else `forward-char` | — | — |
 | <kbd>ctrl-f</kbd> | `yy`: yazi, then cd to its last directory | Same | — |

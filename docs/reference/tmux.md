@@ -4,7 +4,7 @@ The tmux config and the tmux command palette. For the design, see [tmux design](
 
 | | |
 | --- | --- |
-| Source | `dot_config/tmux/`: `tmux.conf`, `pane-styles.conf`, `tmux-nerd-font-window-name.yml`, and the `executable_` scripts `login-shell.sh`, `popup-full.sh`, `popup-undim.sh`, `copy-last-output.sh`, `resurrect-omp.sh` |
+| Source | `dot_config/tmux/`: `tmux.conf`, `pane-styles.conf`, `tmux-nerd-font-window-name.yml`, and the `executable_` scripts `login-shell.sh`, `window-name.sh`, `popup-full.sh`, `popup-undim.sh`, `copy-last-output.sh`, `resurrect-omp.sh` |
 | Palette source | `dot_config/tmux-palette/`: `commands.json`, `hidden.json`, `shortcuts.json`, `theme.json`, `palettes/*.json` |
 | Target | `~/.config/tmux/`, `~/.config/tmux-palette/` |
 | Plugins | `~/.config/tmux/plugins/` (tpm and tmux-palette-plugin are [externals](externals.md)) |
@@ -28,7 +28,7 @@ The plain files are symlinks. The `executable_` scripts are copies: after an edi
 | `update-environment` | Adds `TERM` and `TERM_PROGRAM` |
 | `mode-keys` | `vi` |
 | `set-titles` | `on`, `#S` (the window title is the session name) |
-| `automatic-rename-format` | `#{window_icon} #{s/^-//:pane_current_command}` |
+| `automatic-rename-format` | `~/.config/tmux/window-name.sh` (`#{pane_current_command}` while it runs); set after tpm, because tmux-nerd-font-window-name replaces the format when it loads |
 | `history-limit` | `50000` |
 | `detach-on-destroy` | `no-detached` |
 
@@ -77,7 +77,7 @@ Keys without `prefix` are in the root table.
 ## Status line
 
 - Left: the session name in an accent pill. Then the window tabs: `<index> <icon> <name>`. Right: `COPY`, `PREFIX`, `ZOOM` flags and the hostname.
-- The name is `#{pane_current_command}` without a leading `-`. The icon comes from `tmux-nerd-font-window-name.yml` (`show-name: false`, icon on the left, a fallback icon).
+- The name is the program in the foreground of the active pane, without a leading `-`: `#{pane_current_command}`, except under atuin's [pty-proxy](atuin.md#configuration), where tmux sees `atuin` in every pane. There `window-name.sh` names the process group in the foreground of the proxy's own pty. The icon comes from `tmux-nerd-font-window-name.yml` (`show-name: false`, icon on the left, a fallback icon); `window-name.sh` runs the plugin's script for it.
 - A window with a workmux agent shows `#{@workmux_status}` after the label.
 
 | Option | Use | cyberdream value |
@@ -110,9 +110,9 @@ Every popup (except tmux-palette's own) opens through `~/.config/tmux/popup-full
 
 | Plugin | Settings |
 | --- | --- |
-| `tmux-plugins/tpm` | Plugin manager; `run '~/.config/tmux/plugins/tpm/tpm'` at the end of `tmux.conf` |
+| `tmux-plugins/tpm` | Plugin manager; `run '~/.config/tmux/plugins/tpm/tpm'` at the end of `tmux.conf`, followed only by `automatic-rename-format` |
 | `tmux-plugins/tmux-sensible` | Defaults |
-| `joshmedeski/tmux-nerd-font-window-name` | `#{window_icon}` |
+| `joshmedeski/tmux-nerd-font-window-name` | Icons only: `window-name.sh` runs its `bin/tmux-nerd-font-window-name` |
 | `tmux-plugins/tmux-resurrect` | `@resurrect-dir $HOME/.local/share/tmux-resurrect`, `@resurrect-capture-pane-contents on`, `@resurrect-hook-post-save-layout` = `resurrect-omp.sh` |
 | `tmux-plugins/tmux-continuum` | `@continuum-save-interval 10`, `@continuum-restore on` |
 | `prdlk/tmux-palette-plugin` | `@palette-key C-Space`; needs Bun (`bun install` on first load) |
