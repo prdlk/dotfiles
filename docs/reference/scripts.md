@@ -201,6 +201,7 @@ Runs `nvim +OmpContinue!` (`:OmpContinue` is in `~/.config/nvim/lua/config/omp_t
 | taskipy | `[tool.taskipy.tasks]` | `task`, else `uv run task` |
 | hatch | `[tool.hatch.envs.<env>.scripts]` | `hatch run` |
 | console scripts | `[tool.poetry.scripts]`, `[project.scripts]` | `poetry run`, else `uv run` |
+| docker compose | `compose.yaml`, `compose.yml`, `docker-compose.yaml`, `docker-compose.yml` (needs `docker`) | `docker compose up`, `down`, `logs`; `lazydocker` when it is installed |
 
 | Command | Does |
 | --- | --- |
@@ -235,7 +236,7 @@ With no arguments, it prints the **Project Tasks** palette items as JSON for the
 | Quick | `uv sync` (`sync`), `uv run python` (`py`, `repl`) | `pyproject.toml` and `uv` |
 | Quick | `make` (`m`, `build`) | A Makefile and `make` |
 | Quick | `go run .`, `cargo run` | `go.mod` / `Cargo.toml` and the toolchain |
-| Quick | `docker compose up` (`up`, `compose`) | A compose file at the root and `docker` |
+| Tasks: `compose` | `up` (background), `down`, `logs` (aliases `compose`, `docker`); `lazydocker` in a new window | A compose file and `docker` (from `pj --list`) |
 | Tasks: `<tool>` | Every `pj --list` record | `pj` finds tasks |
 
 | Mode | Behavior |
