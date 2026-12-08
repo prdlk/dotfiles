@@ -20,19 +20,19 @@ install.sh
 # ~/.config/chezmoi/key.txt at init. Never applied as ~/key.txt.age.
 key.txt.age
 
+# omp's provider credentials, age-encrypted; imported into omp's credential
+# store by run_onchange_after_42-omp-auth, never applied as a file.
+omp-credentials.json.age
+
 # Without a usable age key every encrypted_ file is left out, so apply never
 # tries to decrypt it: no key (master password skipped at `chezmoi init`), or
 # a key that is not the identity of the configured recipient (a stale key
 # from another setup; `chezmoi init` then asks for the password again).
 # Target path: the source path minus chezmoi attribute prefixes and `.age`.
 {{- $key := joinPath .chezmoi.homeDir ".config/chezmoi/key.txt" }}
-{{- $usable := false }}
-{{- if stat $key }}
-{{-   $recipients := output "sh" "-c" "\"$0\" age-keygen -y \"$1\" 2>/dev/null || true" .chezmoi.executable $key | splitList "\n" }}
-{{-   $usable = has .chezmoi.config.age.recipient $recipients }}
-{{-   if not $usable }}
-{{-     warnf "%s does not match the age recipient; secrets skipped, run chezmoi init to enter the master password" $key }}
-{{-   end }}
+{{- $usable := eq (includeTemplate "age-key" .) "yes" }}
+{{- if and (not $usable) (stat $key) }}
+{{-   warnf "%s does not match the age recipient; secrets skipped, run chezmoi init to enter the master password" $key }}
 {{- end }}
 {{- if not $usable }}
 {{-   range glob (joinPath .chezmoi.sourceDir "**/encrypted_*") }}

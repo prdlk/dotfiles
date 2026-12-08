@@ -1,0 +1,9 @@
+{{- /* "yes" when ~/.config/chezmoi/key.txt is the identity of the configured
+age recipient, so the secrets (encrypted_ files, omp-credentials.json.age) can
+be decrypted; else empty: no key (master password skipped at `chezmoi init`),
+or a stale key from another setup. */ -}}
+{{- $key := joinPath .chezmoi.homeDir ".config/chezmoi/key.txt" -}}
+{{- if stat $key -}}
+{{-   $recipients := output "sh" "-c" "\"$0\" age-keygen -y \"$1\" 2>/dev/null || true" .chezmoi.executable $key | splitList "\n" -}}
+{{-   if has .chezmoi.config.age.recipient $recipients }}yes{{ end -}}
+{{- end -}}
