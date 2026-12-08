@@ -135,6 +135,7 @@ icon_for() {
     make) printf '' ;;
     go) printf '' ;;
     cargo) printf '' ;;
+    compose) printf '󰡨' ;;
     uv | py | poe | pdm | rye | taskipy | hatch | script) printf '' ;;
     *) printf '' ;;
     esac
@@ -237,23 +238,28 @@ if have make && { [ -f "$root/Makefile" ] || [ -f "$root/makefile" ] || [ -f "$r
 fi
 [ -f "$root/go.mod" ] && have go && quick "$(icon_for go)" "go run ." "run" "" "$root" go run .
 [ -f "$root/Cargo.toml" ] && have cargo && quick "$(icon_for cargo)" "cargo run" "run" "" "$root" cargo run
-if have docker; then
-    for f in compose.yaml compose.yml docker-compose.yaml docker-compose.yml; do
-        [ -f "$root/$f" ] || continue
-        quick '󰡨' "docker compose up" "up,compose" compose "$root" docker compose up
-        break
-    done
-fi
 
 # ── Every task pj finds (npm/bun/pnpm scripts, make, just, mise, devbox,
-#    pyproject task tables and console scripts) ─────────────────────────────
+#    pyproject task tables and console scripts, docker compose) ──────────────
 while IFS=$'\t' read -r display kind target troot runner _file; do
     [ -n "$kind" ] || continue
     tag=${display%% *}
-    desc="$runner $target" task=""
+    desc="$runner $target" task="" aliases=""
+    [ "$kind" = compose ] && aliases=compose,docker
+    [ "$kind:$target" = compose:lazydocker ] && desc=lazydocker
     [ "$troot" != "$root" ] && desc+="  (${troot#"$root"/})"
-    long_running "$target" && { task=$target; desc+=" · background"; }
-    item "Tasks: $tag" "$(icon_for "$tag")" "$target" "$desc" "" \
+    if [ "$kind:$target" = compose:lazydocker ]; then
+        # A full TUI: a window of its own, not the 25% split.
+        item "Tasks: $tag" "$(icon_for "$tag")" "$target" "$desc" "$aliases" \
+            "$(printf '%q ' tmux new-window -c "$troot" -n lazydocker lazydocker)"
+        continue
+    fi
+    if long_running "$target" || [ "$kind:$target" = compose:up ]; then
+        task=$target
+        [ "$kind" = compose ] && task=compose
+        desc+=" · background"
+    fi
+    item "Tasks: $tag" "$(icon_for "$tag")" "$target" "$desc" "$aliases" \
         "$(task_action "$troot" "$task" --run "$kind" "$target" "$troot" "$runner")"
 done < <(PJ_QUIET=1 pj --list 2>/dev/null)
 

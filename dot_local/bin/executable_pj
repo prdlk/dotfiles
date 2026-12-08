@@ -3,8 +3,9 @@
 # `pick pj` (fzf, ~/.local/bin/pick).
 #
 # Sources: package.json scripts, Makefile targets, justfile recipes, mise
-# tasks, devbox scripts, and pyproject.toml task tables (poe, pdm, rye,
-# taskipy, hatch envs, console scripts).
+# tasks, devbox scripts, pyproject.toml task tables (poe, pdm, rye, taskipy,
+# hatch envs, console scripts), and a compose file (docker compose up, down,
+# logs, and lazydocker).
 #
 # Scanning: cwd upward to the git toplevel (inclusive); outside a repo it
 # stops at the nearest directory that holds a task source. A source is only
@@ -143,6 +144,16 @@ if [ "${1-}" = --preview ]; then
                 '.shell.scripts[$s] | if type == "array" then join("\n") else (. // "(no such script)") end' \
                 "$file"
             ;;
+        compose)
+            if [ "$target" = lazydocker ]; then
+                echo "lazydocker in ${root/#$HOME/\~}"
+            else
+                echo "docker compose $target"
+            fi
+            echo
+            echo "services:"
+            docker compose -f "$file" config --services 2>&1 | sed 's/^/  /'
+            ;;
         *)
             py_toml show "$file" "$target" "$kind"
             ;;
@@ -169,6 +180,8 @@ if [ "${1-}" = --run ]; then
 
     # shellcheck disable=SC2206 # word splitting is how the runner prefix is built
     cmd=(${runner} "$target" "${extra[@]}")
+    # lazydocker is a program, not a `docker compose` subcommand.
+    [ "$kind:$target" = compose:lazydocker ] && cmd=(lazydocker "${extra[@]}")
 
     # Wrap long-running server tasks in openlogs (live log tail for agents).
     # Matches dev/start/serve/watch and namespaced variants like dev:web.
@@ -334,6 +347,18 @@ collect_devbox() {
     done < <(jq -r '.shell.scripts // {} | keys[]' "$f" 2>/dev/null)
 }
 
+# A compose file: docker compose up/down/logs, and lazydocker when installed.
+collect_compose() {
+    local dir=$1 c t
+    have docker || return
+    for c in compose.yaml compose.yml docker-compose.yaml docker-compose.yml; do
+        [ -f "$dir/$c" ] || continue
+        for t in up down logs; do add compose "$t" "$dir" "$dir/$c" "docker compose"; done
+        have lazydocker && add compose lazydocker "$dir" "$dir/$c" lazydocker
+        return
+    done
+}
+
 # Runner prefix for a pyproject task table, or empty when nothing can run it.
 # Tools that live in the project venv (poe, taskipy) fall back to `uv run`.
 py_runner() {
@@ -383,6 +408,7 @@ while :; do
     collect_just "$d"
     collect_mise "$d"
     collect_devbox "$d"
+    collect_compose "$d"
     collect_py "$d"
 
     [ "$d" = "$git_top" ] && break
