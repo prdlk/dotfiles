@@ -15,7 +15,7 @@ function fish_user_key_bindings
         # (~/.local/bin/pick) below the prompt — same keys in zsh and bash;
         # _gho_bind/_pj_bind put the prompt back in place (or below any
         # output) afterwards. ctrl-t and alt-c are fzf's own. ctrl-a:
-        # omp-continue, the nvim + `omp --continue` tmux layout
+        # `atuin resume`, pick a captured agent thread and resume it
         # (zsh's ctrl-a still runs omp-session).
         # ctrl-n: always a new omp session.
         bind -M $mode ctrl-e 'nvim; commandline -f repaint'
@@ -24,7 +24,7 @@ function fish_user_key_bindings
 
         bind -M $mode ctrl-o _gho_bind
         bind -M $mode ctrl-p _pj_bind
-        bind -M $mode ctrl-a 'omp-continue; commandline -f repaint'
+        bind -M $mode ctrl-a 'atuin resume; commandline -f repaint'
         bind -M $mode ctrl-n 'omp; commandline -f repaint'
         bind -M $mode ctrl-w 'atuin ai inline; commandline -f repaint'
         # ctrl-z at the prompt: fg the only background job, or pick one with
