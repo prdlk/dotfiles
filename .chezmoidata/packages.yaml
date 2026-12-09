@@ -23,7 +23,7 @@ packages:
     - {arch: base-devel, apt: build-essential}
     - {arch: jq, brew: jq, apt: jq}
     - {arch: mise, brew: mise} # Ubuntu: https://mise.run, in 15-tools
-    - {arch: gum, brew: gum, mise: gum} # required: chezmoi update's topgrade confirm (topgrade-window); the shell scripts' and workmux palette's prompts
+    - {arch: gum, brew: gum, mise: gum} # required: chezmoi update's topgrade confirm (topgrade-run); the shell scripts' and workmux palette's prompts
     - {arch: gnupg, brew: gnupg, apt: gnupg} # 40-gpg-import (the keys in ~/.gnupg)
     - {arch: pass, brew: pass, apt: pass} # password store (~/.password-store), decrypted with the GPG key 40-gpg-import imports
     - {arch: sqlite, apt: sqlite3} # 42-omp-auth and omp-auth-save: snapshot and restore omp's agent.db; macOS ships sqlite3
