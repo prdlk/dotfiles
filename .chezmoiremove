@@ -18,6 +18,7 @@
 .local/bin/yays
 .config/yazi.toml
 .local/bin/dotup
+.local/bin/topgrade-window
 .config/bat/syntaxes/sublime-purescript-syntax
 .local/bin/mandible-pick
 # atuin's config moved to ~/.atuin/config.toml; atuin warns while the old copy
