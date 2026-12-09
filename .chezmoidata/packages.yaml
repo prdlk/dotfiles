@@ -26,6 +26,7 @@ packages:
     - {arch: gum, brew: gum, mise: gum} # required: chezmoi update's topgrade confirm (topgrade-window); the shell scripts' and workmux palette's prompts
     - {arch: gnupg, brew: gnupg, apt: gnupg} # 40-gpg-import (the keys in ~/.gnupg)
     - {arch: pass, brew: pass, apt: pass} # password store (~/.password-store), decrypted with the GPG key 40-gpg-import imports
+    - {arch: sqlite, apt: sqlite3} # 42-omp-auth and omp-auth-save: snapshot and restore omp's agent.db; macOS ships sqlite3
     # shells tmux starts (the login shell) and their prompt and history
     - {arch: fish, brew: fish, apt: fish} # Ubuntu: ppa:fish-shell/release-4 (noble's archive has 3.7)
     - {arch: starship, brew: starship, mise: starship}
