@@ -1,9 +1,38 @@
 #!/usr/bin/env bash
-# omp-auth-save — after a /login or /logout, re-encrypt omp's stored
-# credentials (`omp auth export`) into the dotfiles as omp-credentials.json.age.
-# Commit and push it; `chezmoi update` on the other machines then imports them
+# omp-auth-save — after a /login or /logout, snapshot omp's database
+# (~/.omp/agent/agent.db: API keys and OAuth logins, MCP OAuth too) into the
+# dotfiles as omp-agent.db.gz.age, and the OS-vault key that seals its
+# encrypted rows as omp-credential-key.age. Commit and push them; `chezmoi
+# update` on the other machines restores them
 # (.chezmoiscripts/run_onchange_after_42-omp-auth).
 set -euo pipefail
-out="$(chezmoi source-path)/omp-credentials.json.age"
-omp auth export | chezmoi encrypt --output "$out"
-echo "omp-auth-save: wrote $out; commit and push it"
+src="$(chezmoi source-path)"
+db="$HOME/.omp/agent/agent.db"
+tmp="$(mktemp -d "${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/omp-auth-save.XXXXXX")"
+trap 'rm -rf "$tmp"' EXIT
+
+# save FILE NAME: age-encrypt FILE into the repo as NAME, unless NAME already
+# holds the same bytes (age output differs on every run).
+save() {
+    local out="$src/$2"
+    if [[ -f $out ]] && chezmoi decrypt "$out" | cmp -s - "$1"; then
+        echo "omp-auth-save: $2 unchanged"
+        return
+    fi
+    chezmoi encrypt --output "$out" "$1"
+    echo "omp-auth-save: wrote $out"
+}
+
+# VACUUM INTO: a consistent copy (WAL included) while omp keeps writing.
+sqlite3 -readonly "$db" "VACUUM INTO '$tmp/agent.db'"
+gzip -9nc "$tmp/agent.db" >"$tmp/agent.db.gz"
+save "$tmp/agent.db.gz" omp-agent.db.gz.age
+if omp auth key >"$tmp/key" 2>/dev/null && [[ -s $tmp/key ]]; then
+    save "$tmp/key" omp-credential-key.age
+else
+    echo "omp-auth-save: no credential key in the OS keyring; omp-credential-key.age not written" >&2
+fi
+# This agent.db is the snapshot: 42-omp-auth skips restoring it here.
+sha="$(sha256sum "$src/omp-agent.db.gz.age" 2>/dev/null || shasum -a 256 "$src/omp-agent.db.gz.age")"
+echo "${sha%% *}" >"$db.synced"
+echo "omp-auth-save: commit and push them"

@@ -1,17 +1,51 @@
-{{- if eq (includeTemplate "age-key" .) "yes" -}}
+{{- if and (eq (includeTemplate "age-key" .) "yes") (stat (joinPath .chezmoi.sourceDir "omp-agent.db.gz.age")) -}}
+{{- $sum := include "omp-agent.db.gz.age" | sha256sum -}}
 #!/bin/sh
-# Import omp's provider credentials (API keys and OAuth logins, MCP OAuth too)
-# from omp-credentials.json.age, the age-encrypted output of `omp auth export`.
-# `omp auth import` merges them into ~/.omp/agent/agent.db. Only with the
-# master password's age key; reruns when the encrypted file changes. Refresh
-# it after a /login on any machine: omp-auth-save.
-# credentials hash: {{ include "omp-credentials.json.age" | sha256sum }}
+# Restore omp's database, ~/.omp/agent/agent.db (API keys and OAuth logins,
+# MCP OAuth too), from omp-agent.db.gz.age: the gzipped SQLite snapshot that
+# omp-auth-save age-encrypts. Then make omp-credential-key.age, the OS-vault
+# key that seals agent.db's encrypted rows, this machine's key. Only with the
+# master password's age key; reruns when either file changes.
+# agent.db hash: {{ $sum }}
+{{- if stat (joinPath .chezmoi.sourceDir "omp-credential-key.age") }}
+# key hash: {{ include "omp-credential-key.age" | sha256sum }}
+{{- end }}
 set -eu
 # Where mise (15-tools) puts omp; chezmoi's environment can predate both.
 PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
-if ! command -v omp >/dev/null 2>&1; then
-    echo "omp-auth: omp is not installed; credentials not imported" >&2
-    exit 0
+for bin in omp sqlite3; do
+    if ! command -v "$bin" >/dev/null 2>&1; then
+        echo "omp-auth: $bin is not installed; agent.db not restored" >&2
+        exit 0
+    fi
+done
+dir="$HOME/.omp/agent"
+db="$dir/agent.db"
+# The hash of the snapshot this agent.db holds: written by a restore, and by
+# omp-auth-save on the machine that took it, which then skips its own snapshot.
+synced="$db.synced"
+if [ "$(cat "$synced" 2>/dev/null)" != "{{ $sum }}" ]; then
+    tmp="$(mktemp -d "${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/omp-auth.XXXXXX")"
+    trap 'rm -rf "$tmp"' EXIT
+    "{{ .chezmoi.executable }}" decrypt "{{ joinPath .chezmoi.sourceDir "omp-agent.db.gz.age" }}" | gzip -dc >"$tmp/agent.db"
+    # SQLite's backup API, not a file copy: a running omp keeps its connection
+    # and sees the restored rows. The replaced database stays as .pre-restore.
+    restored="omp-auth: restored $db"
+    if [ -f "$db" ]; then
+        sqlite3 "$db" ".timeout 10000" ".backup '$db.pre-restore'"
+        chmod 600 "$db.pre-restore"
+        restored="$restored (previous one: $db.pre-restore)"
+    fi
+    sqlite3 "$db" ".timeout 10000" ".restore '$tmp/agent.db'"
+    chmod 600 "$db"
+    printf '%s\n' "{{ $sum }}" >"$synced"
+    echo "$restored"
 fi
-"{{ .chezmoi.executable }}" decrypt "{{ joinPath .chezmoi.sourceDir "omp-credentials.json.age" }}" | omp auth import -
+{{- if stat (joinPath .chezmoi.sourceDir "omp-credential-key.age") }}
+# After the restore: `omp auth key` re-seals the rows it cannot open under the
+# new key and keeps those already sealed under it (the restored ones).
+if ! "{{ .chezmoi.executable }}" decrypt "{{ joinPath .chezmoi.sourceDir "omp-credential-key.age" }}" | omp auth key -; then
+    echo "omp-auth: could not set omp's credential key (no OS keyring?); encrypted rows of agent.db stay unreadable" >&2
+fi
+{{- end }}
 {{ end -}}
