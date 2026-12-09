@@ -20,9 +20,11 @@ install.sh
 # ~/.config/chezmoi/key.txt at init. Never applied as ~/key.txt.age.
 key.txt.age
 
-# omp's provider credentials, age-encrypted; imported into omp's credential
-# store by run_onchange_after_42-omp-auth, never applied as a file.
-omp-credentials.json.age
+# omp's database (agent.db, with its provider credentials) and credential key,
+# age-encrypted; restored by run_onchange_after_42-omp-auth, never applied as
+# files.
+omp-agent.db.gz.age
+omp-credential-key.age
 
 # Without a usable age key every encrypted_ file is left out, so apply never
 # tries to decrypt it: no key (master password skipped at `chezmoi init`), or
