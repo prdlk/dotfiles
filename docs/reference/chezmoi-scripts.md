@@ -27,7 +27,7 @@ General facts:
 
 - `20-gh-extensions` is a fish script. The other scripts use `#!/bin/sh` with `set -eu` (`25-skills` and `45-tmux-plugins` use `set -u`).
 - `40-gpg-import`, `45-tmux-plugins` and `90-topgrade` are not templates.
-- No script asks a question, except the topgrade confirm that `90-topgrade` reaches through `topgrade-window` (`chezmoi update` only). `chezmoi init` asks everything else ([Init](init.md)).
+- No script asks a question, except the topgrade confirm that `90-topgrade` reaches through `topgrade-run` (`chezmoi update` only). `chezmoi init` asks everything else ([Init](init.md)).
 - A `run_onchange_` script runs again when its rendered content changes. The package scripts render their lists, so a manifest edit is the trigger. Other scripts hold a checksum comment, for example `# package.toml hash: {{ include "dot_config/yazi/package.toml" | sha256sum }}`.
 - An `onchange` script that exits non-zero runs again on the next apply. One that exits 0 does not.
 - No script touches the Omarchy desktop layer.
@@ -121,7 +121,8 @@ Restores omp's database, `~/.omp/agent/agent.db`, from `omp-agent.db.gz.age` (th
 - No `omp` or `sqlite3`: it prints `omp-auth: <name> is not installed; agent.db not restored` and exits 0.
 - When `~/.omp/agent/agent.db.synced` holds the snapshot's sha256, the database already is that snapshot (restored before, or taken here by `omp-auth-save`): no restore.
 - Otherwise it decrypts and gunzips the snapshot into a temporary directory (`$XDG_RUNTIME_DIR`, else `$TMPDIR` or `/tmp`), saves the live database as `agent.db.pre-restore` (`sqlite3 .backup`), writes the snapshot over it (`sqlite3 .restore`, the backup API: a running omp keeps its connection), writes the hash to `agent.db.synced` and prints `omp-auth: restored <path>`. The temporary directory is removed on exit.
-- Then it runs `chezmoi decrypt omp-credential-key.age | omp auth key -`, when that file exists. omp stores the key in the OS keyring and re-seals any row the key cannot open. Without a keyring (SSH, no display) it prints a warning and exits 0; the sealed rows stay unreadable there.
+- Then it runs `chezmoi decrypt omp-credential-key.age | omp auth key -`, when that file exists. omp stores the key in the OS keyring and re-seals any row the key cannot open. If that fails (keyring locked, no D-Bus session), it prints a warning and exits 0.
+- On Linux, the key step needs a Secret Service: a D-Bus service file `org.freedesktop.secrets.service` (gnome-keyring, KWallet) in `/usr/share/dbus-1/services`, `/usr/local/share/dbus-1/services` or `~/.local/share/dbus-1/services`, checked when the template renders. Without one (a server, a desktop with no keyring), it prints `omp-auth: no Secret Service … on this machine` instead of running `omp auth key`, and the sealed rows (the `user_secrets` table) stay unreadable there. Installing one changes the rendered script, so the next apply runs it again and sets the key.
 
 ## 45-tmux-plugins
 
@@ -133,4 +134,4 @@ chezmoi does not remove a target whose source is gone, so a symlink to a deleted
 
 ## 90-topgrade
 
-Exits at once unless `CHEZMOI_COMMAND=update`. It also exits when `UPDATE_DEFER_TOPGRADE` is set ([`update`](scripts.md#update) sets it). Otherwise it runs [`topgrade-window`](scripts.md#topgrade-window), which asks with `gum confirm` before starting topgrade, and returns. A failed topgrade step does not fail `chezmoi update`; answering No exits 0, Ctrl-C exits 130. `chezmoi update --exclude=scripts` skips it.
+Exits at once unless `CHEZMOI_COMMAND=update`. It also exits when `UPDATE_DEFER_TOPGRADE` is set ([`update`](scripts.md#update) sets it). Otherwise it runs [`topgrade-run`](scripts.md#topgrade-run) in the foreground, which asks with `gum confirm` before starting topgrade in the same terminal. A failed topgrade step does not fail `chezmoi update`; answering No exits 0, Ctrl-C at the confirm exits 130. `chezmoi update --exclude=scripts` skips it.

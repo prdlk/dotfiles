@@ -7,7 +7,7 @@ The package upgrade step of `chezmoi update` and `update`.
 | Source | `dot_config/topgrade.toml.tmpl` (rendered per OS) |
 | Target | `~/.config/topgrade.toml` |
 | Package | `topgrade`: AUR (Arch), Homebrew (macOS), mise (Ubuntu) |
-| Started by | [`topgrade-window`](scripts.md#topgrade-window), from [90-topgrade](chezmoi-scripts.md#90-topgrade) or [`update`](scripts.md#update) |
+| Started by | [`topgrade-run`](scripts.md#topgrade-run), from [90-topgrade](chezmoi-scripts.md#90-topgrade) or [`update`](scripts.md#update) |
 
 ## Settings
 

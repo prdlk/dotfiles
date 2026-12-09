@@ -29,7 +29,7 @@ The desktop layer has the desktop scripts (`cp-appid`, `free-router`, `ghostty-s
 | [`ssh-tmux`](#ssh-tmux) | sh | ssh to a host and attach to its tmux session |
 | [`tagger`](#tagger) | python (uv) | Next semver tag, for lazygit |
 | [`tmux-sessions`](#tmux-sessions) | bash | Sessions palette source |
-| [`topgrade-window`](#topgrade-window) | sh | Run topgrade in a tmux window |
+| [`topgrade-run`](#topgrade-run) | sh | Run topgrade in this terminal, with a confirm and a cooldown |
 | [`update`](#update) | sh | Update every chezmoi layer, then topgrade, then reload |
 | [`workmux-palette`](#workmux-palette) | bash | Workmux palette source |
 | [`yazi-nvim-open`](#yazi-nvim-open) | sh | yazi opener for the host Neovim |
@@ -336,26 +336,20 @@ When you type, the palette shows the icon of the first candidate that starts wit
 
 **Needs:** tmux, `jq`, `ghq`, `zoxide`, `mtime-sort`, `ghostty-ssh` (desktop layer).
 
-## topgrade-window
+## topgrade-run
 
 ```sh
-topgrade-window           # start topgrade and return
-topgrade-window --force   # also within the cooldown
+topgrade-run           # confirm, then topgrade in this terminal
+topgrade-run --force   # also within the cooldown
 ```
 
-| Where | topgrade runs in |
-| --- | --- |
-| In tmux | A background window `topgrade` in the current session |
-| Outside tmux | A detached session `topgrade` (`tmux attach -t topgrade`) |
-| No tmux | The terminal; without a terminal, a warning and no run |
-
 - Cooldown: after a run with every step OK, it writes the time to `${XDG_STATE_HOME:-~/.local/state}/topgrade/last-ok`. A start in the next 6 hours (`TOPGRADE_COOLDOWN_HOURS`) prints `topgrade: skipped, every step passed N min ago`. `--force` or `TOPGRADE_FORCE=1` runs it.
-- An existing `topgrade` window or session continues.
-- The window ends with `topgrade: every step OK` or `topgrade: failed steps (exit N); see the summary above` (also a tmux message) and stays open until Enter.
-- Before it starts topgrade (after the cooldown and running-window checks), `gum confirm` asks "Upgrade packages with topgrade now?" on `/dev/tty` (default Yes). No prints `topgrade: skipped` and exits 0; Ctrl-C exits 130. Without a terminal it starts without asking. Without gum it starts nothing and exits 1.
+- `gum confirm` asks "Upgrade packages with topgrade now?" on `/dev/tty` (default Yes). No prints `topgrade: skipped` and exits 0; Ctrl-C exits 130. Without gum it starts nothing and exits 1.
+- topgrade then runs in the foreground with `/dev/tty` as stdin, so its sudo prompt works under chezmoi too. It ends with `topgrade: every step OK` or `topgrade: failed steps (exit N); see the summary above`, and the exit status is topgrade's.
+- Without a terminal (cron, ssh without a tty), it prints a warning and exits 0: sudo would have nowhere to ask.
 - Without topgrade, it prints a warning and exits 0.
 
-**Used by:** [90-topgrade](chezmoi-scripts.md#90-topgrade), [`update`](#update). **Needs:** `topgrade`, `gum`, tmux.
+**Used by:** [90-topgrade](chezmoi-scripts.md#90-topgrade), [`update`](#update). **Needs:** `topgrade`, `gum`.
 
 ## update
 
@@ -367,10 +361,10 @@ update --list    # "<command><TAB><source dir>" per layer
 ```
 
 1. Every chezmoi layer, in order: `chezmoi`, then each `~/.local/bin/chezmoi-*` wrapper. `chezmoi-umbriel` comes before `chezmoi-desktop`; others follow in name order. Each runs `update --init --refresh-externals` (without `--init` if the source has no `.chezmoi.*.tmpl`). `UPDATE_DEFER_TOPGRADE=1` stops [90-topgrade](chezmoi-scripts.md#90-topgrade).
-2. topgrade through [`topgrade-window`](#topgrade-window). `--force` exports `TOPGRADE_FORCE=1`.
+2. topgrade through [`topgrade-run`](#topgrade-run), in the same terminal. `--force` exports `TOPGRADE_FORCE=1`. A run with failed steps makes the exit status 1.
 3. `tmux source-file ~/.config/tmux/tmux.conf` if a tmux server runs, and `pkill -USR2 -x ghostty`.
 
-`--apply` runs `init --apply` (or `apply`) per layer. A failed layer is reported, the others continue, and the exit status is 1. **Used by:** [`dotsync`](#dotsync). **Needs:** `chezmoi`, `topgrade-window`.
+`--apply` runs `init --apply` (or `apply`) per layer. A failed layer is reported, the others continue, and the exit status is 1. **Used by:** [`dotsync`](#dotsync). **Needs:** `chezmoi`, `topgrade-run`.
 
 ## workmux-palette
 

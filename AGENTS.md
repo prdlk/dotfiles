@@ -12,7 +12,7 @@ The Omarchy desktop layer (Hyprland, Waybar, uwsm, vicinae, fontconfig, mimeapps
 
 - `chezmoi init` sets up a machine: clones this repo and asks every question up front (master password, Install `full`/`slim`, replace configs in the way of an external), writing `~/.config/chezmoi/chezmoi.toml`; its last step makes fish the login shell (installs fish if missing, `chsh`; silent when already done). `chezmoi init --apply` does both. On a machine without chezmoi, the repo-root `install.sh` installs chezmoi into `~/.local/bin`, then runs `chezmoi init --apply` (`docs/reference/init.md`).
 - `chezmoi apply` installs the tools (`10-packages`, `15-tools`, `20-gh-extensions`, `25-skills`, `35-yazi-plugins`, …) and links the configs; it clones missing externals but never pulls them and never upgrades packages.
-- `chezmoi update` pulls this repo, applies, syncs every external (`05-externals`) and starts topgrade last in a tmux window of its own (`90-topgrade` → `~/.local/bin/topgrade-window`, config `dot_config/topgrade.toml.tmpl`), returning at once.
+- `chezmoi update` pulls this repo, applies, syncs every external (`05-externals`) and runs topgrade last, in the same terminal (`90-topgrade` → `~/.local/bin/topgrade-run`, config `dot_config/topgrade.toml.tmpl`).
 - `update` (`dot_local/bin/executable_update`) is the machine-wide one: every chezmoi layer (`chezmoi`, then each `~/.local/bin/chezmoi-*` wrapper), then topgrade once (it sets `UPDATE_DEFER_TOPGRADE=1` so `90-topgrade` skips), then reloads tmux and Ghostty. `update --apply` applies every layer without pulling or upgrading.
 
 Config lives in two places. Check which one before editing.

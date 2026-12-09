@@ -76,7 +76,7 @@ To get new changes from the repo and upgrade the packages, run:
 update
 ```
 
-topgrade runs in a tmux window named `topgrade`. Switch to it, type the sudo password, and wait for `topgrade: every step OK`.
+topgrade runs in the same terminal, after the confirm. Type the sudo password, and wait for `topgrade: every step OK`.
 
 ## What we did
 

@@ -69,7 +69,7 @@ The config is the external [prdlk/nvim](https://github.com/prdlk/nvim) at `~/.co
 | `ripgrep` | Neovim, `cp-appid` |
 | `zoxide` | `zoxide init fish`, the `cd` functions, `ghg-clone`, `tmux-sessions` |
 | `jq` | `pj`, the palette scripts, fish pnpm helpers, `skills-sync`, `gtm` |
-| `gum` | `topgrade-window` (the `chezmoi update` / `update` confirm), `ai`, `ghn`, `gtm`, `ghg-clone`, `workmux-palette`, fish pnpm helpers |
+| `gum` | `topgrade-run` (the `chezmoi update` / `update` confirm), `ai`, `ghn`, `gtm`, `ghg-clone`, `workmux-palette`, fish pnpm helpers |
 | `btop` | Palette item **btop**; Waybar on Omarchy |
 | `unzip` | Mason (Neovim) |
 | `onefetch` | `gho`, `pick ghq-repos` |

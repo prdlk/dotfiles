@@ -21,9 +21,9 @@ The fish login shell step is also in init, not in an apply script. `chsh` needs 
 
 Upgrades come from `chezmoi update` and `update`, through topgrade. topgrade upgrades the system packages (`omarchy update`, pacman, apt or Homebrew) and the tool updaters (cargo, mise, gh extensions, …).
 
-## Why topgrade runs in its own window
+## Why topgrade runs in the same terminal
 
-topgrade can take many minutes, and it asks for the sudo password at the start. If `chezmoi update` waited for it, the shell would be blocked. So [90-topgrade](../reference/chezmoi-scripts.md#90-topgrade) starts [`topgrade-window`](../reference/scripts.md#topgrade-window), which runs topgrade in a tmux window named `topgrade`, and returns at once. You switch to that window to type the password. The window shows the result and stays open until you press Enter. A failed topgrade step does not fail `chezmoi update`.
+topgrade is the last step of `chezmoi update` and `update`, and it asks for the sudo password at its start. So [90-topgrade](../reference/chezmoi-scripts.md#90-topgrade) runs [`topgrade-run`](../reference/scripts.md#topgrade-run) in the foreground, in the terminal you typed the command in: the confirm, the password prompt and the summary are all there, and the command returns when topgrade ends. A failed topgrade step does not fail `chezmoi update`; `update` reports it in its exit status.
 
 A 6-hour cooldown stops a second run soon after a run with no failures. topgrade has no such setting, so the launcher has it.
 
