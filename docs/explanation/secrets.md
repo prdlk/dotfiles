@@ -28,11 +28,13 @@ GPG keeps a secret key as one file per keygrip in `~/.gnupg/private-keys-v1.d`. 
 
 ## omp credentials
 
-omp does not keep its credentials in a config file. It keeps API keys and OAuth logins (MCP OAuth logins too) in its database, `~/.omp/agent/agent.db`. A database is runtime state, so the repo does not link it. Instead, the repo holds `omp-credentials.json.age`: the output of `omp auth export`, age-encrypted to the same recipient as the other secrets.
+omp does not keep its credentials in a config file. It keeps API keys and OAuth logins (MCP OAuth logins too) in its SQLite database, `~/.omp/agent/agent.db`. omp writes the database all the time, so the repo does not link it. Instead, the repo holds a snapshot: `omp-agent.db.gz.age`, the gzipped database age-encrypted to the same recipient as the other secrets. Some rows (the `user_secrets` table) omp seals with a master key from the OS keyring; the repo holds that key as `omp-credential-key.age`. Without it, another machine cannot open those rows.
 
-The file is not a target. [42-omp-auth](../reference/chezmoi-scripts.md#42-omp-auth) decrypts it into `omp auth import -`, which merges the credentials into the database. The plaintext goes through a pipe and is never written to disk. The script runs again only when the encrypted file changes. A change in omp goes the other way: after `/login` or `/logout`, [`omp-auth-save`](../reference/scripts.md#omp-auth-save) writes a new encrypted file, and you commit it.
+Neither file is a target. [42-omp-auth](../reference/chezmoi-scripts.md#42-omp-auth) decrypts the snapshot and writes it over the live database with SQLite's backup API, so a running omp keeps its connection. The replaced database stays as `agent.db.pre-restore`. Then it gives the key to `omp auth key -`, which stores it in the keyring. The script runs again only when an encrypted file changes. A change in omp goes the other way: after `/login` or `/logout`, [`omp-auth-save`](../reference/scripts.md#omp-auth-save) writes a new snapshot, and you commit it.
 
-One risk stays. Some OAuth providers rotate the refresh token: each refresh gives a new token and makes the old one invalid. When two machines share one login, each machine refreshes on its own. The newest refresh wins, and the other machine can lose the login. omp shows a warning about this when it exports. The fix is a new `/login` on that machine. API keys do not rotate, so they do not have this risk.
+The restore replaces the whole database, not only the credentials: usage history and caches come from the snapshot too. The machine that took a snapshot does not restore it: `omp-auth-save` writes the snapshot's hash to `agent.db.synced`, and the script skips a snapshot whose hash is there.
+
+One risk stays. Some OAuth providers rotate the refresh token: each refresh gives a new token and makes the old one invalid. When two machines share one login, each machine refreshes on its own. The newest refresh wins, and the other machine can lose the login. A restore can do the same: it puts the snapshot's refresh token back over a newer one that the machine got after the snapshot. The fix is a new `/login` on that machine, then `omp-auth-save`. API keys do not rotate, so they do not have this risk.
 
 ## Related
 

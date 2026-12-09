@@ -24,7 +24,8 @@ dot_config/                 bash bat fish gh gh-dash go lazydocker lazygit shell
                             workmux yazi zsh
 dot_local/bin/              scripts for every shell
 key.txt.age                 the age identity, encrypted with the master password
-omp-credentials.json.age    omp credentials (omp auth export), age-encrypted
+omp-agent.db.gz.age         omp's agent.db (with its credentials), gzipped, age-encrypted
+omp-credential-key.age      omp's credential key (omp auth key), age-encrypted
 install.sh                  bootstrap script
 docs/, AGENTS.md, README.md
 ```
@@ -37,7 +38,7 @@ docs/, AGENTS.md, README.md
 | `.chezmoiexternal.toml`, `.chezmoiexternals/` (none at the moment) | Git checkouts in `$HOME` | [Externals](externals.md) |
 | `.chezmoiscripts/` | — | [chezmoi scripts](chezmoi-scripts.md) |
 | `dot_omp/` | `~/.omp/` | [omp](omp.md) |
-| `omp-credentials.json.age` | — (imported into omp) | [omp](omp.md#credentials) |
+| `omp-agent.db.gz.age`, `omp-credential-key.age` | — (restored into `~/.omp/agent/agent.db`) | [omp](omp.md#credentials) |
 | `dot_config/` | `~/.config/` | The tool pages in this section |
 | `dot_local/bin/` | `~/.local/bin/` | [Scripts](scripts.md) |
 | `install.sh` | — | [install.sh](init.md#installsh) |
@@ -68,7 +69,7 @@ Patterns match target paths relative to `$HOME`. chezmoi does not write or remov
 | `README.md`, `CLAUDE.md`, `AGENTS.md`, `docs` | Always | Repo documents |
 | `install.sh` | Always | Bootstrap script, run from GitHub or the checkout |
 | `key.txt.age` | Always | Init decrypts it to `~/.config/chezmoi/key.txt` |
-| `omp-credentials.json.age` | Always | [42-omp-auth](chezmoi-scripts.md#42-omp-auth) imports it into omp |
+| `omp-agent.db.gz.age`, `omp-credential-key.age` | Always | [42-omp-auth](chezmoi-scripts.md#42-omp-auth) restores them into omp |
 | Target of every `encrypted_` and `create_encrypted_` source file | No usable age key (`age-key` template) | Apply cannot decrypt them. See [Master password](init.md#master-password). |
 | `.atuin/data/key` | `~/.local/share/atuin` exists and `~/.atuin/data` does not | atuin still uses that legacy data dir; writing the key would create `~/.atuin/data` and hide it. See [atuin](atuin.md). |
 | `.local/bin/hermes` | On goliath | goliath has the real `hermes` at that path |

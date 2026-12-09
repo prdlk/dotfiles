@@ -7,7 +7,7 @@ The omp agent config in `~/.omp`, its provider credentials, and the omp install.
 | Source | `dot_omp/` |
 | Target | `~/.omp/` (symlinks) |
 | Package | `github:can1357/oh-my-pi` in `packages.shared.mise`, installed by [15-tools](chezmoi-scripts.md#15-tools). It is not in the mise registry. |
-| Credentials | `omp-credentials.json.age`, imported by [42-omp-auth](chezmoi-scripts.md#42-omp-auth) |
+| Credentials | `omp-agent.db.gz.age` and `omp-credential-key.age`, restored by [42-omp-auth](chezmoi-scripts.md#42-omp-auth) |
 | Keys | [Shell key bindings](keybindings.md) |
 
 ## Managed files
@@ -36,18 +36,18 @@ Every file is a plain file, so each target is a symlink into the repo. omp write
 
 chezmoi does not write or remove these paths:
 
-- Runtime state: `~/.omp/agent/agent.db` (with the credentials), `sessions/`, `blobs/`, the other `*.db` files, caches and logs.
+- Runtime state: `sessions/`, `blobs/`, the other `*.db` files, caches and logs. `agent.db` (with the credentials) is not a link either: [42-omp-auth](chezmoi-scripts.md#42-omp-auth) restores it from a snapshot, below.
 - `~/.omp/agent/skills/`: the agent skills from [25-skills](chezmoi-scripts.md#25-skills).
 - `~/.omp/plugins/node_modules/` and `~/.omp/plugins/cache/`.
 - `~/.omp/loops/`: private prompts. They stay on the disk of each machine.
 
 ## Credentials
 
-`omp-credentials.json.age` at the repo root holds the output of `omp auth export`: API keys and OAuth logins, MCP OAuth logins included. It is age-encrypted to the chezmoi recipient. `.chezmoiignore.tmpl` ignores it, so it never becomes a file in `$HOME`.
+`omp-agent.db.gz.age` at the repo root holds a snapshot of `~/.omp/agent/agent.db`, gzipped: API keys and OAuth logins, MCP OAuth logins included, plus omp's usage history and caches. `omp-credential-key.age` holds `omp auth key`, the OS-keyring key that seals the database's encrypted rows. Both are age-encrypted to the chezmoi recipient. `.chezmoiignore.tmpl` ignores them, so they never become files in `$HOME`.
 
 | Step | Done by |
 | --- | --- |
-| Import on each machine with the age key | [42-omp-auth](chezmoi-scripts.md#42-omp-auth): `chezmoi decrypt` into `omp auth import -`. No plaintext file is written. |
+| Restore on each machine with the age key | [42-omp-auth](chezmoi-scripts.md#42-omp-auth): `sqlite3 .restore` of the decrypted snapshot over `agent.db` (the old one kept as `agent.db.pre-restore`), then `omp auth key -` |
 | Save after `/login` or `/logout` | [`omp-auth-save`](scripts.md#omp-auth-save) |
 
-`omp auth import` merges the credentials into `~/.omp/agent/agent.db`. A machine without the age key does not import them. For the procedure, see [Sync omp credentials](../how-to/manage-secrets.md#sync-omp-credentials). For the refresh-token risk, see [omp credentials](../explanation/secrets.md#omp-credentials).
+The restore replaces the whole database. A machine without the age key does not restore it. For the procedure, see [Sync omp credentials](../how-to/manage-secrets.md#sync-omp-credentials). For the refresh-token risk, see [omp credentials](../explanation/secrets.md#omp-credentials).

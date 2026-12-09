@@ -57,17 +57,17 @@ Do this after you add a subkey, change an expiry or a passphrase, or replace the
 
 ## Sync omp credentials
 
-omp keeps its API keys and OAuth logins in `~/.omp/agent/agent.db`. The repo holds them as `omp-credentials.json.age`. See [omp](../reference/omp.md#credentials).
+omp keeps its API keys and OAuth logins in `~/.omp/agent/agent.db`. The repo holds a snapshot of that database as `omp-agent.db.gz.age`, and omp's credential key as `omp-credential-key.age`. See [omp](../reference/omp.md#credentials).
 
 ### Save the credentials after a change
 
 Do this after `/login` or `/logout` in omp, on a machine with the age key.
 
 1. Run `omp-auth-save`.
-2. Commit `omp-credentials.json.age`.
+2. Commit `omp-agent.db.gz.age` and `omp-credential-key.age`.
 3. Push the commit.
 
-Do not commit a plaintext `omp auth export`.
+Do not commit a plaintext `agent.db` or `omp auth export`.
 
 ### Get the credentials on another machine
 

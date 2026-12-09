@@ -18,7 +18,7 @@ Every `run_` script in `.chezmoiscripts/`. Scripts in that directory run as if t
 | 7 | [`run_onchange_after_30-bat-cache.sh.tmpl`](#30-bat-cache) | after | sha256 of `dot_config/bat/themes/cyberdream.tmTheme` or `dot_config/bat/config` changes | `bat cache --build` |
 | 8 | [`run_onchange_after_35-yazi-plugins.sh.tmpl`](#35-yazi-plugins) | after | sha256 of `dot_config/yazi/package.toml` changes | `ya pkg install` |
 | 9 | [`run_onchange_after_40-gpg-import.sh`](#40-gpg-import) | after | The public key in it changes | GPG public key and trust |
-| 10 | [`run_onchange_after_42-omp-auth.sh.tmpl`](#42-omp-auth) | after | sha256 of `omp-credentials.json.age` changes; only with a usable age key | omp credentials |
+| 10 | [`run_onchange_after_42-omp-auth.sh.tmpl`](#42-omp-auth) | after | sha256 of `omp-agent.db.gz.age` or `omp-credential-key.age` changes; only with a usable age key | omp database and credentials |
 | 11 | [`run_after_45-tmux-plugins.sh`](#45-tmux-plugins) | after | Every apply | Clones missing tmux plugins |
 | 12 | [`run_after_50-stale-links.sh.tmpl`](#50-stale-links) | after | Every apply | Removes dangling links |
 | 13 | [`run_after_90-topgrade.sh`](#90-topgrade) | after | `chezmoi update` only | Starts topgrade |
@@ -113,13 +113,15 @@ Holds the armored GPG public key. It runs `gpg --batch --import`, then sets owne
 
 ## 42-omp-auth
 
-Imports the omp credentials from `omp-credentials.json.age` (the encrypted `omp auth export`). See [omp](omp.md#credentials).
+Restores omp's database, `~/.omp/agent/agent.db`, from `omp-agent.db.gz.age` (the encrypted snapshot), and omp's credential key from `omp-credential-key.age`. See [omp](omp.md#credentials).
 
-- It renders only when `~/.config/chezmoi/key.txt` is the identity of the age recipient (template `.chezmoitemplates/age-key`). Without that key, the script is empty and does not run.
-- A comment holds the sha256 of `omp-credentials.json.age`, so the script runs again when the file changes.
+- It renders only when `~/.config/chezmoi/key.txt` is the identity of the age recipient (template `.chezmoitemplates/age-key`) and `omp-agent.db.gz.age` exists. Otherwise the script is empty and does not run.
+- Comments hold the sha256 of both files, so the script runs again when either changes.
 - It puts `~/.local/bin` and the mise shims (`~/.local/share/mise/shims`) first on `PATH`.
-- No `omp`: it prints `omp-auth: omp is not installed; credentials not imported` and exits 0.
-- Otherwise it runs `chezmoi decrypt omp-credentials.json.age | omp auth import -`. omp merges the credentials into `~/.omp/agent/agent.db`. No plaintext file is written.
+- No `omp` or `sqlite3`: it prints `omp-auth: <name> is not installed; agent.db not restored` and exits 0.
+- When `~/.omp/agent/agent.db.synced` holds the snapshot's sha256, the database already is that snapshot (restored before, or taken here by `omp-auth-save`): no restore.
+- Otherwise it decrypts and gunzips the snapshot into a temporary directory (`$XDG_RUNTIME_DIR`, else `$TMPDIR` or `/tmp`), saves the live database as `agent.db.pre-restore` (`sqlite3 .backup`), writes the snapshot over it (`sqlite3 .restore`, the backup API: a running omp keeps its connection), writes the hash to `agent.db.synced` and prints `omp-auth: restored <path>`. The temporary directory is removed on exit.
+- Then it runs `chezmoi decrypt omp-credential-key.age | omp auth key -`, when that file exists. omp stores the key in the OS keyring and re-seals any row the key cannot open. Without a keyring (SSH, no display) it prints a warning and exits 0; the sealed rows stay unreadable there.
 
 ## 45-tmux-plugins
 

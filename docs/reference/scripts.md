@@ -19,7 +19,7 @@ The desktop layer has the desktop scripts (`cp-appid`, `free-router`, `ghostty-s
 | [`hermes`](#hermes) | sh | Run hermes on goliath |
 | [`host-accent`](#host-accent) | sh | Accent colors of a host |
 | [`mtime-sort`](#mtime-sort) | sh + perl | Sort path lines, newest first |
-| [`omp-auth-save`](#omp-auth-save) | bash | Encrypt omp's credentials into the repo |
+| [`omp-auth-save`](#omp-auth-save) | bash | Encrypt omp's database and credential key into the repo |
 | [`omp-continue`](#omp-continue) | sh | nvim and `omp --continue` in tmux |
 | [`omp-session`](#omp-session) | python3 | Resume or start omp for the current repo |
 | [`pick`](#pick) | bash | The fzf pickers |
@@ -169,7 +169,7 @@ PLATE is the accent mixed 20% into `#16181a` (the active tmux tab). GLASS is 14%
 
 ## omp-auth-save
 
-Runs `omp auth export | chezmoi encrypt --output "$(chezmoi source-path)/omp-credentials.json.age"`, then prints `omp-auth-save: wrote <path>; commit and push it`. The export holds every API key and OAuth login of omp, MCP OAuth logins included. Run it after `/login` or `/logout`. On the other machines, [42-omp-auth](chezmoi-scripts.md#42-omp-auth) imports the new file. See [Sync omp credentials](../how-to/manage-secrets.md#sync-omp-credentials). **Needs:** `omp`, `chezmoi` with the age recipient.
+Snapshots `~/.omp/agent/agent.db` (`sqlite3 -readonly … "VACUUM INTO …"`, consistent while omp writes), gzips it and encrypts it with `chezmoi encrypt` to `$(chezmoi source-path)/omp-agent.db.gz.age`. Then it encrypts `omp auth key` (the OS-keyring key that seals the database's encrypted rows) to `omp-credential-key.age`; without a key in the keyring it prints a warning and skips that file. A file whose decrypted content is already the same is left alone (`<name> unchanged`), so the key file does not change on every run. It writes the new snapshot's sha256 to `~/.omp/agent/agent.db.synced`, so [42-omp-auth](chezmoi-scripts.md#42-omp-auth) does not restore it on this machine, and prints `omp-auth-save: commit and push them`. The plaintext copies live in a temporary directory under `$XDG_RUNTIME_DIR` (else `$TMPDIR` or `/tmp`) and are removed on exit. Run it after `/login` or `/logout`. See [Sync omp credentials](../how-to/manage-secrets.md#sync-omp-credentials). **Needs:** `sqlite3`, `gzip`, `omp`, `chezmoi` with the age recipient.
 
 ## omp-continue
 

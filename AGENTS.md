@@ -26,7 +26,7 @@ Config lives in two places. Check which one before editing.
 - Ignore rules: `.chezmoiignore.tmpl`. Repo docs (`AGENTS.md`, `README.md`, `docs/`) are listed there so they never land in `$HOME`.
 - No machine roles: what differs per machine is decided by OS (`.chezmoi.os`, `.chezmoi.osRelease.id`) and, for the desktop layer, by Omarchy being installed.
 - Every config here must work on Arch, macOS and Ubuntu, or be gated on `.chezmoi.os` in `.chezmoiignore.tmpl` / the script.
-- omp (`~/.omp`): its config is local here (`dot_omp/private_agent/`: `config.yml`, `models.yml`, `mcp.json`, extensions, themes, …) and edits made through omp (`/settings`, `omp config set`) write through the links into this repo. Its provider credentials (API keys, OAuth logins) are `omp-credentials.json.age`, the age-encrypted `omp auth export`; `run_onchange_after_42-omp-auth` imports it with the master password's key. After a `/login` or `/logout`, run `omp-auth-save` and commit the file. Never commit a plaintext export.
+- omp (`~/.omp`): its config is local here (`dot_omp/private_agent/`: `config.yml`, `models.yml`, `mcp.json`, extensions, themes, …) and edits made through omp (`/settings`, `omp config set`) write through the links into this repo. Its provider credentials (API keys, OAuth logins) live in `~/.omp/agent/agent.db`, kept here as `omp-agent.db.gz.age` (the age-encrypted, gzipped database snapshot) plus `omp-credential-key.age` (omp's OS-keyring key for its sealed rows); `run_onchange_after_42-omp-auth` restores them with the master password's key. After a `/login` or `/logout`, run `omp-auth-save` and commit both files. Never commit a plaintext `agent.db` or `omp auth export`.
 
 ## 2. Externals (`.chezmoiexternals/*.toml`, `.chezmoiexternal.toml`)
 

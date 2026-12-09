@@ -59,7 +59,7 @@ A checkout with local commits does not fast-forward. Commit and push (or stash) 
    mkdir -p /tmp/omp-old && mv ~/.omp/.git ~/.omp/.gitignore /tmp/omp-old/
    ```
 
-`~/.omp/loops` and the runtime state (`agent.db`, sessions, caches) stay on the disk. chezmoi does not manage them.
+`~/.omp/loops` and the runtime state (sessions, caches) stay on the disk. chezmoi does not manage them. `agent.db` is restored from an encrypted snapshot: see [omp credentials](../reference/omp.md#credentials).
 
 ## Verify
 
