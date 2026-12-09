@@ -10,13 +10,13 @@
 #      (chezmoi-desktop), since every desktop apply applies the Umbriel
 #      checkout as it is, then any other in name order.
 #   2. topgrade, once every layer is applied (the dotfiles' `chezmoi update`
-#      would otherwise start it in the middle), in a tmux window of its own
-#      (topgrade-window), so this returns without waiting for it.
+#      would otherwise start it in the middle), in this terminal
+#      (topgrade-run): its sudo prompt and summary are right here.
 #   3. Reload the terminal configs: tmux re-reads tmux.conf, Ghostty its
 #      config (SIGUSR2).
 #
 # A layer that fails is reported and the rest still run; the exit status is
-# then 1. topgrade reports in its own window.
+# then 1. So is a topgrade run with failed steps (see its summary).
 #
 # Usage: update           all of the above (topgrade skipped within its 6h
 #                         cooldown after a run where every step passed)
@@ -98,7 +98,7 @@ unset IFS
 
 if [ "$mode" = update ]; then
     echo "== topgrade"
-    "$(dirname "$0")/topgrade-window" || failed="$failed topgrade"
+    "$(dirname "$0")/topgrade-run" || failed="$failed topgrade"
 fi
 
 echo "== reload"

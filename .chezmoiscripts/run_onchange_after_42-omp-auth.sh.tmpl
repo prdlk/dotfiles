@@ -1,5 +1,16 @@
 {{- if and (eq (includeTemplate "age-key" .) "yes") (stat (joinPath .chezmoi.sourceDir "omp-agent.db.gz.age")) -}}
 {{- $sum := include "omp-agent.db.gz.age" | sha256sum -}}
+{{- /* omp keeps its credential key in the OS keyring (Bun.secrets): the
+Keychain on macOS, a Secret Service (org.freedesktop.secrets: gnome-keyring,
+KWallet) on Linux. Without a D-Bus service file for one, `omp auth key -`
+fails with "The name is not activatable". */ -}}
+{{- $keyring := true -}}
+{{- if eq .chezmoi.os "linux" -}}
+{{-   $keyring = false -}}
+{{-   range list "/usr/share/dbus-1/services" "/usr/local/share/dbus-1/services" (joinPath .chezmoi.homeDir ".local/share/dbus-1/services") -}}
+{{-     if stat (joinPath . "org.freedesktop.secrets.service") }}{{ $keyring = true }}{{ end -}}
+{{-   end -}}
+{{- end -}}
 #!/bin/sh
 # Restore omp's database, ~/.omp/agent/agent.db (API keys and OAuth logins,
 # MCP OAuth too), from omp-agent.db.gz.age: the gzipped SQLite snapshot that
@@ -42,10 +53,16 @@ if [ "$(cat "$synced" 2>/dev/null)" != "{{ $sum }}" ]; then
     echo "$restored"
 fi
 {{- if stat (joinPath .chezmoi.sourceDir "omp-credential-key.age") }}
+{{-   if $keyring }}
 # After the restore: `omp auth key` re-seals the rows it cannot open under the
 # new key and keeps those already sealed under it (the restored ones).
 if ! "{{ .chezmoi.executable }}" decrypt "{{ joinPath .chezmoi.sourceDir "omp-credential-key.age" }}" | omp auth key -; then
-    echo "omp-auth: could not set omp's credential key (no OS keyring?); encrypted rows of agent.db stay unreadable" >&2
+    echo "omp-auth: could not set omp's credential key (keyring locked, or no D-Bus session?); encrypted rows of agent.db stay unreadable" >&2
 fi
+{{-   else }}
+# No Secret Service here. This branch renders differently once one is
+# installed, so the script reruns then and sets the key.
+echo "omp-auth: no Secret Service (org.freedesktop.secrets, e.g. gnome-keyring) on this machine; omp's credential key not set, so agent.db's encrypted rows stay unreadable until one is installed" >&2
+{{-   end }}
 {{- end }}
 {{ end -}}

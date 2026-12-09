@@ -1,0 +1,78 @@
+#!/bin/sh
+# topgrade-run: run topgrade in this terminal, in the foreground, for
+# `chezmoi update` and `update`. topgrade runs every step (ask_retry = false,
+# assume_yes = true in ~/.config/topgrade.toml), asks for the sudo password at
+# its start, and ends with a one-line status (topgrade also sends a desktop
+# notification).
+#
+# Before starting it, `gum confirm` asks on the terminal (default Yes); No
+# skips this run and exits 0. Without a terminal (cron, ssh without a tty)
+# nothing starts: sudo would have nowhere to ask. gum is required: without
+# it, nothing starts (exit 1).
+#
+# Cooldown: after a run where every step passed, the next start within
+# $TOPGRADE_COOLDOWN_HOURS (default 6) hours is skipped, since there is
+# nothing new to upgrade yet. A failed run sets no stamp, so the next one
+# always runs. `--force` (or TOPGRADE_FORCE=1, e.g. through `update --force`
+# or `TOPGRADE_FORCE=1 chezmoi update`) runs it anyway.
+#
+# Usage: topgrade-run [--force]
+# Exit: topgrade's status; 0 when skipped; 130 on Ctrl-C at the confirm.
+set -u
+
+name=topgrade
+stamp="${XDG_STATE_HOME:-$HOME/.local/state}/topgrade/last-ok"
+
+case ${1:-} in
+--force) TOPGRADE_FORCE=1 ;;
+'') ;;
+*)
+    echo "usage: topgrade-run [--force]" >&2
+    exit 2
+    ;;
+esac
+
+if [ -z "${TOPGRADE_FORCE:-}" ] && [ -r "$stamp" ]; then
+    hours=${TOPGRADE_COOLDOWN_HOURS:-6}
+    last=$(cat "$stamp" 2>/dev/null)
+    case $last in '' | *[!0-9]*) last=0 ;; esac
+    age=$(($(date +%s) - last))
+    if [ "$age" -ge 0 ] && [ "$age" -lt $((hours * 3600)) ]; then
+        echo "$name: skipped, every step passed $((age / 60)) min ago (cooldown ${hours}h; --force runs it)"
+        exit 0
+    fi
+fi
+
+if ! command -v topgrade >/dev/null 2>&1; then
+    echo "warning: topgrade is not installed; packages not upgraded" >&2
+    exit 0
+fi
+
+# The terminal, whatever stdin is: chezmoi and `update` may not pass theirs on.
+if ! (: </dev/tty) 2>/dev/null; then
+    echo "warning: no terminal; run topgrade to upgrade packages" >&2
+    exit 0
+fi
+if ! command -v gum >/dev/null 2>&1; then
+    echo "error: gum is not installed (.chezmoidata/packages.yaml); topgrade not started" >&2
+    exit 1
+fi
+gum confirm "Upgrade packages with topgrade now?" </dev/tty 2>/dev/tty
+case $? in
+0) ;;
+1)
+    echo "$name: skipped"
+    exit 0
+    ;;
+*) exit 130 ;;
+esac
+
+topgrade </dev/tty
+status=$?
+if [ "$status" -eq 0 ]; then
+    mkdir -p "$(dirname "$stamp")" && date +%s >"$stamp"
+    printf '\n%s\n' "$name: every step OK"
+else
+    printf '\n%s\n' "$name: failed steps (exit $status); see the summary above"
+fi
+exit "$status"
