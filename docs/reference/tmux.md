@@ -49,7 +49,7 @@ No key binds `M-[`, because it breaks the terminal queries of yazi.
 | `prefix w` | Workmux palette ([`workmux-palette`](scripts.md#workmux-palette)); `ctrl+s` in a workmux sidebar pane |
 | `prefix S` | `workmux dashboard` in a new window; Ghostty `ctrl+shift+a`; `ctrl+g` in a sidebar pane |
 | `prefix W` | Workmux agent sidebar on the left, toggle; Ghostty `ctrl+shift+s`. `ctrl+q` in a sidebar pane closes all sidebars (`workmux sidebar off`). |
-| `prefix E` | tmux-expose (every session as a live thumbnail) in a full-width popup; Ghostty `ctrl+backspace`. `E` again closes it. Replaces `select-layout -E`. |
+| `prefix E` | tmux-expose (every session as a live thumbnail) in a full-width popup; Ghostty `ctrl+shift+backspace`. `E` again closes it. Replaces `select-layout -E`. |
 | `prefix a` | omp popup for this session, toggle (see [`pj-palette`](scripts.md#pj-palette)) |
 | `prefix y` / `prefix e` / `prefix g` | yazi / Neovim / lazygit in a new window in the pane directory (Ghostty `ctrl+shift+f` / — / `ctrl+shift+g`) |
 | `prefix f` | [`fff`](scripts.md#fff): file finder popup; nvim opens the pick, an agent gets `@path`, a shell the path (Ghostty `ctrl+shift+e`). Replaces `find-window`. |
