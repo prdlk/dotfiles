@@ -33,6 +33,7 @@ All entries are `[[mgr.prepend_keymap]]`, so the default keymap stays.
 | <kbd>g</kbd> <kbd>o</kbd> <kbd>p</kbd> / <kbd>r</kbd> / <kbd>w</kbd> | cd to `~/Documents/Obsidian/Personal` / `Research` / `Walletbase` |
 | <kbd>g</kbd> <kbd>b</kbd> / <kbd>f</kbd> | Back / forward |
 | <kbd>g</kbd> <kbd>m</kbd> <kbd>p</kbd> / <kbd>s</kbd> / <kbd>h</kbd> | `sftp://gdrive-personal` / `gdrive-sonr` / `gdrive-hyperauth` (the `vfs.toml` services are in comments, so these do not work) |
+| <kbd>g</kbd> <kbd>m</kbd> <kbd>m</kbd> | cd to `/run/media/$USER`, where udisks2 mounts removable drives (automounted by `udiskie` or Omarchy's `omarchy-drive-automount`; Linux only, and Ubuntu mounts in `/media/$USER` instead) |
 | <kbd>;</kbd> / <kbd>'</kbd> | bunny hop menu / fuzzy search of hops |
 | <kbd>Ctrl</kbd>+<kbd>e</kbd> | `$SHELL -c nvim` in the current directory: nvim starts with no file argument |
 | <kbd>Ctrl</kbd>+<kbd>o</kbd> | `omp` in the current directory |
