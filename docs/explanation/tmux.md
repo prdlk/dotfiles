@@ -1,6 +1,6 @@
 # About the tmux design
 
-tmux is the center of the terminal setup. On Omarchy, [Ghostty](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/ghostty.md) runs only tmux, and its `ctrl+shift` chords send tmux keys. kitty can host tmux too. On other machines, any terminal runs tmux. The terminals belong to the desktop layer; tmux and its palette are local files in this repo. The facts are in [tmux](../reference/tmux.md).
+tmux is the center of the terminal setup. [Ghostty](../reference/ghostty.md) runs only tmux, and its modifier chords send tmux keys: `ctrl+shift` on Linux, `super` (cmd) on macOS. kitty can host tmux too. On other machines, any terminal runs tmux. tmux, its palette and the Ghostty config are local files in this repo; kitty belongs to the desktop layer. The facts are in [tmux](../reference/tmux.md).
 
 ## Conventions across hosts
 

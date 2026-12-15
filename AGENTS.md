@@ -6,7 +6,7 @@ Location: `~/.local/share/chezmoi`, chezmoi's default source directory: one work
 
 `mode = "symlink"`: plain files in `$HOME` are symlinks into this repo, so editing `~/.config/foo/bar` edits `dot_config/foo/bar` directly. Templates (`*.tmpl`), `private_`, `executable_` targets are rendered copies — edit the source, then `chezmoi apply`.
 
-The Omarchy desktop layer (Hyprland, Waybar, uwsm, vicinae, fontconfig, mimeapps, systemd user units, `omarchy-*` scripts, `~/.config/omarchy`, the terminals Ghostty and kitty, desktop packages, and its `chezmoi-desktop` wrapper) is **not** here: it is the second chezmoi source [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop) at `~/.local/share/omarchy-desktop`, installed by its own `install.sh` and applied with `chezmoi-desktop`. This repo stays shell-only: nothing here clones, applies or calls the desktop layer, so a desktop failure never breaks `chezmoi apply`. Anything that only makes sense on Omarchy/Hyprland goes there; read its AGENTS.md before editing it.
+The Omarchy desktop layer (Hyprland, Waybar, uwsm, vicinae, fontconfig, mimeapps, systemd user units, `omarchy-*` scripts, `~/.config/omarchy`, the kitty terminal, desktop packages, and its `chezmoi-desktop` wrapper) is **not** here: it is the second chezmoi source [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop) at `~/.local/share/omarchy-desktop`, installed by its own `install.sh` and applied with `chezmoi-desktop`. This repo stays shell-only, plus the Ghostty config (`dot_config/ghostty`, `ghostty-tmux`, `ghostty-ssh`), the tmux host on Linux and macOS: nothing here clones, applies or calls the desktop layer, so a desktop failure never breaks `chezmoi apply`. Anything that only makes sense on Omarchy/Hyprland goes there; read its AGENTS.md before editing it.
 
 ## The three commands
 
@@ -38,7 +38,7 @@ Config lives in two places. Check which one before editing.
 |`~/.config/tmux/plugins/tpm`|tmux-plugins/tpm|`.chezmoiexternal.toml`|
 |`~/.config/tmux/plugins/tmux-palette-plugin`|prdlk/tmux-palette-plugin|`.chezmoiexternal.toml` (fork)|
 
-These stay on their GitHub URLs; they are separate repos, not part of this one. tmux (`dot_config/tmux`) and tmux-palette (`dot_config/tmux-palette`) are local files here, not externals. kitty and Ghostty live in the desktop layer.
+These stay on their GitHub URLs; they are separate repos, not part of this one. tmux (`dot_config/tmux`), tmux-palette (`dot_config/tmux-palette`) and Ghostty (`dot_config/ghostty`) are local files here, not externals. kitty lives in the desktop layer.
 
 Editing: `cd ~/.config/<app>` (the live checkout), edit, commit, push there. Nothing to commit in this repo. Do not `chezmoi add` these paths.
 
@@ -58,7 +58,7 @@ Moving one back in is the reverse: copy the tracked files into `dot_config/<app>
 
 ## Packages: everything the configs call
 
-`.chezmoidata/packages.yaml` is the install manifest: every tool this repo configures, and everything its configs call from aliases, key bindings, palette items and openers (yazi's previewers and `mpv`, `eza` for `ls`, …), plus what the install scripts themselves use. Everything in it is installed by `chezmoi apply`, except that `chezmoi init`'s Install choice `slim` (servers) skips `packages.shared.cargo`; there is no per-package picker. When a config starts calling a new binary, declare it in the same change. Terminals and desktop apps belong to the desktop layer's manifest.
+`.chezmoidata/packages.yaml` is the install manifest: every tool this repo configures, and everything its configs call from aliases, key bindings, palette items and openers (yazi's previewers and `mpv`, `eza` for `ls`, …), plus what the install scripts themselves use. Everything in it is installed by `chezmoi apply`, except that `chezmoi init`'s Install choice `slim` (servers) skips `packages.shared.cargo`; there is no per-package picker. When a config starts calling a new binary, declare it in the same change. Terminals and desktop apps belong to the desktop layer's manifest; the exception is Ghostty's macOS cask, since its config lives here.
 
 `packages.tools` has one entry per package, saying how each OS gets it (`10-packages`).
 

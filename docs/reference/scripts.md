@@ -2,7 +2,7 @@
 
 The executables in `~/.local/bin`, from `dot_local/bin/`. The `executable_` prefix sets the executable bit, so `dot_local/bin/executable_pj` becomes `~/.local/bin/pj`. fish, bash and zsh put `~/.local/bin` on `PATH`, so every shell runs the same script.
 
-The desktop layer has the desktop scripts (`cp-appid`, `free-router`, `ghostty-ssh`, `ghostty-tmux`, `kitty-day-save`, `omarchy-*`) and `chezmoi-desktop`. See [its Scripts page](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/scripts.md).
+The desktop layer has the desktop scripts (`cp-appid`, `free-router`, `kitty-day-save`, `omarchy-*`) and `chezmoi-desktop`. See [its Scripts page](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/scripts.md).
 
 | Script | Language | Summary |
 | --- | --- | --- |
@@ -12,6 +12,8 @@ The desktop layer has the desktop scripts (`cp-appid`, `free-router`, `ghostty-s
 | [`fff`](#fff) | bash | File finder popup that hands the pick to the pane's app |
 | [`ghg-clone`](#ghg-clone) | sh | `ghq get`, mirror setup, print the clone path |
 | [`ghn`](#ghn) | sh | Make a private repo, clone it, print the path |
+| [`ghostty-ssh`](#ghostty-ssh) | sh | Ghostty window on another host's tmux session, tinted with its accent |
+| [`ghostty-tmux`](#ghostty-tmux) | bash | Ghostty's `command`: each window gets its own tmux session |
 | [`ghqsync`](#ghqsync) | sh | Commit, rebase and push every ghq clone that you can push to |
 | [`goliath`](#goliath) | sh | Shell or command on goliath over ssh |
 | [`gop`](#gop) | sh | Open the web page of a repo |
@@ -95,6 +97,22 @@ ghn --orgs              # "<org><TAB><host>" for both hosts
 ```
 
 Makes a private repo and clones it with ghq: on prad.codes with `gt repo create <org>/<name> --private`, or on github.com with `gh repo create <owner>/<name> --private`. If both hosts have `<org>`, `gum choose` asks. It prints the clone directory; the `ghn` function cds into it. **Needs:** `gum`, `ghq`, `gt`, `gh`.
+
+## ghostty-ssh
+
+```sh
+ghostty-ssh HOST [SESSION]   # SESSION defaults to main
+```
+
+Writes `~/.cache/ghostty-ssh/<host>.conf` (`command` [`ssh-tmux`](#ssh-tmux) `HOST SESSION`, `title` HOST, `background` the host's glass from [`host-accent`](#host-accent), `class` `com.mitchellh.ghostty.ssh_<host>`) and runs `ghostty --config-file=` it; on macOS `open -na Ghostty --args --config-file=…`. The per-host app id gives each host its own Ghostty instance, so running it again opens another window. **Started by:** the Sessions palette ([`tmux-sessions`](#tmux-sessions) for an ssh host); on Omarchy, `SUPER + SHIFT + G` (`ghostty-ssh goliath`). See [Ghostty](ghostty.md#ssh-windows). **Needs:** `ghostty`, `ssh`, `ssh-tmux` and `host-accent` next to it in `~/.local/bin`.
+
+## ghostty-tmux
+
+```sh
+ghostty-tmux
+```
+
+Ghostty's `command`: attaches the new window to the oldest detached tmux session (never `pj-palette`'s background `<session>:omp` ones), or starts a new one. Puts Homebrew, mise's shims and `~/.cargo/bin` on `PATH` first, since Ghostty started from the desktop or the Dock runs no shell init; without tmux it opens the login shell. See [Ghostty](ghostty.md#sessions). **Needs:** `tmux`.
 
 ## ghqsync
 
@@ -334,7 +352,7 @@ With no arguments, it prints the **Sessions** palette items: the running session
 
 When you type, the palette shows the icon of the first candidate that starts with your text, and the rest of the name as dim text. Push <kbd>Tab</kbd> (or <kbd>Right</kbd> at the end of the text) to accept it. When your text is the name of a candidate, the result item below the search box shows the icon of that candidate.
 
-**Needs:** tmux, `jq`, `ghq`, `zoxide`, `mtime-sort`, `ghostty-ssh` (desktop layer).
+**Needs:** tmux, `jq`, `ghq`, `zoxide`, `mtime-sort`, [`ghostty-ssh`](#ghostty-ssh).
 
 ## topgrade-run
 

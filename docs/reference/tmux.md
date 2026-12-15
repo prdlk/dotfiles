@@ -36,7 +36,7 @@ No key binds `M-[`, because it breaks the terminal queries of yazi.
 
 ## Key bindings
 
-`prefix ?` shows all bindings in a full-width popup (`omarchy-menu-tmux-keybindings` on Omarchy, else `tmux list-keys -N`). "Ghostty" is the `ctrl+shift` chord that sends the key.
+`prefix ?` shows all bindings in a full-width popup (`omarchy-menu-tmux-keybindings` on Omarchy, else `tmux list-keys -N`). "Ghostty" is the `ctrl+shift` chord that sends the key; on macOS it is `super` (cmd) in place of `ctrl+shift` (see [Ghostty](ghostty.md#keybindings)).
 
 | Key | Action |
 | --- | --- |

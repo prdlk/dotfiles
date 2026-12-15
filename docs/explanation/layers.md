@@ -4,9 +4,9 @@ A machine can have up to three chezmoi sources. Each source is a layer with its 
 
 | Layer | Source | Command | Contents |
 | --- | --- | --- | --- |
-| Dotfiles (this repo) | `~/.local/share/chezmoi` | `chezmoi` | Shells, editors, tmux, TUI tools. Arch, macOS, Ubuntu. |
+| Dotfiles (this repo) | `~/.local/share/chezmoi` | `chezmoi` | Shells, editors, tmux, TUI tools, the Ghostty config. Arch, macOS, Ubuntu. |
 | Umbriel | `~/.local/share/umbriel-desktop` | `chezmoi-umbriel` | The Umbriel desktop pieces |
-| Omarchy desktop | `~/.local/share/omarchy-desktop` ([env/omarchy-desktop](https://prad.codes/env/omarchy-desktop)) | `chezmoi-desktop` | Hyprland, Waybar, uwsm, vicinae, fontconfig, mimeapps, systemd user units, `omarchy-*` scripts, `~/.config/omarchy`, Ghostty, kitty, desktop packages, free-router |
+| Omarchy desktop | `~/.local/share/omarchy-desktop` ([env/omarchy-desktop](https://prad.codes/env/omarchy-desktop)) | `chezmoi-desktop` | Hyprland, Waybar, uwsm, vicinae, fontconfig, mimeapps, systemd user units, `omarchy-*` scripts, `~/.config/omarchy`, kitty, desktop packages (the Ghostty package on Arch), free-router |
 
 ## Why the dotfiles layer is shell-only
 
@@ -24,7 +24,7 @@ The layers also share some resources:
 
 - The age key. The desktop layer encrypts free-router's env to the same recipient, so one master password unlocks both.
 - The theme. On Omarchy, the desktop layer renders theme files that tmux, lazygit and the tmux palette of this repo load.
-- The terminals. Ghostty runs only tmux, and its `ctrl+shift` chords send tmux keys. A chord change can touch both repos.
+- The terminals. Ghostty's config is here, because it is the tmux host on macOS too; the desktop layer installs its Arch package and launches it (`SUPER + SHIFT + G` runs `ghostty-ssh`). kitty is in the desktop layer.
 
 ## Install order
 

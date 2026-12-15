@@ -41,6 +41,7 @@ The documentation has four parts. Select the part for your need.
 | [chezmoi scripts](reference/chezmoi-scripts.md) | [Scripts](reference/scripts.md) | [lazygit](reference/lazygit.md) |
 | [Externals](reference/externals.md) | [Starship](reference/starship.md) | [yazi](reference/yazi.md) |
 | [Theme](reference/theme.md) | [atuin](reference/atuin.md) | [topgrade](reference/topgrade.md) |
+| | | [Ghostty](reference/ghostty.md) |
 | | | [workmux](reference/workmux.md) |
 | | | [omp](reference/omp.md) |
 | | | [SSH and GPG](reference/ssh-and-gpg.md) |

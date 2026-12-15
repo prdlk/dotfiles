@@ -44,7 +44,7 @@ Press `prefix q`. For a change to `default-terminal` features, run `tmux kill-se
    ```
 
 3. Use `popup-full.sh` for popups, so the popup is full width and dims the window behind it.
-4. If Ghostty must send the key, add the chord in the desktop layer's Ghostty config.
+4. If Ghostty must send the key, add the chord to both `~/.config/ghostty/keybinds-linux` (`ctrl+shift+KEY`) and `keybinds-macos` (`super+KEY`). See [Ghostty](../reference/ghostty.md#keybindings).
 5. Press `prefix q`.
 
 ## Add a tab icon

@@ -32,7 +32,7 @@ Consumers: `run_onchange_before_10-packages.sh.tmpl` (selects the package manage
 
 - The `cpy` and `pst` aliases need `wl-copy` and `wl-paste` (Wayland). On macOS, only fish has them (with `pbcopy`, `pbpaste`). Ubuntu without wl-clipboard does not have them.
 - lazygit's link opener is `omarchy-launch-webapp`, and its clipboard commands are `wl-copy` and `wl-paste`. They work only on Omarchy.
-- The terminals (Ghostty, kitty) come with the desktop layer, not with this repo.
+- Ubuntu gets the Ghostty config but not Ghostty; Arch gets Ghostty from the desktop layer, macOS from its cask. kitty comes with the desktop layer only.
 - Ubuntu does not get `imagemagick`: noble ships ImageMagick 6, and yazi calls `magick` (version 7).
 
 ## Omarchy conditions in this repo

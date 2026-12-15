@@ -19,9 +19,9 @@ dot_omp/                    omp config: marketplaces.json, plugins/, private_age
 private_dot_ssh/            encrypted ssh config and key pair
 private_dot_gnupg/          encrypted GPG secret keys
 private_dot_atuin/          atuin config, themes and encrypted sync key
-dot_config/                 bash bat fish gh gh-dash go lazydocker lazygit shell
-                            starship.toml.tmpl tmux tmux-palette topgrade.toml.tmpl
-                            workmux yazi zsh
+dot_config/                 bash bat fish gh gh-dash ghostty go lazydocker lazygit
+                            shell starship.toml.tmpl tmux tmux-palette
+                            topgrade.toml.tmpl workmux yazi zsh
 dot_local/bin/              scripts for every shell
 key.txt.age                 the age identity, encrypted with the master password
 omp-agent.db.gz.age         omp's agent.db (with its credentials), gzipped, age-encrypted
@@ -75,6 +75,7 @@ Patterns match target paths relative to `$HOME`. chezmoi does not write or remov
 | `.local/bin/hermes` | On goliath | goliath has the real `hermes` at that path |
 | Each path from `data.replace` with value `false` | Always | Existing configs kept at init. See [Existing configs](init.md#existing-configs). |
 | `.config/tmux-palette/theme.json` | `omarchy` on `PATH` | The desktop layer links it |
+| `.config/ghostty/keybinds-linux` / `.config/ghostty/keybinds-macos` | macOS / every other OS | Ghostty's chords per OS. See [Ghostty](ghostty.md#keybindings). |
 | `.config/lazygit/.omc/**` | Always | Tool state in the lazygit directory |
 | `.config/tmux/plugins/**` except `tpm`, `tmux-palette-plugin` | Always | Plugins from [45-tmux-plugins](chezmoi-scripts.md#45-tmux-plugins) or tpm. The two exceptions are externals. |
 | `.config/fish/fish_variables` | Always | fish universal variables, written at runtime |
@@ -85,4 +86,4 @@ Patterns match target paths relative to `$HOME`. chezmoi does not write or remov
 
 ## .chezmoiremove
 
-`.chezmoiremove` lists targets that this repo wrote as real files or clones and no longer manages. Examples: retired `~/.local/bin` scripts (such as `dotup`), `~/.config/yazi.toml`, a retired bat syntax clone, the old atuin config `~/.config/atuin/config.toml` (moved to `~/.atuin`). Without Omarchy, it also removes `~/.local/bin/ghostty-ssh` and `ghostty-tmux` (they moved to the desktop layer). chezmoi removes these targets on apply. Retired plain files were symlinks; [50-stale-links](chezmoi-scripts.md#50-stale-links) removes those.
+`.chezmoiremove` lists targets that this repo wrote as real files or clones and no longer manages. Examples: retired `~/.local/bin` scripts (such as `dotup`), `~/.config/yazi.toml`, a retired bat syntax clone, the old atuin config `~/.config/atuin/config.toml` (moved to `~/.atuin`). chezmoi removes these targets on apply. Retired plain files were symlinks; [50-stale-links](chezmoi-scripts.md#50-stale-links) removes those.

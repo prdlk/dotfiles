@@ -4,7 +4,7 @@ First, find the owner of the file:
 
 - A path in `chezmoi managed` belongs to this repo.
 - A path in an [external](../reference/externals.md) (`~/.config/nvim`, the tmux plugin forks) belongs to its own repo. See [Work with externals](work-with-externals.md).
-- Desktop files (Hyprland, Waybar, Ghostty, kitty) belong to the desktop layer. Use `chezmoi-desktop`.
+- Desktop files (Hyprland, Waybar, kitty) belong to the desktop layer. Use `chezmoi-desktop`.
 
 ## Edit a plain file
 

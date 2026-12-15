@@ -39,7 +39,7 @@ Edit the config with `chezmoi edit ~/.ssh/config`. The repo does not manage `kno
 
 ### ssh windows
 
-On Omarchy, `SUPER + SHIFT + G` runs `ghostty-ssh goliath` (desktop layer): a Ghostty window that runs [`ssh-tmux goliath main`](scripts.md#ssh-tmux). `ghostty-ssh HOST [SESSION]` works for every host. The window glass and the remote tmux tabs use the [`host-accent`](scripts.md#host-accent) of the host.
+On Omarchy, `SUPER + SHIFT + G` (desktop layer) runs [`ghostty-ssh goliath`](scripts.md#ghostty-ssh): a Ghostty window that runs [`ssh-tmux goliath main`](scripts.md#ssh-tmux). `ghostty-ssh HOST [SESSION]` works for every host. The window glass and the remote tmux tabs use the [`host-accent`](scripts.md#host-accent) of the host.
 
 ## GPG
 
