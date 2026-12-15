@@ -85,6 +85,11 @@ run = "cd sftp://gdrive-hyperauth"
 desc = "Mount & Go to HyperAuth Drive"
 
 [[mgr.prepend_keymap]]
+on = ["g", "m", "m"]
+run = 'shell -- ya emit cd "/run/media/$USER"'
+desc = "Go to mounted drives (/run/media/$USER)"
+
+[[mgr.prepend_keymap]]
 on = "<C-q>"
 run = "quit"
 desc = "Quit"
