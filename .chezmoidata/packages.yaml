@@ -40,6 +40,7 @@ packages:
     # the editor and the multiplexer
     - {arch: neovim, brew: neovim, mise: "aqua:neovim/neovim"}
     - {arch: tmux, brew: tmux, mise: tmux} # noble's 3.4 rejects tmux.conf's extended-keys-format (3.5+); mise: static tmux/tmux-builds
+    - {cask: ghostty} # the tmux host (dot_config/ghostty, ghostty-tmux, ghostty-ssh); Arch: the Omarchy desktop layer installs it
     - {arch: ttf-victor-mono-nerd, cask: font-victor-mono-nerd-font} # glyphs in tmux and nvim; Ubuntu: nerd-fonts release in 10-packages
     # Neovim's pickers, Mason and its TUI terminals; tmux's bindings and palette
     - {arch: ripgrep, brew: ripgrep, apt: ripgrep}
