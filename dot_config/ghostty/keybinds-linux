@@ -1,0 +1,54 @@
+# The chords that drive tmux on Linux: ctrl+shift+KEY. `config` loads this
+# file after it ends (config-file); keybinds-macos is the same list with
+# super+KEY (cmd) in place of ctrl+shift+KEY. Change both together.
+keybind = ctrl+shift+c=copy_to_clipboard
+keybind = ctrl+shift+v=paste_from_clipboard
+keybind = ctrl+shift+period=reload_config
+
+# session exposé (tmux-expose): tmux prefix E, like ctrl+backspace in config
+keybind = ctrl+shift+backspace=text:\x02E
+# project tasks palette (pj): tmux prefix t
+keybind = ctrl+shift+p=text:\x02t
+keybind = ctrl+shift+space=text:\x02t
+# workmux dashboard in a new tab: tmux prefix S (the workmux palette is on
+# tmux prefix w)
+keybind = ctrl+shift+a=text:\x02S
+
+# launchers (kitty's ctrl+shift chords), tmux prefix y/g; ctrl+shift+e:
+# fff, the file finder popup for the focused pane, tmux prefix f
+keybind = ctrl+shift+f=text:\x02y
+keybind = ctrl+shift+e=text:\x02f
+keybind = ctrl+shift+g=text:\x02g
+
+# tabs → tmux windows
+keybind = ctrl+shift+t=text:\x02c
+keybind = ctrl+shift+w=text:\x02k
+keybind = ctrl+shift+r=text:\x02r
+keybind = ctrl+shift+tab=text:\x02p
+keybind = ctrl+shift+arrow_right=text:\x02n
+keybind = ctrl+shift+arrow_left=text:\x02p
+keybind = ctrl+shift+k=text:\x02n
+keybind = ctrl+shift+h=text:\x02p
+
+# splits → tmux panes
+keybind = ctrl+shift+l=text:\x02v
+keybind = ctrl+shift+j=text:\x02h
+keybind = ctrl+shift+x=text:\x02x
+
+# sessions palette (tmux prefix o, also super+enter in config); zoom
+keybind = ctrl+shift+o=text:\x02o
+keybind = ctrl+shift+enter=text:\x02z
+keybind = ctrl+shift+z=text:\x02z
+
+# scrollback, help (search scrollback: tmux prefix /)
+keybind = ctrl+shift+page_up=text:\x02[
+keybind = ctrl+shift+slash=text:\x02?
+keybind = ctrl+shift+alt+,=text:\x02q
+# last shell command's output to the clipboard: tmux prefix Y
+keybind = ctrl+shift+y=text:\x02Y
+
+# sessions: quitting Ghostty detaches; the session lives on in tmux
+keybind = ctrl+shift+n=text:\x02C
+# workmux agent sidebar on the left, toggled: tmux prefix W
+keybind = ctrl+shift+s=text:\x02W
+keybind = ctrl+shift+q=text:\x02d

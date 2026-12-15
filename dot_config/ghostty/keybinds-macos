@@ -1,0 +1,62 @@
+# The chords that drive tmux on macOS: keybinds-linux with super+KEY (cmd) in
+# place of every ctrl+shift+KEY, so tmux in Ghostty answers the native cmd
+# keys: cmd+c/v copy and paste, cmd+t a tab (tmux window), cmd+w closes it,
+# cmd+q detaches (the window closes, the session lives on). `config` loads
+# this file after it ends (config-file). Change both lists together.
+#
+# Two chords collide with config's own super binds and win, as this file loads
+# last: super+n (config: new_window; a new window stays on super+shift+enter)
+# and super+enter (config: sessions palette, which stays on super+o).
+# macOS keeps super+tab (app switcher) and super+space (Spotlight) for itself
+# unless they are freed in System Settings.
+keybind = super+c=copy_to_clipboard
+keybind = super+v=paste_from_clipboard
+keybind = super+period=reload_config
+
+# session exposé (tmux-expose): tmux prefix E, like ctrl+backspace in config
+keybind = super+backspace=text:\x02E
+# project tasks palette (pj): tmux prefix t
+keybind = super+p=text:\x02t
+keybind = super+space=text:\x02t
+# workmux dashboard in a new tab: tmux prefix S (the workmux palette is on
+# tmux prefix w)
+keybind = super+a=text:\x02S
+
+# launchers, tmux prefix y/g; super+e: fff, the file finder popup for the
+# focused pane, tmux prefix f
+keybind = super+f=text:\x02y
+keybind = super+e=text:\x02f
+keybind = super+g=text:\x02g
+
+# tabs → tmux windows
+keybind = super+t=text:\x02c
+keybind = super+w=text:\x02k
+keybind = super+r=text:\x02r
+keybind = super+tab=text:\x02p
+keybind = super+arrow_right=text:\x02n
+keybind = super+arrow_left=text:\x02p
+keybind = super+k=text:\x02n
+keybind = super+h=text:\x02p
+
+# splits → tmux panes
+keybind = super+l=text:\x02v
+keybind = super+j=text:\x02h
+keybind = super+x=text:\x02x
+
+# sessions palette (tmux prefix o); zoom
+keybind = super+o=text:\x02o
+keybind = super+enter=text:\x02z
+keybind = super+z=text:\x02z
+
+# scrollback, help (search scrollback: tmux prefix /)
+keybind = super+page_up=text:\x02[
+keybind = super+slash=text:\x02?
+keybind = super+alt+,=text:\x02q
+# last shell command's output to the clipboard: tmux prefix Y
+keybind = super+y=text:\x02Y
+
+# sessions: quitting Ghostty detaches; the session lives on in tmux
+keybind = super+n=text:\x02C
+# workmux agent sidebar on the left, toggled: tmux prefix W
+keybind = super+s=text:\x02W
+keybind = super+q=text:\x02d
