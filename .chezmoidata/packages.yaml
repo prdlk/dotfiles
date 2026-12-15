@@ -57,6 +57,8 @@ packages:
     - {arch: resvg, brew: resvg, mise: "aqua:linebender/resvg"} # not in noble
     - {arch: imagemagick, brew: imagemagick} # yazi calls `magick` (ImageMagick 7); noble ships 6
     - {arch: mpv, brew: mpv, apt: mpv}
+    # udisks2 automounter behind yazi's `g m m` (/run/media/$USER); Ubuntu's udisks2 mounts in /media/$USER
+    - {arch: udiskie, apt: udiskie}
     - {arch: btop, brew: btop, apt: btop}
     - {arch: onefetch, brew: onefetch, mise: onefetch} # pick ghq-repos, ghg/gho
     # the rest of the tmux palette's items and scripts
