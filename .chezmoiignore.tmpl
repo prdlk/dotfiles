@@ -77,6 +77,14 @@ omp-credential-key.age
 .config/tmux-palette/theme.json
 {{- end }}
 
+# Ghostty's per-OS chords (dot_config/ghostty/config loads whichever exists):
+# super+KEY on macOS, ctrl+shift+KEY everywhere else.
+{{- if eq .chezmoi.os "darwin" }}
+.config/ghostty/keybinds-linux
+{{- else }}
+.config/ghostty/keybinds-macos
+{{- end }}
+
 # Runtime/plugin state living inside managed trees — not managed
 .config/lazygit/.omc/**
 .config/tmux/plugins/**
