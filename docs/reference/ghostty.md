@@ -75,7 +75,7 @@ Shared by both OSes (`config`):
 | --- | --- |
 | `ctrl+c` / `ctrl+v` | Copy / paste, `performable:` only: `ctrl+c` copies while Ghostty holds a selection (`selection-clear-on-copy` drops it after), else sends SIGINT; `ctrl+v` pastes while the clipboard holds text, else sends `^V` |
 | `ctrl+plus` / `ctrl+minus` / `ctrl+zero` | Font size +1 / -1 / reset; with `alt` added, in every window |
-| `super+n` / `super+shift+enter` | New Ghostty window (macOS: `super+n` is replaced, see below) |
+| `super+n` / `super+shift+enter` | New Ghostty window (macOS: `super+n` is replaced, see below). On Hyprland and Umbriel the compositor takes `super+shift+enter` globally: a new window on the focused workspace, the first one on workspace 2 (desktop layer `hypr/bindings.lua`, Umbriel `umbriel-ghostty`) |
 | `shift+enter` | Sends `ESC[13;2u` (CSI-u Shift+Enter), which tmux passes through to the pane, so coding agents such as omp and Claude Code insert a newline instead of submitting. Not `\n`: that is `ctrl+j`, tmux's pane-down key |
 | `ctrl+space` | Sends NUL (tmux `C-Space`): opens the [tmux command palette](tmux.md#command-palette) |
 | `ctrl+backspace` | `prefix E`: tmux-expose |
