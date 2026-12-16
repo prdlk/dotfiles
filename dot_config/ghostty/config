@@ -93,6 +93,8 @@ keybind = all:ctrl+alt+equal=increase_font_size:1
 keybind = all:ctrl+alt+minus=decrease_font_size:1
 keybind = all:ctrl+alt+zero=reset_font_size
 keybind = super+n=new_window
+# On Hyprland and Umbriel the compositor takes super+shift+enter first: a
+# global key, new window on the focused workspace, the first one on 2.
 keybind = super+shift+enter=new_window
 
 # shift+enter as CSI-u (ESC[13;2u), the newline-in-prompt key coding agents
