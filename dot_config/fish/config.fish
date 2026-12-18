@@ -46,3 +46,7 @@ _cached_source -d ~/.atuin/config.toml -- atuin init fish
 # atuin 18.21 dropped `atuin ai init`; the `?` binding it used to emit is
 # functions/_atuin_ai_question_mark.fish.
 bind "?" _atuin_ai_question_mark
+
+# Added by OrbStack: command-line tools and integration
+# This won't be added again if you remove it.
+source ~/.orbstack/shell/init2.fish 2>/dev/null || :

@@ -3,9 +3,10 @@
 # here the shell's own start, from /proc (btime + starttime in 10 ms ticks).
 # Without /proc (macOS) it asks atuin.
 function _atuin_uuid
-    set -l btime (string match -rg '^btime (\d+)$' </proc/stat 2>/dev/null)
+    set -l btime
+    test -r /proc/stat; and set btime (string match -rg '^btime (\d+)$' </proc/stat)
     set -l stat
-    if test -n "$btime"; and read stat </proc/self/stat 2>/dev/null
+    if test -n "$btime"; and read stat </proc/self/stat
         # Fields after "pid (comm) ": state is field 3, starttime field 22.
         set -l fields (string split ' ' -- (string replace -r '^.*\) ' '' -- $stat))
         set -l ms (math --scale 0 "$btime * 1000 + $fields[20] * 10")

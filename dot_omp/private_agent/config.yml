@@ -55,7 +55,7 @@ modelRoles:
   tiny: opencode-go/step-5-preview:auto
   vision: antigravity-cli/gemini-3.8-flash
   web: web/exa
-  default: anthropic/claude-opus-5-5:high
+  default: anthropic/claude-opus-5-5
 setupVersion: 3
 symbolPreset: nerd
 theme:
