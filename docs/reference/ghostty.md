@@ -2,7 +2,7 @@
 
 Ghostty as a tmux-only terminal: every window attaches to tmux, and modifier chords (`ctrl+shift` on Linux, `super`/cmd on macOS) drive tmux.
 
-Ghostty is only a [tmux](tmux.md) client. tmux owns tabs (windows), splits (panes), sessions, and persistence. Ghostty draws the text and handles the clipboard and font size. On Omarchy it is the default terminal (the desktop layer's [Fonts and default apps](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/fonts-and-apps.md)).
+Ghostty is only a [tmux](tmux.md) client. tmux owns tabs (windows), splits (panes), sessions, and persistence. Ghostty draws the text and handles the clipboard and font size. On Omarchy it is the default terminal (the desktop layer's [Fonts and default apps](https://prad.codes/os/envfiles/src/branch/main/docs/fonts-and-apps.md)).
 
 | | |
 | --- | --- |

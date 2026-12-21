@@ -33,7 +33,7 @@ The `$fish` list in `20-aliases.fish.tmpl` defines these, in the sections "Fish 
 | Alias | Command |
 | --- | --- |
 | `vim` | `nvim` |
-| `e.h` | `cd ~/.local/share/omarchy-desktop/dot_config/hypr && yazi` (desktop layer checkout) |
+| `e.h` | `cd ~/.local/share/envfiles/dot_config/hypr && yazi` (desktop layer checkout) |
 | `,,` | `cd ~/.local/share/chezmoi && yazi` |
 | `..` | `cd ..` |
 | `br`, `br.d`, `br.b`, `br.t` | `bun run`, `bun run dev`, `bun run build`, `bun run test` |

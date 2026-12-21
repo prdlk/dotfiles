@@ -2,7 +2,7 @@
 
 The executables in `~/.local/bin`, from `dot_local/bin/`. The `executable_` prefix sets the executable bit, so `dot_local/bin/executable_pj` becomes `~/.local/bin/pj`. fish, bash and zsh put `~/.local/bin` on `PATH`, so every shell runs the same script.
 
-The desktop layer has the desktop scripts (`cp-appid`, `free-router`, `kitty-day-save`, `omarchy-*`) and `chezmoi-desktop`. See [its Scripts page](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/scripts.md).
+The desktop layer has the desktop scripts (`cp-appid`, `free-router`, `kitty-day-save`, `omarchy-*`) and `chezmoi-desktop`. See [its Scripts page](https://prad.codes/os/envfiles/src/branch/main/docs/scripts.md).
 
 | Script | Language | Summary |
 | --- | --- | --- |
@@ -51,7 +51,7 @@ dotsync          # sync every repo, then update --apply
 dotsync --list   # print the repos
 ```
 
-**Repos:** the layer sources from `update --list`. Also their `git-repo` externals whose origin has the GitHub owner of prdlk/dotfiles or the Gitea org of env/omarchy-desktop. Third-party externals are skipped. Submodules sync first, deepest first.
+**Repos:** the layer sources from `update --list`. Also their `git-repo` externals whose origin has the GitHub owner of prdlk/dotfiles or the Gitea org of os/envfiles. Third-party externals are skipped. Submodules sync first, deepest first.
 
 **Per repo:**
 
@@ -378,7 +378,7 @@ update --apply   # apply every layer; no pull, no upgrade; then reload
 update --list    # "<command><TAB><source dir>" per layer
 ```
 
-1. Every chezmoi layer, in order: `chezmoi`, then each `~/.local/bin/chezmoi-*` wrapper. `chezmoi-umbriel` comes before `chezmoi-desktop`; others follow in name order. Each runs `update --init --refresh-externals` (without `--init` if the source has no `.chezmoi.*.tmpl`). `UPDATE_DEFER_TOPGRADE=1` stops [90-topgrade](chezmoi-scripts.md#90-topgrade).
+1. Every chezmoi layer, in order: `chezmoi`, then each `~/.local/bin/chezmoi-*` wrapper. Wrappers run in name order. Each runs `update --init --refresh-externals` (without `--init` if the source has no `.chezmoi.*.tmpl`). `UPDATE_DEFER_TOPGRADE=1` stops [90-topgrade](chezmoi-scripts.md#90-topgrade).
 2. topgrade through [`topgrade-run`](#topgrade-run), in the same terminal. `--force` exports `TOPGRADE_FORCE=1`. A run with failed steps makes the exit status 1.
 3. `tmux source-file ~/.config/tmux/tmux.conf` if a tmux server runs, and `pkill -USR2 -x ghostty`.
 

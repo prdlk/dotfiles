@@ -61,18 +61,18 @@ If `~/.local/share/chezmoi` already holds the repo, `install.sh` runs `chezmoi a
 2. Install `curl` in the container: `apt-get update && apt-get install -y curl`.
 3. Run `sh ~/.local/share/chezmoi/install.sh`. The script finds the checkout and applies it.
 
-## Add the Omarchy desktop layer
+## Add the desktop layer
 
 Do this only on Omarchy, after the dotfiles.
 
 1. Run the installer of the layer:
 
    ```sh
-   sh -c "$(curl -fsSL https://prad.codes/env/omarchy-desktop/raw/branch/main/install.sh)"
+   sh -c "$(curl -fsSL https://prad.codes/os/envfiles/raw/branch/main/install.sh)"
    ```
 
-   It installs chezmoi if it is missing, clones the layer to `~/.local/share/omarchy-desktop`, and applies it.
+   It installs chezmoi if it is missing, clones the layer to `~/.local/share/envfiles`, and applies it.
 
 2. Use `chezmoi-desktop` for that layer, as you use `chezmoi`: `chezmoi-desktop diff`, `chezmoi-desktop apply`.
 
-`update` includes the layer automatically. See [Layers](../explanation/layers.md) and the [desktop layer docs](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/README.md).
+`update` includes the layer automatically. See [Layers](../explanation/layers.md) and the [desktop layer docs](https://prad.codes/os/envfiles/src/branch/main/docs/README.md).

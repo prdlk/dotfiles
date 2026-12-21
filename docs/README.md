@@ -4,7 +4,7 @@ slug: index
 
 # dotfiles documentation
 
-prdlk's developer environment for Arch, macOS and Ubuntu, managed with [chezmoi](https://chezmoi.io): shells, editors, tmux and TUI tools. On [Omarchy](https://omarchy.org), a separate desktop layer ([env/omarchy-desktop](https://prad.codes/env/omarchy-desktop)) adds the desktop.
+prdlk's developer environment for Arch, macOS and Ubuntu, managed with [chezmoi](https://chezmoi.io): shells, editors, tmux and TUI tools. On [Omarchy](https://omarchy.org), a separate desktop layer ([os/envfiles](https://prad.codes/os/envfiles)) adds the desktop.
 
 ```sh
 sh -c "$(curl -fsSL https://dots.prd.lk/install.sh)"
@@ -60,4 +60,4 @@ The documentation has four parts. Select the part for your need.
 - [About the tmux design](explanation/tmux.md)
 - [About agent skills](explanation/agent-skills.md)
 
-The desktop layer has [its own documentation](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/README.md).
+The desktop layer has [its own documentation](https://prad.codes/os/envfiles/src/branch/main/docs/README.md).

@@ -37,7 +37,7 @@ atuin loads after fzf in every shell, so atuin keeps <kbd>ctrl-r</kbd>. While a 
 
 ## Keys that kitty takes
 
-Under kitty, `kitty.conf` maps <kbd>ctrl-g</kbd>, <kbd>ctrl-y</kbd> and <kbd>ctrl-h/j/k/l</kbd>. These keys do not get to the shell there. See the desktop layer's [kitty page](https://prad.codes/env/omarchy-desktop/src/branch/main/docs/kitty.md).
+Under kitty, `kitty.conf` maps <kbd>ctrl-g</kbd>, <kbd>ctrl-y</kbd> and <kbd>ctrl-h/j/k/l</kbd>. These keys do not get to the shell there. See the desktop layer's [kitty page](https://prad.codes/os/envfiles/src/branch/main/docs/kitty.md).
 
 ## Prompt marks
 

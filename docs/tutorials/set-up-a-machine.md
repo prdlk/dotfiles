@@ -85,5 +85,5 @@ We installed chezmoi, answered the init questions, and applied the dotfiles. The
 Next steps:
 
 - [Make a first change](make-a-first-change.md) to learn the edit cycle.
-- On Omarchy, [add the desktop layer](../how-to/install-variants.md#add-the-omarchy-desktop-layer).
+- On Omarchy, [add the desktop layer](../how-to/install-variants.md#add-the-desktop-layer).
 - Read [About init, apply and update](../explanation/updates.md) to understand the commands.

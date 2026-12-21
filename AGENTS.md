@@ -6,7 +6,7 @@ Location: `~/.local/share/chezmoi`, chezmoi's default source directory: one work
 
 `mode = "symlink"`: plain files in `$HOME` are symlinks into this repo, so editing `~/.config/foo/bar` edits `dot_config/foo/bar` directly. Templates (`*.tmpl`), `private_`, `executable_` targets are rendered copies — edit the source, then `chezmoi apply`.
 
-The Omarchy desktop layer (Hyprland, Waybar, uwsm, vicinae, fontconfig, mimeapps, systemd user units, `omarchy-*` scripts, `~/.config/omarchy`, the kitty terminal, desktop packages, and its `chezmoi-desktop` wrapper) is **not** here: it is the second chezmoi source [env/omarchy-desktop](https://prad.codes/env/omarchy-desktop) at `~/.local/share/omarchy-desktop`, installed by its own `install.sh` and applied with `chezmoi-desktop`. This repo stays shell-only, plus the Ghostty config (`dot_config/ghostty`, `ghostty-tmux`, `ghostty-ssh`), the tmux host on Linux and macOS: nothing here clones, applies or calls the desktop layer, so a desktop failure never breaks `chezmoi apply`. Anything that only makes sense on Omarchy/Hyprland goes there; read its AGENTS.md before editing it.
+The Omarchy desktop layer (Hyprland, Waybar, uwsm, vicinae, fontconfig, mimeapps, systemd user units, `omarchy-*` scripts, `~/.config/omarchy`, the kitty terminal, desktop packages, and its `chezmoi-desktop` wrapper) is **not** here: it is the second chezmoi source [os/envfiles](https://prad.codes/os/envfiles) at `~/.local/share/envfiles`, installed by its own `install.sh` and applied with `chezmoi-desktop`. This repo stays shell-only, plus the Ghostty config (`dot_config/ghostty`, `ghostty-tmux`, `ghostty-ssh`), the tmux host on Linux and macOS: nothing here clones, applies or calls the desktop layer, so a desktop failure never breaks `chezmoi apply`. Anything that only makes sense on Omarchy/Hyprland goes there; read its AGENTS.md before editing it.
 
 ## The three commands
 
@@ -78,7 +78,7 @@ A key left out means the tool is not installed on that OS. Verify names before c
 |`shared.mise`|`15-tools`: `mise use -g` for tools absent from the global config|every OS|
 |`shared.gh_extensions`|`20-gh-extensions` (fish script, so fish config is sourced)|every OS|
 
-CLIs that mise can install go in `shared.mise`, not a curl installer; `15-tools` curl-installs only rustup and, on Ubuntu, mise itself (`https://mise.run`). Desktop-only packages (Wayland utilities, GUI apps) belong in env/omarchy-desktop.
+CLIs that mise can install go in `shared.mise`, not a curl installer; `15-tools` curl-installs only rustup and, on Ubuntu, mise itself (`https://mise.run`). Desktop-only packages (Wayland utilities, GUI apps) belong in os/envfiles.
 
 ## Verify
 

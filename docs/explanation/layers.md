@@ -1,12 +1,11 @@
 # About the layers
 
-A machine can have up to three chezmoi sources. Each source is a layer with its own checkout, config and state.
+A machine can have up to two chezmoi sources. Each source is a layer with its own checkout, config and state.
 
 | Layer | Source | Command | Contents |
 | --- | --- | --- | --- |
 | Dotfiles (this repo) | `~/.local/share/chezmoi` | `chezmoi` | Shells, editors, tmux, TUI tools, the Ghostty config. Arch, macOS, Ubuntu. |
-| Umbriel | `~/.local/share/umbriel-desktop` | `chezmoi-umbriel` | The Umbriel desktop pieces |
-| Omarchy desktop | `~/.local/share/omarchy-desktop` ([env/omarchy-desktop](https://prad.codes/env/omarchy-desktop)) | `chezmoi-desktop` | Hyprland, Waybar, uwsm, vicinae, fontconfig, mimeapps, systemd user units, `omarchy-*` scripts, `~/.config/omarchy`, kitty, desktop packages (the Ghostty package on Arch), free-router |
+| Desktop | `~/.local/share/envfiles` ([os/envfiles](https://prad.codes/os/envfiles)) | `chezmoi-desktop` | The Umbriel session (compositor config, helpers, DMS greeter) and the Omarchy desktop: Hyprland, Waybar, uwsm, vicinae, fontconfig, mimeapps, systemd user units, `omarchy-*` scripts, `~/.config/omarchy`, kitty, desktop packages (the Ghostty package on Arch), free-router |
 
 ## Why the dotfiles layer is shell-only
 
@@ -18,7 +17,7 @@ The only Omarchy condition in this repo is small: on Omarchy, the desktop layer 
 
 ## How the layers meet
 
-Each wrapper `~/.local/bin/chezmoi-<name>` runs `exec chezmoi` with the source, config and state of its layer. The [`update`](../reference/scripts.md#update) script finds every wrapper. It updates the dotfiles first, then each wrapper (Umbriel before the Omarchy desktop, because a desktop apply uses the Umbriel checkout as it is). Then it starts topgrade once.
+Each wrapper `~/.local/bin/chezmoi-<name>` runs `exec chezmoi` with the source, config and state of its layer. The [`update`](../reference/scripts.md#update) script finds every wrapper. It updates the dotfiles first, then each wrapper. Then it starts topgrade once.
 
 The layers also share some resources:
 
@@ -28,4 +27,4 @@ The layers also share some resources:
 
 ## Install order
 
-Install the dotfiles first. Then, on Omarchy only, install the desktop layer with its own `install.sh`. That script also installs chezmoi if it is missing. See [Install variants](../how-to/install-variants.md#add-the-omarchy-desktop-layer).
+Install the dotfiles first. Then, on Omarchy only, install the desktop layer with its own `install.sh`. That script also installs chezmoi if it is missing. See [Install variants](../how-to/install-variants.md#add-the-desktop-layer).

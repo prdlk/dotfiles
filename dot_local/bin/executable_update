@@ -5,10 +5,8 @@
 #      --rebase, submodules too), re-render its config when the source has a
 #      config template, sync its git-repo externals, apply. The layers are the
 #      dotfiles (`chezmoi`), then every other chezmoi source with a wrapper in
-#      ~/.local/bin (`chezmoi-<name>`, own source, config and state): the
-#      Umbriel session layer (chezmoi-umbriel) before the Omarchy desktop layer
-#      (chezmoi-desktop), since every desktop apply applies the Umbriel
-#      checkout as it is, then any other in name order.
+#      ~/.local/bin (`chezmoi-<name>`, own source, config and state) in name
+#      order: on Omarchy the desktop layer (chezmoi-desktop, os/envfiles).
 #   2. topgrade, once every layer is applied (the dotfiles' `chezmoi update`
 #      would otherwise start it in the middle), in this terminal
 #      (topgrade-run): its sudo prompt and summary are right here.
@@ -29,7 +27,7 @@ set -u
 layers() {
     printf 'chezmoi\t%s\n' "$(chezmoi source-path)"
     seen=''
-    for path in "$HOME/.local/bin/chezmoi-umbriel" "$HOME/.local/bin/chezmoi-desktop" "$HOME"/.local/bin/chezmoi-*; do
+    for path in "$HOME"/.local/bin/chezmoi-*; do
         cmd=${path##*/}
         case " $seen " in *" $cmd "*) continue ;; esac
         seen="$seen $cmd"
