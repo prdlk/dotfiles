@@ -29,7 +29,7 @@ Ghostty is only a [tmux](tmux.md) client. tmux owns tabs (windows), splits (pane
 | `cursor-style` | `underline`, blinking |
 | `scrollback-limit` | `3023` (tmux keeps the real scrollback: `history-limit 50000`) |
 | `mouse-hide-while-typing` | `true` |
-| `copy-on-select` / `selection-clear-on-copy` | `false` / `true` |
+| `copy-on-select` / `selection-clear-on-copy` | `primary` (Linux: a selection goes to the primary selection, which a middle-click pastes in any app; no effect on macOS) / `true` |
 | `confirm-close-surface` | `false` |
 | `link-url` / `link-previews` | `true` / `true`. Under tmux (`mouse on`) tmux receives the click, so open links with `ctrl+shift+click`; tmux opens OSC 8 links on a plain `ctrl+click` |
 | `app-notifications` | `no-clipboard-copy,no-config-reload` |

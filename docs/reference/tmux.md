@@ -68,6 +68,8 @@ No key binds `M-[`, because it breaks the terminal queries of yazi.
 | `prefix P` / `prefix N`, `M-Up` / `M-Down` | Previous / next session |
 | `S-Enter` | Sends `ESC[13;2u` without change, so agents get a newline |
 | `C-MouseDown1Pane` | Opens the OSC 8 hyperlink under the mouse with `xdg-open` |
+| `MouseDown2Pane` | With wl-clipboard (Wayland): pastes the desktop's primary selection, what was last highlighted in any app (bracketed paste). A pane whose program takes the mouse, or in copy mode, gets the click. Without wl-clipboard: tmux's default, the newest tmux buffer |
+| Mouse drag, double/triple-click | Copy to a tmux buffer and the clipboard (OSC 52); with wl-clipboard also to the primary selection (`copy-command 'wl-copy --primary'`), so a middle-click pastes it in any app |
 | Copy mode `v` / `y` | Begin selection / copy and exit |
 | `prefix C-s` / `prefix C-r` | resurrect save / restore |
 | `prefix I` / `prefix U` | tpm install / update plugins |
