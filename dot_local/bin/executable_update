@@ -26,11 +26,8 @@ set -u
 
 layers() {
     printf 'chezmoi\t%s\n' "$(chezmoi source-path)"
-    seen=''
     for path in "$HOME"/.local/bin/chezmoi-*; do
         cmd=${path##*/}
-        case " $seen " in *" $cmd "*) continue ;; esac
-        seen="$seen $cmd"
         # A wrapper runs chezmoi on a source of its own; skip anything else.
         [ -x "$path" ] && grep -q 'exec chezmoi' "$path" 2>/dev/null || continue
         dir=$("$path" source-path 2>/dev/null) || continue

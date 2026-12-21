@@ -2,7 +2,7 @@
 # dotsync: sync every config repo of this machine with its remote, then apply.
 #
 # Repos: the chezmoi sources `update --list` prints (the dotfiles and, where
-# installed, the Umbriel and Omarchy desktop layers) and the git-repo
+# installed, the desktop layer os/envfiles) and the git-repo
 # externals of each whose origin lives next to one of those sources (same
 # GitHub owner / Gitea org), so third-party externals (tpm, agent-root, ...)
 # are only pulled by chezmoi, never pushed. Submodules of a repo are synced
