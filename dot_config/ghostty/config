@@ -41,7 +41,9 @@ scrollback-limit = 3023
 
 # Terminal features
 mouse-hide-while-typing = true
-copy-on-select = false
+# Selections (shift+drag under tmux's `mouse on`) go to the primary selection,
+# so a middle-click pastes them in any app; no effect on macOS.
+copy-on-select = primary
 # Pairs with performable:ctrl+c below: once a selection is copied it is gone,
 # so the next ctrl+c is SIGINT again rather than another copy.
 selection-clear-on-copy = true
