@@ -103,7 +103,7 @@ Source: `dot_config/fish/conf.d/encrypted_private_secrets.fish.age`. chezmoi wri
 Interactive shells only, in this order:
 
 1. `set -g fish_key_bindings fish_vi_key_bindings`.
-2. Starship with transient prompt: `starship_transient_prompt_func` (`starship module character`) and `starship_transient_rprompt_func` (`starship module time`). Then `starship init fish --print-full-init` through the init cache, and `enable_transience`.
+2. Starship with transient prompt: `starship_transient_prompt_func` (`starship module character`) and `starship_transient_rprompt_func` (`starship module time`). With `SSH_CONNECTION` set, `STARSHIP_CONFIG` points at `~/.config/starship-ssh.toml` ([Starship](starship.md#shell-integration)). Then `starship init fish --print-full-init` through the init cache, and `enable_transience`.
 3. With `FISH_BOTTOM_PROMPT=1`, `printf '\e[%d;1H' $LINES` moves the cursor to the last row.
 4. `_atuin_uuid` sets `ATUIN_SESSION`, then `atuin init fish` through the init cache.
 5. `bind "?" _atuin_ai_question_mark` (default mode, which is vi normal mode).

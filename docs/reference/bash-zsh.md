@@ -23,7 +23,7 @@ Interactive shells only. In order:
 3. Android SDK: `ANDROID_HOME`, `ANDROID_SDK_ROOT` = `~/.local/share/android-sdk`, its tool directories first on `PATH`. `JAVA_HOME` = JDK 17 if installed. `PI_BASH_NO_CI=1`. `GITHUB_TOKEN` from `gh auth token` if not set. The variables in `~/.config/free-router/env` if that file exists.
 4. Sources `~/.config/shell/aliases.sh`.
 5. Sources every `~/.config/bash/functions/*.bash`.
-6. `eval "$(starship init bash)"` if starship exists.
+6. `eval "$(starship init bash)"` if starship exists, after pointing `STARSHIP_CONFIG` at `~/.config/starship-ssh.toml` when `SSH_CONNECTION` is set ([Starship](starship.md#shell-integration)).
 7. `FZF_CTRL_T_OPTS` and `FZF_ALT_C_OPTS` (as in [fish](fish.md#10-envfish)), `eval "$(fzf --bash)"`, then sources `keybinds.bash`.
 8. Sources `~/.atuin/bin/env` (puts `~/.atuin/bin` on `PATH`) if it exists, then `eval "$(atuin init bash)"` if atuin exists.
 
@@ -34,7 +34,7 @@ Interactive shells only. In order:
 3. The PATH, Go, Android, `GITHUB_TOKEN` and free-router blocks of `.bashrc`.
 4. Sources `~/.config/shell/aliases.sh`, every `~/.config/zsh/functions/*.zsh`, and `keybinds.zsh`.
 5. `eval "$(suv init zsh)"` if suvadu exists.
-6. Starship: `eval "$(starship init zsh)"`, `ZLE_RPROMPT_INDENT=0`, and a transient prompt. A `line-finish` hook changes `PROMPT`/`RPROMPT` to the `transient` and `transient_right` starship profiles; a `precmd` hook restores them.
+6. Starship: `STARSHIP_CONFIG=~/.config/starship-ssh.toml` when `SSH_CONNECTION` is set, `eval "$(starship init zsh)"`, `ZLE_RPROMPT_INDENT=0`, and a transient prompt. A `line-finish` hook changes `PROMPT`/`RPROMPT` to the `transient` and `transient_right` starship profiles; a `precmd` hook restores them.
 7. Window title (`precmd`): `%~`, with the first 10 characters of the hostname over SSH. In tmux it also sets the window name (`ESC k`).
 8. fzf options as in bash, then `source <(fzf --zsh)`.
 9. The first `zsh-syntax-highlighting.zsh` in `/usr/share/zsh/plugins/zsh-syntax-highlighting/`, `/usr/share/zsh-syntax-highlighting/` or `$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/`.
