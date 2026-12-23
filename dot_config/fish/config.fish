@@ -25,6 +25,8 @@ function starship_transient_rprompt_func
     starship module time
 end
 
+# Over ssh the prompt takes this host's accent (~/.config/starship-ssh.toml).
+set -q SSH_CONNECTION; and set -gx STARSHIP_CONFIG ~/.config/starship-ssh.toml
 _cached_source -- starship init fish --print-full-init
 enable_transience
 

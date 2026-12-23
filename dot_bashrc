@@ -71,7 +71,8 @@ if [ -d "$HOME/.config/bash/functions" ]; then
     unset _f
 fi
 
-# Prompt — starship, consistent with fish
+# Prompt — starship, consistent with fish; over ssh in this host's accent
+[ -n "${SSH_CONNECTION:-}" ] && export STARSHIP_CONFIG="$HOME/.config/starship-ssh.toml"
 command -v starship >/dev/null 2>&1 && eval "$(starship init bash)"
 
 # fzf: ctrl-t (files) and alt-c (cd) widgets with previews; its ctrl-r is
