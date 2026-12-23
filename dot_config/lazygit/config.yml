@@ -468,18 +468,7 @@ customCommands:
   # messages with AI; --auto takes every proposal without asking, so it runs
   # in the background with its output in the command log. A and C below run
   # it interactively.
-  - key: "c"
-    description: "Commit with AI, no prompts (gh commit --auto)"
-    context: "files"
-    command: "gh commit --auto"
-    loadingText: "Committing with gh commit"
-    output: log
   - key: "A"
-    description: "Smart commit with AI"
-    context: "files"
-    command: "gh commit --auto"
-    output: log
-  - key: "C"
     description: "Smart commit with AI"
     context: "files"
     command: "gh commit --auto"
