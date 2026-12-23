@@ -11,6 +11,13 @@
 # server this attach starts reads it from TMUX_HOST_ACCENT (host-accent
 # --tmux in tmux.conf), and every attach sets it on a running one.
 #
+# Run straight in a Ghostty window (TERM=xterm-ghostty), HOST needs Ghostty's
+# terminfo, else its tmux stops with "missing or unsuitable terminal:
+# xterm-ghostty" (macOS ships without it). A host lacking it gets this
+# machine's entry compiled into its ~/.terminfo; where that fails, the session
+# runs as xterm-256color. Not `ghostty +ssh`: it appends its install script to
+# the remote command, so with one (tmux here) the install never runs.
+#
 # Usage: ssh-tmux HOST [SESSION]
 set -eu
 
@@ -18,6 +25,14 @@ set -eu
 read -r accent plate _ <<EOF
 $("$(dirname "$0")/host-accent" "$1")
 EOF
+if [ "${TERM:-}" = xterm-ghostty ] && ! ssh "$1" 'infocmp xterm-ghostty >/dev/null 2>&1'; then
+    if entry=$(infocmp -x xterm-ghostty 2>/dev/null); then
+        printf '%s\n' "$entry" | ssh "$1" 'mkdir -p ~/.terminfo && tic -x - 2>/dev/null' ||
+            TERM=xterm-256color
+    else
+        TERM=xterm-256color
+    fi
+fi
 exec ssh -t "$1" env "LANG=${LANG:-C.UTF-8}" "'TMUX_HOST_ACCENT=$accent $plate'" \
     tmux new-session -A -s "${2:-main}" \
     '\;' set -g @tab-active-fg "'$accent'" '\;' set -g @tab-active-bg "'$plate'"

@@ -306,7 +306,7 @@ Skills that other packages install (on Omarchy: `omarchy`, `omarchy-app`, `diagn
 
 ## ssh-tmux
 
-`ssh-tmux HOST [SESSION]` (default `main`) runs `ssh -t HOST env LANG=$LANG TMUX_HOST_ACCENT=... tmux new-session -A -s SESSION`, then sets `@tab-active-fg` and `@tab-active-bg` to the [`host-accent`](#host-accent) of HOST. Ghostty ssh windows run it. **Needs:** `ssh`; tmux on the host.
+`ssh-tmux HOST [SESSION]` (default `main`) runs `ssh -t HOST env LANG=$LANG TMUX_HOST_ACCENT=... tmux new-session -A -s SESSION`, then sets `@tab-active-fg` and `@tab-active-bg` to the [`host-accent`](#host-accent) of HOST. Ghostty ssh windows run it. With `TERM=xterm-ghostty` (straight in a Ghostty window, as those are) it first checks HOST for the `xterm-ghostty` terminfo, which macOS lacks (tmux there stops with "missing or unsuitable terminal"); if missing, it pipes `infocmp -x xterm-ghostty` to `tic -x -` on HOST (into `~/.terminfo`), and where that fails it connects with `TERM=xterm-256color`. Not `ghostty +ssh`: it appends its install script to the remote command, so with one the install never runs. **Needs:** `ssh`, `infocmp`; tmux and `tic` on the host.
 
 ## tagger
 
