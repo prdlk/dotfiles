@@ -21,6 +21,10 @@ Edit the config with `chezmoi edit ~/.ssh/config`. The repo does not manage `kno
 | `IdentityFile` / `IdentitiesOnly` | `~/.ssh/id_ed25519` / `yes` | One key only |
 | `ControlMaster` / `ControlPath` / `ControlPersist` | `auto` / `~/.ssh/cm-%C` / `10m` | One shared connection, kept 10 minutes |
 
+### Host david
+
+The Mac on the tailnet (macOS), by its Tailscale IPv4 address (`tailscale ip -4` on david), with the same options as goliath: `HostKeyAlias david`, `User prad`, the key with `IdentitiesOnly`, and the shared connection.
+
 ### Hostinger VPSs
 
 `root` over the public IPv4, with the key, `IdentitiesOnly` and the shared connection of goliath. Each server has tmux.
