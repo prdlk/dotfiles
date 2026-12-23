@@ -477,13 +477,13 @@ customCommands:
   - key: "A"
     description: "Smart commit with AI"
     context: "files"
-    command: "gh commit"
-    output: terminal
+    command: "gh commit --auto"
+    output: log
   - key: "C"
     description: "Smart commit with AI"
     context: "files"
-    command: "gh commit"
-    output: terminal
+    command: "gh commit --auto"
+    output: log
   - key: "o"
     description: "start ai pull request"
     command: "gh pr create --fill -w"
