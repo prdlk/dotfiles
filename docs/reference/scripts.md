@@ -172,6 +172,7 @@ host-accent --tmux   # in tmux.conf: tab accent when tmux starts over ssh
 | Host | Accent |
 | --- | --- |
 | goliath | orange |
+| david | deep blue (`#5e7bff`, apart from the local blue `#5ea1ff`) |
 | prad-codes (srv748236) | cyan |
 | rsshub (srv933705) | green |
 | srv669808 | yellow |

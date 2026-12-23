@@ -11,6 +11,8 @@ email: prad@nuka.la
 # (.chezmoitemplates/host-accent); blue (#5ea1ff) stays the local accent.
 hosts:
   goliath: "#ffbd5e"
+  # A deeper blue than the local accent, so a david window still stands apart.
+  david: "#5e7bff"
   prad-codes: "#5ef1ff"
   srv748236: "#5ef1ff"
   rsshub: "#5eff6c"

@@ -23,7 +23,7 @@ Edit the config with `chezmoi edit ~/.ssh/config`. The repo does not manage `kno
 
 ### Host david
 
-The Mac on the tailnet (macOS), by its Tailscale IPv4 address (`tailscale ip -4` on david), with the same options as goliath: `HostKeyAlias david`, `User prad`, the key with `IdentitiesOnly`, and the shared connection.
+The Mac on the tailnet (macOS), by its Tailscale IPv4 address (`tailscale ip -4` on david), with the same options as goliath: `HostKeyAlias david`, `User prad`, the key with `IdentitiesOnly`, and the shared connection. Its [`host-accent`](scripts.md#host-accent) is a deep blue.
 
 ### Hostinger VPSs
 
