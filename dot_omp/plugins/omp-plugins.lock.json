@@ -24,11 +24,6 @@
       "version": "1.0.0",
       "enabledFeatures": null,
       "enabled": true
-    },
-    "@ollama/pi-web-search": {
-      "version": "0.0.5",
-      "enabledFeatures": null,
-      "enabled": true
     }
   },
   "settings": {}
