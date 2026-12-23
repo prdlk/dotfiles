@@ -1,0 +1,12 @@
+{{- /* .color ("#rrggbb") mixed .percent% into cyberdream's background
+#16181a, as "#rrggbb": the same arithmetic as mix() in ~/.local/bin/host-accent,
+so host-mix 20 is a host's plate and host-mix 14 its glass.
+Usage: {{ includeTemplate "host-mix" (dict "color" "#5e7bff" "percent" 20) }} */ -}}
+{{- $color := trimPrefix "#" .color -}}
+{{- $p := int .percent -}}
+{{- $out := "#" -}}
+{{- range $i, $bg := list 22 24 26 -}}
+{{-   $a := int64 (printf "0x%s" (substr (int (mul $i 2)) (int (add (mul $i 2) 2)) $color)) -}}
+{{-   $out = printf "%s%02x" $out (div (add (mul $a $p) (mul $bg (sub 100 $p)) 50) 100) -}}
+{{- end -}}
+{{- $out -}}

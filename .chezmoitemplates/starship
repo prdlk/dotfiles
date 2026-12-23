@@ -1,0 +1,146 @@
+{{- /* Body of both starship configs: ~/.config/starship.toml (.ssh false)
+and ~/.config/starship-ssh.toml (.ssh true), which the shells select when
+$SSH_CONNECTION is set.
+Usage: {{ includeTemplate "starship" (dict "ssh" BOOL "chezmoi" .chezmoi "hosts" .hosts) }} */ -}}
+{{- $accent := includeTemplate "host-accent" (dict "host" .chezmoi.hostname "hosts" .hosts) -}}
+{{- /* seg/segText: the os + user@host segment. plate/plateText: the git
+segment. Local: ANSI names, so the terminal theme sets them; black is the
+theme's background in every Omarchy theme and in cyberdream. */ -}}
+{{- $c := dict "seg" "blue" "segText" "black" "plate" "bright-black" "plateText" "blue" "dir" "blue" "char" "purple" "vim" "green" "duration" "yellow" "muted" "bright-black" -}}
+{{- if .ssh -}}
+{{-   $muted := includeTemplate "host-mix" (dict "color" $accent "percent" 60) -}}
+{{-   $c = dict "seg" $accent "segText" "#16181a" "plate" (includeTemplate "host-mix" (dict "color" $accent "percent" 20)) "plateText" $accent "dir" $accent "char" $accent "vim" $muted "duration" $muted "muted" $muted -}}
+{{- end -}}
+{{- $release := dict -}}
+{{- if hasKey .chezmoi "osRelease" }}{{ $release = .chezmoi.osRelease }}{{ end -}}
+{{- $archLike := has "arch" (splitList " " (printf "%s %s" (get $release "id") (get $release "idLike"))) -}}
+"$schema" = 'https://starship.rs/config-schema.json'
+# Rendered from .chezmoitemplates/starship for {{ .chezmoi.hostname }}{{ if .ssh }}, over ssh{{ end }}; edit that.
+{{- if .ssh }}
+#
+# Over ssh ($SSH_CONNECTION set, so the shells point STARSHIP_CONFIG here) the
+# prompt takes {{ .chezmoi.hostname }}'s accent {{ $accent }}: the colour of its Ghostty ssh window
+# and remote tmux tabs (`hosts` in .chezmoidata/user.yaml, host-accent). The
+# git segment sits on its plate (the accent mixed 20% into #16181a), the
+# muted text on the accent mixed 60%.
+{{- else }}
+#
+# No palette: every style is an ANSI name (blue, purple, bright-black, ...),
+# so the prompt takes the terminal's 16 colours. On Omarchy those come from the
+# active theme's colors.toml (Ghostty includes the generated ghostty.conf, tmux
+# panes get the OSC palette), so a theme switch recolours the prompt with no
+# edit. starship-ssh.toml is the same prompt in this host's accent.
+{{- end }}
+#
+# The os, user@host and git segments are powerline, after starship's
+# catppuccin-powerline preset; prev_bg closes whichever segment came last.
+
+format = """
+[](fg:{{ $c.seg }})\
+$os\
+$username\
+$hostname\
+[ ](bg:prev_bg)\
+$git_branch\
+$git_state\
+$git_status\
+[ ](fg:prev_bg)\
+$directory\
+$cmd_duration\
+$python\
+$character"""
+
+add_newline = true
+
+right_format = """$time"""
+
+# zsh transient prompt (~/.zshrc). `starship prompt --profile` emits
+# zsh-escaped output; `starship module` doesn't, which breaks RPROMPT width.
+[profiles]
+transient = "$character"
+transient_right = "$time"
+
+[os]
+disabled = false
+format = "[$symbol]($style)"
+style = "bg:{{ $c.seg }} fg:{{ $c.segText }}"
+
+[os.symbols]
+Windows = ""
+Ubuntu = "󰕈"
+SUSE = ""
+Raspbian = "󰐿"
+Mint = "󰣭"
+Macos = "󰀵"
+Manjaro = ""
+{{- if $archLike }}
+# os_info reports Omarchy and other Arch derivatives as plain Linux.
+Linux = "󰣇"
+{{- else }}
+Linux = "󰌽"
+{{- end }}
+Gentoo = "󰣨"
+Fedora = "󰣛"
+Alpine = ""
+Amazon = ""
+Android = ""
+AOSC = ""
+Arch = "󰣇"
+Artix = "󰣇"
+CachyOS = ""
+CentOS = ""
+Debian = "󰣚"
+Redhat = "󱄛"
+RedHatEnterprise = "󱄛"
+Void = ""
+
+[username]
+{{- if .ssh }}
+show_always = true
+{{- end }}
+format = "[ $user]($style)"
+style_user = "bg:{{ $c.seg }} fg:{{ $c.segText }}"
+style_root = "bold bg:{{ $c.seg }} fg:{{ $c.segText }}"
+
+[hostname]
+{{- if .ssh }}
+ssh_only = false
+format = "[@$hostname]($style)"
+style = "bg:{{ $c.seg }} fg:{{ $c.segText }}"
+{{- else }}
+disabled = true
+{{- end }}
+
+[git_branch]
+symbol = ""
+format = "[](fg:prev_bg bg:{{ $c.plate }})[ $symbol $branch ](fg:{{ $c.plateText }} bg:{{ $c.plate }})"
+
+[git_state]
+format = '[\($state( $progress_current/$progress_total)\) ](fg:{{ $c.plateText }} bg:{{ $c.plate }})'
+
+[git_status]
+format = "[($all_status$ahead_behind )](fg:{{ $c.plateText }} bg:{{ $c.plate }})"
+
+[directory]
+style = "{{ $c.dir }}"
+
+[character]
+success_symbol = "[❯]({{ $c.char }})"
+error_symbol = "[❯](red)"
+vimcmd_symbol = "[❮]({{ $c.vim }})"
+
+[cmd_duration]
+format = "[$duration]($style) "
+style = "{{ $c.duration }}"
+
+[python]
+format = "[$virtualenv]($style) "
+style = "{{ $c.muted }}"
+detect_extensions = []
+detect_files = []
+
+[time]
+disabled = false
+format = '[$time]($style)'
+time_format = '%-I:%M %p'
+style = "{{ $c.muted }}"
