@@ -5,9 +5,9 @@ email: prad@nuka.la
 
 # Host accents: short hostname (up to the first dot) → colour. A host's accent
 # marks everything that runs on it from elsewhere: its Ghostty ssh window and
-# remote tmux tabs (~/.local/bin/host-accent) and starship's user@host
-# segment. List a host under its ssh alias and its own hostname when they
-# differ. Any other host is hashed onto cyberdream's accents
+# remote tmux tabs (~/.local/bin/host-accent) and its starship prompt over
+# ssh (starship-ssh.toml). List a host under its ssh alias and its own
+# hostname when they differ. Any other host is hashed onto cyberdream's accents
 # (.chezmoitemplates/host-accent); blue (#5ea1ff) stays the local accent.
 hosts:
   goliath: "#ffbd5e"
