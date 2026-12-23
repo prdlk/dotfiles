@@ -472,7 +472,7 @@ customCommands:
     description: "Smart commit with AI"
     context: "files"
     command: "gh commit --auto"
-    output: log
+    output: terminal
   - key: "o"
     description: "start ai pull request"
     command: "gh pr create --fill -w"
