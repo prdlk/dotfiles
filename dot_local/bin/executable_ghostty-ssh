@@ -39,4 +39,8 @@ EOF
 if [ "$(uname -s)" = Darwin ]; then
     exec open -na Ghostty --args --config-file="$conf"
 fi
+# A running instance for this host (same app id) takes the new window but
+# keeps the config it started with; SIGUSR2 reloads it, CLI --config-file
+# included, so a changed accent reaches the new window and the open ones.
+pkill -USR2 -xf "ghostty --config-file=$conf" || true
 exec ghostty --config-file="$conf"
