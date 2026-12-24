@@ -23,7 +23,7 @@ Edit the config with `chezmoi edit ~/.ssh/config`. The repo does not manage `kno
 
 ### Host david
 
-The Mac on the tailnet (macOS), by its Tailscale IPv4 address (`tailscale ip -4` on david), with the same options as goliath: `HostKeyAlias david`, `User prad`, the key with `IdentitiesOnly`, and the shared connection. Its [`host-accent`](scripts.md#host-accent) is a deep blue.
+The Mac on the tailnet (macOS), by its Tailscale IPv4 address (`tailscale ip -4` on david), with the same options as goliath: `HostKeyAlias david`, `User prad`, the key with `IdentitiesOnly`, and the shared connection. Its [`host-accent`](scripts.md#host-accent) is aquamarine.
 
 ### Hostinger VPSs
 
@@ -43,7 +43,7 @@ The Mac on the tailnet (macOS), by its Tailscale IPv4 address (`tailscale ip -4`
 
 ### ssh windows
 
-On Omarchy, `SUPER + SHIFT + G` (desktop layer) runs [`ghostty-ssh goliath`](scripts.md#ghostty-ssh): a Ghostty window that runs [`ssh-tmux goliath main`](scripts.md#ssh-tmux). `ghostty-ssh HOST [SESSION]` works for every host. The window glass and the remote tmux tabs use the [`host-accent`](scripts.md#host-accent) of the host.
+On Omarchy, `SUPER + SHIFT + G` (desktop layer) runs [`ghostty-ssh goliath`](scripts.md#ghostty-ssh): a Ghostty window that runs [`ssh-tmux goliath main`](scripts.md#ssh-tmux). `SUPER + SHIFT + D` does the same for david. `ghostty-ssh HOST [SESSION]` works for every host. The window glass and the remote tmux tabs use the [`host-accent`](scripts.md#host-accent) of the host.
 
 ## GPG
 

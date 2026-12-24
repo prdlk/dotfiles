@@ -104,7 +104,7 @@ Makes a private repo and clones it with ghq: on prad.codes with `gt repo create 
 ghostty-ssh HOST [SESSION]   # SESSION defaults to main
 ```
 
-Writes `~/.cache/ghostty-ssh/<host>.conf` (`command` [`ssh-tmux`](#ssh-tmux) `HOST SESSION`, `title` HOST, `background` the host's glass from [`host-accent`](#host-accent), `class` `com.mitchellh.ghostty.ssh_<host>`) and runs `ghostty --config-file=` it; on macOS `open -na Ghostty --args --config-file=…`. The per-host app id gives each host its own Ghostty instance, so running it again opens another window. **Started by:** the Sessions palette ([`tmux-sessions`](#tmux-sessions) for an ssh host); on Omarchy, `SUPER + SHIFT + G` (`ghostty-ssh goliath`). See [Ghostty](ghostty.md#ssh-windows). **Needs:** `ghostty`, `ssh`, `ssh-tmux` and `host-accent` next to it in `~/.local/bin`.
+Writes `~/.cache/ghostty-ssh/<host>.conf` (`command` [`ssh-tmux`](#ssh-tmux) `HOST SESSION`, `title` HOST, `background` the host's glass from [`host-accent`](#host-accent), `class` `com.mitchellh.ghostty.ssh_<host>`) and runs `ghostty --config-file=` it; on macOS `open -na Ghostty --args --config-file=…`. The per-host app id gives each host its own Ghostty instance, so running it again opens another window. **Started by:** the Sessions palette ([`tmux-sessions`](#tmux-sessions) for an ssh host); on Omarchy, `SUPER + SHIFT + G` (`ghostty-ssh goliath`) and `SUPER + SHIFT + D` (`ghostty-ssh david`). See [Ghostty](ghostty.md#ssh-windows). **Needs:** `ghostty`, `ssh`, `ssh-tmux` and `host-accent` next to it in `~/.local/bin`.
 
 ## ghostty-tmux
 
@@ -172,7 +172,7 @@ host-accent --tmux   # in tmux.conf: tab accent when tmux starts over ssh
 | Host | Accent |
 | --- | --- |
 | goliath | orange |
-| david | deep blue (`#5e7bff`, apart from the local blue `#5ea1ff`) |
+| david | aquamarine (`#17c2ff`, between the local blue `#5ea1ff` and cyan) |
 | prad-codes (srv748236) | cyan |
 | rsshub (srv933705) | green |
 | srv669808 | yellow |

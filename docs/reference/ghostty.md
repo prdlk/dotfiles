@@ -54,7 +54,7 @@ Closing a window only detaches its session; the shells keep running in the tmux 
 
 ## ssh windows
 
-[`ghostty-ssh HOST [SESSION]`](scripts.md#ghostty-ssh) opens a Ghostty window on another machine. On Omarchy, `SUPER + SHIFT + G` (the desktop layer's Hyprland bind) runs `ghostty-ssh goliath`; the Sessions palette runs it for an ssh host. It writes `~/.cache/ghostty-ssh/<host>.conf` (rewritten on every launch) and runs `ghostty --config-file=` that file (`open -na Ghostty --args …` on macOS). Ghostty reads `config` first and the generated file after it, so the window has the same font, opacity and keys, and only these differ:
+[`ghostty-ssh HOST [SESSION]`](scripts.md#ghostty-ssh) opens a Ghostty window on another machine. On Omarchy, `SUPER + SHIFT + G` / `SUPER + SHIFT + D` (the desktop layer's Hyprland binds) run `ghostty-ssh goliath` / `ghostty-ssh david`; the Sessions palette runs it for an ssh host. It writes `~/.cache/ghostty-ssh/<host>.conf` (rewritten on every launch) and runs `ghostty --config-file=` that file (`open -na Ghostty --args …` on macOS). Ghostty reads `config` first and the generated file after it, so the window has the same font, opacity and keys, and only these differ:
 
 | Option | Value |
 | --- | --- |
