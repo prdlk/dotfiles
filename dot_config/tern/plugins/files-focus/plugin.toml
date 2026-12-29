@@ -1,0 +1,7 @@
+schema = 1
+id = "files-focus"
+name = "Files focus"
+version = "1.0.0"
+description = "A file opened from the Files pane takes the keyboard: its file block is focused, not the tree."
+icon = "file-text"
+window = "window.luau"
