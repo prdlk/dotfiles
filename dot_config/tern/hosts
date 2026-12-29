@@ -1,0 +1,4 @@
+# Remote hosts Tern connects to: [user@]host[:port] or [user@]<endpoint id>, one per line,
+# optionally followed by a tab and the name Tern shows for it.
+prad@100.115.218.84	goliath
+prad@100.96.24.17	david

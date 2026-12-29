@@ -1,0 +1,86 @@
+{
+  "theme": "Dark",
+  "theme_dark": "monochrome",
+  "color_adjustments": {
+    "brightness": 16,
+    "luminance": 22,
+    "warmth": 22
+  },
+  "cursor": {
+    "shape": "underline"
+  },
+  "link_click": "Command",
+  "link_target": "Browser",
+  "confirm_close": "never",
+  "font_size": 16,
+  "font_family": "OpenMono Condensed Light",
+  "font_family_bold": "OpenMono Condensed SemiBold",
+  "font_family_bold_italic": "OpenMono Condensed SemiBold",
+  "adjust_cell_height": "15%",
+  "padding_x": 8,
+  "padding_y": 6,
+  "live_output": "pulse:alsa_output.usb-Apple_Inc._Studio_Display_00008030-0010488926D8802E-02.analog-stereo",
+  "widget_look": "divided",
+  "material": "Glass",
+  "opacity": 85,
+  "surface_chat": "Spine",
+  "scrollback_lines": 50000,
+  "prompt_style": "starship",
+  "files": {
+    "auto_save": "on_focus_change",
+    "format_on_save": true,
+    "edit_predictions": true,
+    "vim_mode": true
+  },
+  "git": {
+    "external_editor": "nvim"
+  },
+  "agents": {
+    "summon_needs_attention": true,
+    "sound_in_front": true
+  },
+  "keybinds": {
+    "cmd+enter": "switch_session",
+    "cmd+n": "new_window",
+    "cmd+shift+enter": "new_window",
+    "ctrl+0": "reset_font_size",
+    "ctrl+=": "increase_font_size",
+    "ctrl+backspace": "mission_control",
+    "ctrl+minus": "decrease_font_size",
+    "ctrl+page_down": "next_tab",
+    "ctrl+page_up": "previous_tab",
+    "ctrl+plus": "increase_font_size",
+    "ctrl+shift+.": "reload_config",
+    "ctrl+shift+/": "show_commands",
+    "ctrl+shift+a": "show_running",
+    "ctrl+shift+backspace": "mission_control",
+    "ctrl+shift+e": "open_file",
+    "ctrl+shift+enter": "zoom",
+    "ctrl+shift+f": "files",
+    "ctrl+shift+g": "new_git_block",
+    "ctrl+shift+h": "previous_tab",
+    "ctrl+shift+j": "split_down",
+    "ctrl+shift+k": "next_tab",
+    "ctrl+shift+l": "split_right",
+    "ctrl+shift+n": "new_session",
+    "ctrl+shift+o": "switch_session",
+    "ctrl+shift+page_up": "find",
+    "ctrl+shift+q": "unbind",
+    "ctrl+shift+r": "rename_tab",
+    "ctrl+shift+s": "toggle_sidebar",
+    "ctrl+shift+tab": [
+      "browser.previous_tab",
+      "previous_tab"
+    ],
+    "ctrl+shift+w": "close_tab",
+    "ctrl+shift+x": "close_pane",
+    "ctrl+shift+z": "zoom",
+    "ctrl+space": "palette",
+    "ctrl+tab": [
+      "browser.next_tab",
+      "next_tab"
+    ],
+    "ctrl+v": "paste"
+  },
+  "keymap": "ghostty"
+}
