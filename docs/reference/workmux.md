@@ -7,7 +7,6 @@ The workmux global config: one git worktree and one tmux session per agent.
 | Source | `dot_config/workmux/config.yaml` |
 | Target | `~/.config/workmux/config.yaml` (symlink) |
 | Package | `workmux` in `packages.shared.mise` |
-| Status | omp extension `~/.omp/agent/extensions/workmux-status.ts` (from `dot_omp`, see [omp](omp.md)) |
 | Controls | [Workmux palette](scripts.md#workmux-palette) (`prefix w`), dashboard (`prefix S`), sidebar (`prefix W`) |
 
 ## config.yaml
@@ -30,4 +29,4 @@ A `.workmux.yaml` in a repo overrides these keys.
 
 ## Agent status
 
-The omp extension reports `working`, `waiting` and `done`. workmux writes the icon to the window option `@workmux_status`. Waiting and done clear when the window gets focus.
+No omp extension reports status to workmux, so `@workmux_status` stays empty for omp agents. An agent that reports `working`, `waiting` or `done` (`workmux set-window-status`) gets the icon in that window option; waiting and done clear when the window gets focus.

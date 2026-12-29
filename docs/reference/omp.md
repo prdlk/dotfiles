@@ -23,13 +23,13 @@ Every file is a plain file, so each target is a symlink into the repo. omp write
 | File in `~/.omp/agent/` | Content |
 | --- | --- |
 | `AGENTS.md`, `RULES.md` | The global agent instructions and rules |
-| `config.yml` | Settings. Theme: `omarchy` (dark and light). |
+| `config.yml` | Settings. Theme: `omarchy` (dark and light). The prompt has no autocomplete: `spelling.autocomplete: off` (word completion), `composer.predictions: false` (next-message ghost text), `emojiAutocomplete: false`. |
 | `models.yml` | Custom providers (`ollama`) |
 | `keybindings.yml` | omp key bindings |
 | `mcp.json` | MCP servers: `context7`, `github`, `obscura`, `tmux`, `atuin` (`atuin mcp`), `fff` (`fff-mcp`) |
 | `agents/prompt-optimizer.md` | A custom agent |
 | `commands/*.md` | Slash commands |
-| `extensions/*.ts` | Extensions, for example `workmux-status.ts` ([workmux](workmux.md)) |
+| `extensions/*.ts` | Extensions, for example `external-editor.ts` (`Ctrl+E`) |
 | `themes/*.json` | `cyberdream`, `cherry-blossom`, `omarchy` |
 
 ## Not managed

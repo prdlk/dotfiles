@@ -4,7 +4,7 @@
 
 | | |
 | --- | --- |
-| Source | `dot_config/tern/`: `settings.json`, `themes/cyberdream.json`, `hosts`, `private_known_hosts` |
+| Source | `dot_config/tern/`: `settings.json`, `themes/cyberdream.json`, `plugins/pane-keys/`, `hosts`, `private_known_hosts` |
 | Target | `~/.config/tern/` |
 | Install | Tern's own installer (`~/.local/bin/tern`); not in `.chezmoidata/packages.yaml` |
 
@@ -60,5 +60,19 @@ What each setting matches in Ghostty's `config`:
 | `ctrl+shift+a` | Show running tabs (agents at work) | `prefix S` (workmux dashboard) |
 | `ctrl+shift+s` | Show/hide sidebar | `prefix W` (workmux sidebar) |
 | `ctrl+shift+q` | Unbound, passed to the program (Tern would close the tab) | `prefix d` (detach) |
+| `ctrl+h` / `ctrl+j` / `ctrl+k` / `ctrl+l` | Focus the pane left / down / up / right, vim-aware ([pane-keys](#pane-keys)) | tmux's vim-aware `ctrl+h/j/k/l` |
+| `ctrl+w` | Close the pane: a browser block's tab first; terminals keep the key ([pane-keys](#pane-keys)) | — |
 
-`ctrl+c` and `ctrl+v` stay the program's: Tern's copy and paste would take them even without a selection or clipboard text, so `ctrl+c` would never interrupt and Vim would lose `ctrl+v` (visual block). Copy and paste with `ctrl+shift+c` / `ctrl+shift+v`. `ctrl+h/j/k/l` are unbound in terminals, so they reach Neovim and tmux-style split navigation. `shift+enter` is not bound: Ghostty's CSI-u binding exists for tmux. If an agent submits on Shift+Enter, add `"shift+enter": "text:\\x1b[13;2u"`.
+`ctrl+c` stays the program's: Tern's copy would take it even without a selection, so `ctrl+c` would never interrupt. Copy with `ctrl+shift+c`. `shift+enter` is not bound: Ghostty's CSI-u binding exists for tmux. If an agent submits on Shift+Enter, add `"shift+enter": "text:\\x1b[13;2u"`.
+
+## pane-keys
+
+`plugins/pane-keys/` is a Tern plugin (`window.luau`) whose commands the `ctrl+h/j/k/l` and `ctrl+w` keybinds run, the Tern half of [tmux's](tmux.md) vim-aware navigation.
+
+| Focused pane | `ctrl+h/j/k/l` | `ctrl+w` |
+| --- | --- | --- |
+| A terminal running `vi`, `vim`, `nvim`, `fzf` or `tmux` | Sent to the program (its own splits) | Sent to the program |
+| Any other terminal (a shell) | Focus the neighboring pane | Sent to the program (delete word) |
+| omp (an agent pane) and Tern's own blocks | Focus the neighboring pane | Close the pane |
+
+omp therefore loses these chords' editing meanings (`ctrl+h` backspace, `ctrl+j` new line, `ctrl+k` kill to line end, `ctrl+w` delete word, `ctrl+l` live voice), and code views lose `ctrl+j` (join lines) and `ctrl+l` (select line). Neovim moves between its own splits but cannot move on into the next Tern pane at its edge: smart-splits.nvim knows tmux, not Tern.
