@@ -46,6 +46,10 @@
     "ctrl+0": "reset_font_size",
     "ctrl+=": "increase_font_size",
     "ctrl+backspace": "mission_control",
+    "ctrl+h": "plugin.pane-keys.left",
+    "ctrl+j": "plugin.pane-keys.down",
+    "ctrl+k": "plugin.pane-keys.up",
+    "ctrl+l": "plugin.pane-keys.right",
     "ctrl+minus": "decrease_font_size",
     "ctrl+page_down": "next_tab",
     "ctrl+page_up": "previous_tab",
@@ -80,7 +84,11 @@
       "browser.next_tab",
       "next_tab"
     ],
-    "ctrl+v": "paste"
+    "ctrl+v": "paste",
+    "ctrl+w": [
+      "browser.close_tab",
+      "plugin.pane-keys.close"
+    ]
   },
   "keymap": "ghostty"
 }

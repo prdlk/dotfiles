@@ -1,5 +1,6 @@
 composer:
   shape: borderless
+  predictions: false
 hideThinkingBlock: false
 modelPresets:
   Primary:
@@ -57,3 +58,6 @@ autolearn:
   enabled: true
 dev:
   autoqaConsent: granted
+spelling:
+  autocomplete: off
+emojiAutocomplete: false
