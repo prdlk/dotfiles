@@ -21,7 +21,7 @@ private_dot_gnupg/          encrypted GPG secret keys
 private_dot_atuin/          atuin config, themes and encrypted sync key
 dot_config/                 bash bat fish gh gh-dash ghostty go lazydocker lazygit
                             shell starship.toml.tmpl starship-ssh.toml.tmpl
-                            tmux tmux-palette
+                            tern tmux tmux-palette
                             topgrade.toml.tmpl workmux yazi zsh
 dot_local/bin/              scripts for every shell
 key.txt.age                 the age identity, encrypted with the master password
