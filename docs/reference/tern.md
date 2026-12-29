@@ -4,7 +4,7 @@
 
 | | |
 | --- | --- |
-| Source | `dot_config/tern/`: `settings.json`, `themes/cyberdream.json`, `plugins/pane-keys/`, `hosts`, `private_known_hosts` |
+| Source | `dot_config/tern/`: `settings.json`, `themes/hazy-peak.json`, `themes/cyberdream.json`, `plugins/pane-keys/`, `plugins/files-focus/`, `hosts`, `private_known_hosts` |
 | Target | `~/.config/tern/` |
 | Install | Tern's own installer (`~/.local/bin/tern`); not in `.chezmoidata/packages.yaml` |
 
@@ -16,7 +16,7 @@ What each setting matches in Ghostty's `config`:
 
 | Setting | Value | Ghostty |
 | --- | --- | --- |
-| `theme` / `theme_dark` | `Dark` / `cyberdream` | `theme = cyberdream`. `themes/cyberdream.json` is `tern themes import` of `dot_config/ghostty/themes/cyberdream`; re-import after changing that file. Tern does not follow the Omarchy theme the way Ghostty does |
+| `theme` / `theme_dark` | `Dark` / `hazy-peak` | The Omarchy theme Ghostty takes from `~/.local/state/omarchy/current/theme/ghostty.conf`. See [Themes](#themes) |
 | `font_family` | `OpenMono Condensed Light` | `font-family` + `font-style`; italic follows as Light Italic |
 | `font_family_bold` / `font_family_bold_italic` | `OpenMono Condensed SemiBold` | `font-style-bold` / `font-style-bold-italic`. Nerd Font icons come from Tern's built-in fallback faces |
 | `font_size` | `16` (px) | `font-size = 12` (points, 16 px at Linux's 96 DPI) |
@@ -29,6 +29,8 @@ What each setting matches in Ghostty's `config`:
 | `confirm_close` | `never` | `confirm-close-surface = false` |
 | `link_click` / `link_target` | `Command` (ctrl+click) / `Browser` | `link-url` |
 | `keymap` | `ghostty`: Ghostty's default chords under the overrides below | — |
+
+`color_adjustments` stays unset: the theme carries Hazy Peak's own greys, so no brightness, luminance or warmth shift is laid over the whole window.
 
 `copy_on_select` stays off: Ghostty's `copy-on-select = primary` never touches the clipboard, and a middle-click pastes the primary selection in Tern by default (`middle_paste = desktop`).
 
@@ -46,7 +48,7 @@ What each setting matches in Ghostty's `config`:
 | `ctrl+tab` / `ctrl+page_down` / `ctrl+shift+k` | Next tab (`ctrl+tab` switches a browser block's tabs first) | `prefix n` |
 | `ctrl+shift+tab` / `ctrl+page_up` / `ctrl+shift+h` | Previous tab | `prefix p` |
 | `ctrl+shift+.` | Reload settings | reload config |
-| `ctrl+shift+f` | Show/hide Files | `prefix y` (yazi) |
+| `ctrl+shift+f` | Focus Files: shows the pane with the keyboard in the tree; pressed in the tree, back to the block. Hide the pane with **Show/hide files** in the palette | `prefix y` (yazi) |
 | `ctrl+shift+e` | Open file… | `prefix f` (fff) |
 | `ctrl+shift+g` | New git block | `prefix g` (lazygit) |
 | `ctrl+shift+w` | Close tab | `prefix k` |
@@ -57,13 +59,48 @@ What each setting matches in Ghostty's `config`:
 | `ctrl+shift+page_up` | Find in scrollback | `prefix [` (copy mode) |
 | `ctrl+shift+/` | Show all commands | `prefix ?` |
 | `ctrl+shift+n` | New session | `prefix C` |
-| `ctrl+shift+a` | Show running tabs (agents at work) | `prefix S` (workmux dashboard) |
+| `ctrl+shift+a` | New agent block: omp (`agent_command`), split beside the focused block. **Show running tabs** keeps Tern's `ctrl+alt+shift+d` | `prefix S` (workmux dashboard) |
 | `ctrl+shift+s` | Show/hide sidebar | `prefix W` (workmux sidebar) |
 | `ctrl+shift+q` | Unbound, passed to the program (Tern would close the tab) | `prefix d` (detach) |
 | `ctrl+h` / `ctrl+j` / `ctrl+k` / `ctrl+l` | Focus the pane left / down / up / right, vim-aware ([pane-keys](#pane-keys)) | tmux's vim-aware `ctrl+h/j/k/l` |
 | `ctrl+w` | Close the pane: a browser block's tab first; terminals keep the key ([pane-keys](#pane-keys)) | — |
 
 `ctrl+c` stays the program's: Tern's copy would take it even without a selection, so `ctrl+c` would never interrupt. Copy with `ctrl+shift+c`. `shift+enter` is not bound: Ghostty's CSI-u binding exists for tmux. If an agent submits on Shift+Enter, add `"shift+enter": "text:\\x1b[13;2u"`.
+
+## Themes
+
+`themes/hazy-peak.json` is an omp-format theme of Omarchy's Hazy Peak, so a Tern window, its shells and its omp chats look as Ghostty, tmux and omp do under that Omarchy theme:
+
+| Part | Hazy Peak value | Matches |
+| --- | --- | --- |
+| `terminal.background` / `foreground` / `cursor` | `#1f1f1f` / `#cccccc` / `#eeeeee` | Ghostty's `background`, `foreground`, `cursor-color` |
+| `terminal.ansi` | `colors.toml`'s palette: `#1f1f1f`, red `#c67777`, greys `#aaaaaa` … `#eeeeee` | Ghostty's `palette = 0` … `15`, so the Starship prompt's ANSI names resolve the same |
+| `terminal.chrome` | The background, `#1f1f1f` | tmux's status line (`@tab-bg`), which sits flush with the panes |
+| `terminal.widget` | `lighter_background`, `#2b2b2b` | Omarchy's second surface |
+| `vars` / `colors` | The tokens of `~/.omp/agent/themes/omarchy.json` | omp's chat, status line and syntax colors |
+
+The `vars` and `colors` are copied from `dot_omp/private_agent/themes/omarchy.json` (Hazy Peak rendered from `~/.config/omarchy/themed/omp.json.tpl`). After changing that template, regenerate them:
+
+```sh
+jq --indent 2 '.name = "hazy-peak" | del(."$schema") | .vars.lighterBackground = "#2b2b2b"
+  | .terminal = {background: "background", foreground: "foreground", chrome: "background",
+      widget: "lighterBackground", cursor: "color15", ansi: [range(0;16) | "color\(.)"]}' \
+  dot_omp/private_agent/themes/omarchy.json > dot_config/tern/themes/hazy-peak.json
+```
+
+Tern does not follow an Omarchy theme switch: after `omarchy theme set`, pick another theme in Tern (`ctrl+shift+m`). `themes/cyberdream.json` (`tern themes import` of `dot_config/ghostty/themes/cyberdream`) stays available there.
+
+## files-focus
+
+`plugins/files-focus/` (`window.luau`) gives the keyboard to a file opened from the Files pane. Tern opens the file block but leaves the keys in the tree; the plugin's `tern.route.open` handler lets Tern's own open run, then runs **Focus Files** once, 120 ms later, which hands the keys from the tree to the focused block, the new file block.
+
+| In the Files pane | Result |
+| --- | --- |
+| Click a file | Glimpse card, keys stay in the tree (↑/↓ step through files) |
+| Enter, double-click, the row menu's open | File block opens, keys go to the editor (Vim mode) |
+| Enter on a folder | Folder opens in the tree, keys stay there |
+
+The delay outlasts a double-click: its last mouse-up hands the keys back to the tree after the open.
 
 ## pane-keys
 
