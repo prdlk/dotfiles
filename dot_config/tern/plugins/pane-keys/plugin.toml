@@ -1,0 +1,7 @@
+schema = 1
+id = "pane-keys"
+name = "Pane keys"
+version = "1.0.0"
+description = "Vim-style pane keys: ctrl+h/j/k/l move between panes, ctrl+w closes an omp pane."
+icon = "keyboard"
+window = "window.luau"
