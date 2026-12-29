@@ -1,11 +1,6 @@
 {
   "theme": "Dark",
-  "theme_dark": "monochrome",
-  "color_adjustments": {
-    "brightness": 16,
-    "luminance": 22,
-    "warmth": 22
-  },
+  "theme_dark": "hazy-peak",
   "cursor": {
     "shape": "underline"
   },
@@ -56,11 +51,11 @@
     "ctrl+plus": "increase_font_size",
     "ctrl+shift+.": "reload_config",
     "ctrl+shift+/": "show_commands",
-    "ctrl+shift+a": "show_running",
+    "ctrl+shift+a": "new_agent_block",
     "ctrl+shift+backspace": "mission_control",
     "ctrl+shift+e": "open_file",
     "ctrl+shift+enter": "zoom",
-    "ctrl+shift+f": "files",
+    "ctrl+shift+f": "focus_files",
     "ctrl+shift+g": "new_git_block",
     "ctrl+shift+h": "previous_tab",
     "ctrl+shift+j": "split_down",
