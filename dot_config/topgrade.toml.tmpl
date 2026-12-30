@@ -1,13 +1,19 @@
 {{- $family := includeTemplate "os-family" . | trim -}}
 {{- $omarchy := lookPath "omarchy" -}}
+{{- $skillsRepo := regexReplaceAll "(\\.git)?(/tree/.*)?/?$" (regexReplaceAll "^https://github\\.com/" .skills.source "") "" -}}
 # Topgrade: the package half of `chezmoi update`. Once the pulled dotfiles are
 # applied, .chezmoiscripts/run_after_90-topgrade.sh runs `topgrade` (only for
 # `chezmoi update`, never a plain `chezmoi apply`). Rendered from
 # dot_config/topgrade.toml.tmpl; edit that.
 #
-# System packages go through the native manager, topgrade's `system` step:
-# `omarchy update` on Omarchy (topgrade detects it), pacman on Arch, apt on
-# Ubuntu; on macOS the brew steps.
+# System packages go through the native manager: topgrade's `system` step
+# runs pacman on Arch, apt on Ubuntu, the brew steps on macOS. On Omarchy the
+# "Omarchy update" command at the end of [commands] runs the whole
+# `omarchy update` instead (snapshot, keyrings, pacman, migrations, orphans,
+# service restarts, post-update hooks, mise, AUR, boot check, reboot offer).
+# Chaotic-AUR stays a pacman repo through it: the desktop layer's
+# ~/.config/topgrade.d/chaotic-aur.toml checks it first (topgrade merges
+# topgrade.d before this file, so its commands run before these).
 
 [misc]
 # Keep going after a failed step instead of asking what to do; the summary at
@@ -32,17 +38,15 @@ assume_yes = true
 #                vendors and patches upstreams itself (the "Agent skills"
 #                command below)
 {{- if $omarchy }}
+#   system       topgrade's would pass -y alone, which makes `omarchy update`
+#                unattended: no reboot offer, no answer to a package conflict
+#                ("Omarchy update" below runs it instead)
 #   mise         `omarchy update` already runs `mise up`
 {{- else if eq $family "darwin" }}
 #   system       macOS updates (softwareupdate) stay manual; brew upgrades packages
 {{- end }}
-disable = ["chezmoi", "git_repos", "containers", "self_update", "uv", "typst", "yazi", "hermes_agent", "github_cli_skills", "skills"{{ if $omarchy }}, "mise"{{ else if eq $family "darwin" }}, "system"{{ end }}]
-{{- if $omarchy }}
-
-# `omarchy update` goes last: it ends by offering a reboot when the kernel
-# changed, and asks for sudo itself.
-last = ["system"]
-{{- else if ne $family "darwin" }}
+disable = ["chezmoi", "git_repos", "containers", "self_update", "uv", "typst", "yazi", "hermes_agent", "github_cli_skills", "skills"{{ if $omarchy }}, "system", "mise"{{ else if eq $family "darwin" }}, "system"{{ end }}]
+{{- if and (not $omarchy) (ne $family "darwin") }}
 
 # The package manager needs sudo: ask once, at the start.
 pre_sudo = true
@@ -53,6 +57,16 @@ pre_sudo = true
 arch_package_manager = "pacman"
 {{- end }}
 
+[pre_commands]
+# Before any step: skills that exist only on this machine move into the
+# skills repo, get committed and pushed (`gh commit --auto --push`), and are
+# reinstalled from it (~/.local/bin/skillsync; --yes, as the rest of the run
+# asks nothing). Skipped where the repo has no local checkout. topgrade aborts
+# the whole run when a pre-command fails, so a failure (a dirty checkout, a
+# rejected push) only warns: skillsync has already said why, and the
+# upgrade goes on.
+"Agent skills to {{ $skillsRepo }} (skillsync)" = '[ ! -d "${GHQ_ROOT:-$HOME/Code}/github.com/{{ $skillsRepo }}/.git" ] || ~/.local/bin/skillsync --yes || echo "warning: skillsync failed; local skills not moved, upgrading anyway" >&2'
+
 [commands]
 # Fast-forwards the prdlk/skills checkout, then reinstalls every skill from
 # prdlk/skills and drops skills from anywhere else (~/.local/bin/skills-sync).
@@ -60,3 +74,12 @@ arch_package_manager = "pacman"
 # atuin comes from its own installer (~/.atuin/bin, 15-tools), which topgrade's
 # atuin step (atuin-update) does not cover.
 "Atuin" = "~/.atuin/bin/atuin update"
+{{- if $omarchy }}
+# Omarchy's own update, last of all: custom commands are topgrade's last steps
+# (only `restarts` follows) and run in file order, and it ends by offering a
+# reboot when the kernel changed. It asks for sudo itself and keeps it alive.
+# -y skips its start prompt (topgrade-run already asked); UNATTENDED=0 keeps
+# what -y would otherwise turn off: the reboot offer and answering a package
+# conflict instead of aborting.
+"Omarchy update" = "OMARCHY_UPDATE_UNATTENDED=0 omarchy update -y"
+{{- end }}
