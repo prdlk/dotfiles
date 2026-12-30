@@ -80,6 +80,7 @@ packages:
     - {arch: gitea-cli, brew: gitea-cli} # `gt`; no apt package or mise spec, on Ubuntu use upstream's install script
     # chezmoi update's package upgrade (.chezmoiscripts/run_after_90-topgrade.sh)
     - {aur: topgrade, brew: topgrade, mise: topgrade}
+    - {arch: fastfetch, brew: fastfetch, mise: "aqua:fastfetch-cli/fastfetch"} # topgrade's post-command; noble has no package
     # omp's MCP servers (dot_omp/private_agent/mcp.json)
     - {aur: fff-mcp-bin, brew: dmtrkovalenko/fff/fff-mcp, mise: "github:dmtrKovalenko/fff[matching=fff-mcp,bin=fff-mcp]"} # fff: file and content search
   shared:
