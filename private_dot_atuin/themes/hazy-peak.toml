@@ -1,0 +1,18 @@
+[theme]
+name = "hazy-peak"
+
+[colors]
+AlertInfo = "#cccccc"
+AlertWarn = "#a2a2a2"
+AlertError = "#c67777"
+Annotation = "#767676"
+Guidance = "#9a9a9a"
+Important = "#e0e0e0"
+Title = "#e0e0e0"
+Muted = "#767676"
+SyntaxCommand = "#e0e0e0"
+SyntaxFlag = "#b6b6b6"
+SyntaxString = "#aaaaaa"
+SyntaxVariable = "#d6d6d6"
+SyntaxOperator = "#9a9a9a"
+SyntaxComment = "#767676"
