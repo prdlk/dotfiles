@@ -151,23 +151,39 @@ local function focusedRow(ctx, list)
     return nil
 end
 
--- A Niri-only action on Niri workspaces, the Dwindle one (or nothing) on Dwindle.
+-- The Niri action (or nothing) on Niri workspaces, the Dwindle one (or nothing) on Dwindle.
 local function byLayout(niri, dwindle)
     return function(ctx)
-        if ctx.layout == "dwindle" then
-            if dwindle then wm.dispatch(dwindle) end
-        else
-            wm.dispatch(niri)
-        end
+        local action = if ctx.layout == "dwindle" then dwindle else niri
+        if action then wm.dispatch(action) end
     end
 end
 
--- Run a move, then follow the window (focus.followsWindowToMonitor is off).
-local function followed(niri, dwindle)
+-- The focused window when it is tiled. Layout actions (sizes, columns, splits, fullscreen) act on
+-- the layout's selection, which a floating window never is: OmniWM refuses them (staleWindowId).
+local function tiledRow(ctx)
+    local row = focusedRow(ctx, ctx.workspaceWindows)
+    return if row and not row.floating then row else nil
+end
+local TILED_READS = { reads = { "workspaceWindows" } }
+local TILED_HELD = { reads = { "workspaceWindows" }, repeatWhileHeld = true }
+
+-- byLayout for a tiled window; a floating one is left alone.
+local function tiled(niri, dwindle)
+    local run = byLayout(niri, dwindle)
+    return function(ctx)
+        if tiledRow(ctx) then run(ctx) end
+    end
+end
+
+-- Run a move, then follow the window (focus.followsWindowToMonitor is off). The column move
+-- needs a tiled window on Niri; Dwindle or a floating window takes the window move.
+local function followed(column, window)
     return function(ctx)
         local id = ctx.windowId
         if not id then return end
-        wm.dispatch(if ctx.layout == "dwindle" and dwindle then dwindle else niri)
+        local columned = ctx.layout ~= "dwindle" and tiledRow(ctx) ~= nil
+        wm.dispatch(if columned or not window then column else window)
         wm.dispatch("window", "focus", id)
     end
 end
@@ -362,7 +378,6 @@ local function swapMonitors(ctx)
     end
 end
 
-local HELD = { repeatWhileHeld = true }
 local FRAME_READS = { reads = { "workspaceWindows", "monitors", "frames" } }
 
 -- The y axis grows upward: K (up) is +50.
@@ -379,13 +394,12 @@ local NUDGE_OPTS = { reads = { "workspaceWindows", "frames" }, repeatWhileHeld =
 -- umbriel-maximize-cycle: fill the free space in view, then full width, then the old width.
 local function widthCycle(ctx)
     local id = ctx.windowId
-    if not id then return end
+    local row = focusedRow(ctx, ctx.workspaceWindows)
+    if not id or not row or row.floating then return end
     if ctx.layout ~= "niri" then
         wm.dispatch(wm.cmd.toggleFullscreen())
         return
     end
-    local row = focusedRow(ctx, ctx.workspaceWindows)
-    if not row or row.floating then return end
     local state = widths[id]
     if state and state.stage == "full" then
         wm.dispatch(wm.cmd.toggleContainerFullPrimarySpan())
@@ -540,10 +554,10 @@ key("Control+" .. ALT .. "+Shift+Tab", wm.cmd.focusMonitor("prev"))
 -- Move. Shift+H/L consume or expel, then cross to the next display (moveCrossesMonitorAtEdge).
 key(MOD .. "+Shift+H", wm.cmd.move("left"))
 key(MOD .. "+Shift+L", wm.cmd.move("right"))
-key(MOD .. "+Shift+J", followed(wm.cmd.moveColumnToWorkspace("down"), wm.cmd.moveToWorkspace("down")))
-key(MOD .. "+Shift+K", followed(wm.cmd.moveColumnToWorkspace("up"), wm.cmd.moveToWorkspace("up")))
-key(MOD .. "+Control+Shift+H", byLayout(wm.cmd.moveColumnToFirst()))
-key(MOD .. "+Control+Shift+L", byLayout(wm.cmd.moveColumnToLast()))
+key(MOD .. "+Shift+J", followed(wm.cmd.moveColumnToWorkspace("down"), wm.cmd.moveToWorkspace("down")), TILED_READS)
+key(MOD .. "+Shift+K", followed(wm.cmd.moveColumnToWorkspace("up"), wm.cmd.moveToWorkspace("up")), TILED_READS)
+key(MOD .. "+Control+Shift+H", tiled(wm.cmd.moveColumnToFirst()), TILED_READS)
+key(MOD .. "+Control+Shift+L", tiled(wm.cmd.moveColumnToLast()), TILED_READS)
 key(MOD .. "+Shift+Left Arrow", wm.cmd.moveColumn("left"))
 key(MOD .. "+Shift+Right Arrow", wm.cmd.moveColumn("right"))
 key(MOD .. "+Shift+Up Arrow", wm.cmd.moveWindowUp())
@@ -564,23 +578,23 @@ key(MOD .. "+Control+O", swapMonitors, { reads = { "monitors", "frames", "detail
 -- Size and state.
 key(MOD .. "+R", wm.cmd.cycleSize("forward"))
 key(MOD .. "+Shift+R", wm.cmd.cycleSize("backward"))
-key(ALT .. "+Shift+H", byLayout(wm.cmd.setContainerPrimarySpan("-10%"), wm.cmd.resize("horizontal", "shrink")), HELD)
-key(ALT .. "+Shift+L", byLayout(wm.cmd.setContainerPrimarySpan("+10%"), wm.cmd.resize("horizontal", "grow")), HELD)
-key(MOD .. "+Comma", byLayout(wm.cmd.setContainerPrimarySpan("-10%"), wm.cmd.resize("horizontal", "shrink")), HELD)
-key(MOD .. "+Period", byLayout(wm.cmd.setContainerPrimarySpan("+10%"), wm.cmd.resize("horizontal", "grow")), HELD)
-key(ALT .. "+Shift+J", byLayout(wm.cmd.setWindowSecondarySpan("-10%"), wm.cmd.resize("vertical", "shrink")), HELD)
-key(ALT .. "+Shift+K", byLayout(wm.cmd.setWindowSecondarySpan("+10%"), wm.cmd.resize("vertical", "grow")), HELD)
-key(MOD .. "+Minus", byLayout(wm.cmd.setContainerPrimarySpan("-5%"), wm.cmd.resize("horizontal", "shrink")), HELD)
-key(MOD .. "+Equal", byLayout(wm.cmd.setContainerPrimarySpan("+5%"), wm.cmd.resize("horizontal", "grow")), HELD)
-key(MOD .. "+Shift+Minus", byLayout(wm.cmd.setWindowSecondarySpan("-5%"), wm.cmd.resize("vertical", "shrink")), HELD)
-key(MOD .. "+Shift+Equal", byLayout(wm.cmd.setWindowSecondarySpan("+5%"), wm.cmd.resize("vertical", "grow")), HELD)
+key(ALT .. "+Shift+H", tiled(wm.cmd.setContainerPrimarySpan("-10%"), wm.cmd.resize("horizontal", "shrink")), TILED_HELD)
+key(ALT .. "+Shift+L", tiled(wm.cmd.setContainerPrimarySpan("+10%"), wm.cmd.resize("horizontal", "grow")), TILED_HELD)
+key(MOD .. "+Comma", tiled(wm.cmd.setContainerPrimarySpan("-10%"), wm.cmd.resize("horizontal", "shrink")), TILED_HELD)
+key(MOD .. "+Period", tiled(wm.cmd.setContainerPrimarySpan("+10%"), wm.cmd.resize("horizontal", "grow")), TILED_HELD)
+key(ALT .. "+Shift+J", tiled(wm.cmd.setWindowSecondarySpan("-10%"), wm.cmd.resize("vertical", "shrink")), TILED_HELD)
+key(ALT .. "+Shift+K", tiled(wm.cmd.setWindowSecondarySpan("+10%"), wm.cmd.resize("vertical", "grow")), TILED_HELD)
+key(MOD .. "+Minus", tiled(wm.cmd.setContainerPrimarySpan("-5%"), wm.cmd.resize("horizontal", "shrink")), TILED_HELD)
+key(MOD .. "+Equal", tiled(wm.cmd.setContainerPrimarySpan("+5%"), wm.cmd.resize("horizontal", "grow")), TILED_HELD)
+key(MOD .. "+Shift+Minus", tiled(wm.cmd.setWindowSecondarySpan("-5%"), wm.cmd.resize("vertical", "shrink")), TILED_HELD)
+key(MOD .. "+Shift+Equal", tiled(wm.cmd.setWindowSecondarySpan("+5%"), wm.cmd.resize("vertical", "grow")), TILED_HELD)
 key(ALT .. "+H", nudge(-50, 0), NUDGE_OPTS)
 key(ALT .. "+J", nudge(0, -50), NUDGE_OPTS)
 key(ALT .. "+K", nudge(0, 50), NUDGE_OPTS)
 key(ALT .. "+L", nudge(50, 0), NUDGE_OPTS)
 key(MOD .. "+F", widthCycle, { reads = { "workspaceWindows", "details" } })
-key(MOD_ALT .. "+F", byLayout(wm.cmd.toggleContainerFullPrimarySpan(), wm.cmd.toggleFullscreen()))
-key(ALT .. "+Shift+Space", byLayout(wm.cmd.toggleContainerFullPrimarySpan(), wm.cmd.toggleFullscreen()))
+key(MOD_ALT .. "+F", tiled(wm.cmd.toggleContainerFullPrimarySpan(), wm.cmd.toggleFullscreen()), TILED_READS)
+key(ALT .. "+Shift+Space", tiled(wm.cmd.toggleContainerFullPrimarySpan(), wm.cmd.toggleFullscreen()), TILED_READS)
 key(MOD .. "+Shift+F", wm.cmd.toggleNativeFullscreen())
 key(MOD .. "+Control+F", wm.cmd.toggleFullscreen()) -- fills the display, over the bar
 key(MOD .. "+C", squareOrCenter, FRAME_READS)
@@ -591,10 +605,8 @@ key(MOD .. "+Control+Shift+C", function()
     centerAll = not centerAll
     wm.notify("Always center " .. (if centerAll then "on" else "off"))
 end)
-key(MOD .. "+D", function(ctx)
-    if ctx.layout == "dwindle" then wm.dispatch(wm.cmd.toggleSplit()) end
-end)
-key(MOD .. "+G", byLayout(wm.cmd.toggleColumnTabbed()))
+key(MOD .. "+D", tiled(nil, wm.cmd.toggleSplit()), TILED_READS)
+key(MOD .. "+G", tiled(wm.cmd.toggleColumnTabbed()), TILED_READS)
 key(MOD .. "+Q", close(false), WINDOW_READS)
 key(MOD .. "+Shift+Q", close(true), WINDOW_READS)
 

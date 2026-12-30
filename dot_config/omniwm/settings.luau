@@ -73,7 +73,7 @@ local settings: OmniWMSettings = {
     hotkeys = {},
     -- 1-7 on the main display, 8-9 on the second, so slot N is workspace N on main.
     workspaces = {
-        { id = "B4A10758-1D29-4195-9CA7-623FD1B20B72", name = "1", layoutType = "dwindle", monitorAssignment = { type = "main" } },
+        { id = "B4A10758-1D29-4195-9CA7-623FD1B20B72", name = "1", layoutType = "niri", monitorAssignment = { type = "main" } },
         { id = "11DB58CC-B916-4F5A-AF0C-2368B3CCA120", name = "2", layoutType = "niri", monitorAssignment = { type = "main" } },
         { id = "CC02F2D8-3376-45A4-BA51-DA11207C8388", name = "3", layoutType = "niri", monitorAssignment = { type = "main" } },
         { id = "59356F00-AD07-43A4-8A79-9FD8FBBEFFAB", name = "4", layoutType = "dwindle", monitorAssignment = { type = "main" } },
@@ -82,6 +82,24 @@ local settings: OmniWMSettings = {
         { id = "90738EE3-AF4B-485E-BFAB-3ADB831E3870", name = "7", layoutType = "default", monitorAssignment = { type = "main" } },
         { id = "D12EFBCB-1D0B-44E7-9621-AD01C659BB1E", name = "8", layoutType = "default", monitorAssignment = { type = "secondary" } },
         { id = "E2C76A13-FBBF-4042-BBA6-1D644701FD24", name = "9", layoutType = "default", monitorAssignment = { type = "secondary" } },
+    },
+    island = {
+        enabled = false,
+    },
+    shellPermissions = {
+        programs = {
+            {
+                command = {
+                    "provider.zsh",
+                },
+                denied = false,
+                name = "helper",
+                payload = "181d3149f45ccfcc38aa6b02622c0fd3e4f6e7f0a6be9e385705a2a390df748b",
+                sha256 = "96ad0c7a324e961bf85862e117aaa06a22da7f30564961b51621842425f442a3",
+                source = "origin:1486348142/style/styles/mullion",
+                version = "0.13.1",
+            },
+        },
     },
 }
 return settings
