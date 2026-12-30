@@ -2,25 +2,25 @@ gui:
   border: rounded
   theme:
     activeBorderColor:
-      - "#5ef1ff"
+      - "#b6b6b6"
     inactiveBorderColor:
-      - "#7b8496"
+      - "#767676"
     searchingActiveBorderColor:
-      - "#ff5ef1"
+      - "#d6d6d6"
     optionsTextColor:
-      - "#3c4048"
+      - "#3d3d3d"
     selectedLineBgColor:
-      - "#3c4048"
+      - "#3d3d3d"
     cherryPickedCommitBgColor:
-      - "#3c4048"
+      - "#3d3d3d"
     cherryPickedCommitFgColor:
-      - "#ff5ea0"
+      - "#d6d6d6"
     unstagedChangesColor:
-      - "#ffbd5e"
+      - "#a2a2a2"
     defaultFgColor:
-      - "#ffffff"
+      - "#cccccc"
     authorColors:
-      "*": "#ffffff"
+      "*": "#cccccc"
   # The number of lines you scroll by when scrolling the main window
   scrollHeight: 2
   # If true, allow scrolling past the bottom of the content in the main window
@@ -180,7 +180,9 @@ git:
   # If true, pass the --all arg to git fetch
   fetchAll: true
   # Command used when displaying the current branch git log in the main window
-  branchLogCmd: git log --graph --color=always --abbrev-commit --decorate --date=relative --pretty=medium {{branchName}} --
+  branchLogs:
+    - customLogCommand: git log --graph --color=always --abbrev-commit --decorate --date=relative --pretty=medium {{branchName}} --
+    - {}
   # If true, do not spawn a separate process when using GPG
   overrideGpg: false
   # If true, do not allow force pushes
@@ -214,8 +216,9 @@ git:
   # When copying commit hashes to the clipboard, truncate them to this
   # length. Set to 40 to disable truncation.
   truncateCopiedCommitHashesTo: 8
-  allBranchesLogCmds:
-    - git log --graph --all --color=always --abbrev-commit --decorate --date=relative  --pretty=medium
+  allBranchesLogs:
+    - customLogCommand: git log --graph --all --color=always --abbrev-commit --decorate --date=relative  --pretty=medium
+    - {}
 # Periodic update checks
 update:
   # One of: 'prompt' (default) | 'background' | 'never'
@@ -283,30 +286,23 @@ promptToReturnFromSubprocess: false
 # Keybindings
 keybinding:
   universal:
-    quit: q
-    quit-alt1: <c-q>
+    quit: [q, <c-q>]
     return: <esc>
     quitWithoutChangingDirectory: Q
     togglePanel: <tab>
-    prevItem: <up>
-    nextItem: <down>
-    prevItem-alt: k
-    nextItem-alt: j
+    prevItem: [<up>, k]
+    nextItem: [<down>, j]
     prevPage: ","
     nextPage: .
     scrollLeft: H
     scrollRight: L
-    gotoTop: <
-    gotoBottom: ">"
+    gotoTop: [<, <home>]
+    gotoBottom: [">", <end>]
     toggleRangeSelect: v
     rangeSelectDown: <s-down>
     rangeSelectUp: <s-up>
-    prevBlock: <left>
-    nextBlock: <right>
-    prevBlock-alt: h
-    nextBlock-alt: l
-    nextBlock-alt2: <tab>
-    prevBlock-alt2: <backtab>
+    prevBlock: [<left>, h, <backtab>]
+    nextBlock: [<right>, l, <tab>]
     jumpToBlock:
       - "1"
       - "2"
@@ -320,17 +316,13 @@ keybinding:
     select: <space>
     goInto: <enter>
     confirm: <enter>
-    confirmInEditor: <a-enter>
+    confirmInEditor: [<a-enter>, <ctrl+s>]
     remove: d
     new: "n"
     edit: e
     openFile: o
-    scrollUpMain: <pgup>
-    scrollDownMain: <pgdown>
-    scrollUpMain-alt1: K
-    scrollDownMain-alt1: J
-    scrollUpMain-alt2: <c-u>
-    scrollDownMain-alt2: <c-d>
+    scrollUpMain: [<pgup>, K, <c-u>]
+    scrollDownMain: [<pgdown>, J, <c-d>]
     createRebaseOptionsMenu: m
     # 'Files' appended for legacy reasons
     pushFiles: P
@@ -345,8 +337,7 @@ keybinding:
     undo: z
     redo: <c-z>
     filteringMenu: <c-s>
-    diffingMenu: W
-    diffingMenu-alt: <c-e>
+    diffingMenu: [W, <c-e>]
     copyToClipboard: <c-o>
     openRecentRepos: <c-r>
     submitEditorText: <enter>
