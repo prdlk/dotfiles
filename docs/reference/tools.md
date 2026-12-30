@@ -73,6 +73,7 @@ The config is the external [prdlk/nvim](https://github.com/prdlk/nvim) at `~/.co
 | `btop` | Palette item **btop**; Waybar on Omarchy |
 | `unzip` | Mason (Neovim) |
 | `onefetch` | `gho`, `pick ghq-repos` |
+| `fastfetch` | topgrade's post-command (system info after an upgrade) |
 | `eza` | `ls` alias, previews |
 | `python` / `python3` | `atuin-pick`, `omp-session`, `pj` |
 | `tmux-expose`, `cargo-binstall`, `cargo-update` | `packages.shared.cargo`: tmux `prefix E`; topgrade cargo step |
