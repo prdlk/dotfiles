@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>name</key><string>Hazy Peak</string>
+	<key>settings</key>
+	<array>
+		<dict>
+			<key>settings</key>
+			<dict>
+				<key>background</key><string>#1f1f1f</string>
+				<key>foreground</key><string>#cccccc</string>
+				<key>caret</key><string>#e0e0e0</string>
+				<key>selection</key><string>#3d3d3d</string>
+				<key>lineHighlight</key><string>#2b2b2b</string>
+				<key>invisibles</key><string>#3d3d3d</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>name</key><string>Comment</string>
+			<key>scope</key><string>comment, punctuation.definition.comment</string>
+			<key>settings</key><dict><key>foreground</key><string>#767676</string><key>fontStyle</key><string>italic</string></dict>
+		</dict>
+		<dict>
+			<key>name</key><string>Keyword</string>
+			<key>scope</key><string>keyword, storage, storage.type, storage.modifier</string>
+			<key>settings</key><dict><key>foreground</key><string>#e0e0e0</string><key>fontStyle</key><string>bold</string></dict>
+		</dict>
+		<dict>
+			<key>name</key><string>String</string>
+			<key>scope</key><string>string, punctuation.definition.string</string>
+			<key>settings</key><dict><key>foreground</key><string>#aaaaaa</string></dict>
+		</dict>
+		<dict>
+			<key>name</key><string>Number, constant</string>
+			<key>scope</key><string>constant, constant.numeric, constant.language, constant.character, support.constant</string>
+			<key>settings</key><dict><key>foreground</key><string>#9a9a9a</string></dict>
+		</dict>
+		<dict>
+			<key>name</key><string>Function</string>
+			<key>scope</key><string>entity.name.function, support.function, meta.function-call</string>
+			<key>settings</key><dict><key>foreground</key><string>#eeeeee</string></dict>
+		</dict>
+		<dict>
+			<key>name</key><string>Type</string>
+			<key>scope</key><string>entity.name.type, entity.name.class, support.type, support.class, entity.other.inherited-class</string>
+			<key>settings</key><dict><key>foreground</key><string>#d6d6d6</string></dict>
+		</dict>
+		<dict>
+			<key>name</key><string>Variable</string>
+			<key>scope</key><string>variable, variable.parameter</string>
+			<key>settings</key><dict><key>foreground</key><string>#cccccc</string></dict>
+		</dict>
+		<dict>
+			<key>name</key><string>Tag</string>
+			<key>scope</key><string>entity.name.tag, entity.other.attribute-name</string>
+			<key>settings</key><dict><key>foreground</key><string>#e0e0e0</string></dict>
+		</dict>
+		<dict>
+			<key>name</key><string>Invalid</string>
+			<key>scope</key><string>invalid, invalid.illegal</string>
+			<key>settings</key><dict><key>foreground</key><string>#c67777</string></dict>
+		</dict>
+	</array>
+</dict>
+</plist>
