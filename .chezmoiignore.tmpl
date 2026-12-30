@@ -85,6 +85,12 @@ omp-credential-key.age
 .config/ghostty/keybinds-macos
 {{- end }}
 
+# OmniWM (dot_config/omniwm) is the macOS window manager; nowhere else.
+{{- if ne .chezmoi.os "darwin" }}
+.config/omniwm
+.config/omniwm/**
+{{- end }}
+
 # Runtime/plugin state living inside managed trees — not managed
 .config/lazygit/.omc/**
 .config/tmux/plugins/**
