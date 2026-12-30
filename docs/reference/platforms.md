@@ -27,6 +27,7 @@ Consumers: `run_onchange_before_10-packages.sh.tmpl` (selects the package manage
 | fish (init step 5) | pacman | Homebrew | `ppa:fish-shell/release-4` |
 | Upgrades (topgrade `system` step) | pacman; on Omarchy the "Omarchy update" custom command (`omarchy update`) instead | Homebrew only; `softwareupdate` is off | apt |
 | Omarchy desktop layer | Installed separately when `omarchy` is on `PATH` | Not available | Not available |
+| Window manager | Hyprland, from the desktop layer | [OmniWM](omniwm.md) (`omniwm` cask, `~/.config/omniwm`) | None |
 
 ## Known gaps
 

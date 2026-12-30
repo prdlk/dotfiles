@@ -42,6 +42,7 @@ The documentation has four parts. Select the part for your need.
 | [Externals](reference/externals.md) | [Starship](reference/starship.md) | [yazi](reference/yazi.md) |
 | [Theme](reference/theme.md) | [atuin](reference/atuin.md) | [topgrade](reference/topgrade.md) |
 | | | [Ghostty](reference/ghostty.md) |
+| | | [OmniWM](reference/omniwm.md) |
 | | | [Tern](reference/tern.md) |
 | | | [workmux](reference/workmux.md) |
 | | | [omp](reference/omp.md) |

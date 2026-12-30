@@ -21,7 +21,7 @@ private_dot_gnupg/          encrypted GPG secret keys
 private_dot_atuin/          atuin config, themes and encrypted sync key
 dot_config/                 bash bat fish gh gh-dash ghostty go lazydocker lazygit
                             shell starship.toml.tmpl starship-ssh.toml.tmpl
-                            tern tmux tmux-palette
+                            omniwm tern tmux tmux-palette
                             topgrade.toml.tmpl workmux yazi zsh
 dot_local/bin/              scripts for every shell
 key.txt.age                 the age identity, encrypted with the master password
@@ -77,6 +77,7 @@ Patterns match target paths relative to `$HOME`. chezmoi does not write or remov
 | Each path from `data.replace` with value `false` | Always | Existing configs kept at init. See [Existing configs](init.md#existing-configs). |
 | `.config/tmux-palette/theme.json` | `omarchy` on `PATH` | The desktop layer links it |
 | `.config/ghostty/keybinds-linux` / `.config/ghostty/keybinds-macos` | macOS / every other OS | Ghostty's chords per OS. See [Ghostty](ghostty.md#keybindings). |
+| `.config/omniwm`, `.config/omniwm/**` | Not macOS | The macOS window manager. See [OmniWM](omniwm.md). |
 | `.config/lazygit/.omc/**` | Always | Tool state in the lazygit directory |
 | `.config/tmux/plugins/**` except `tpm`, `tmux-palette-plugin` | Always | Plugins from [45-tmux-plugins](chezmoi-scripts.md#45-tmux-plugins) or tpm. The two exceptions are externals. |
 | `.config/fish/fish_variables` | Always | fish universal variables, written at runtime |
