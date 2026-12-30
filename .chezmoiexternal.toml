@@ -31,3 +31,13 @@
     url = "https://github.com/prdlk/tmux-palette-plugin.git"
     [".config/tmux/plugins/tmux-palette-plugin".pull]
         args = ["--ff-only", "--no-rebase"]
+
+# tmux master: image support (Kitty graphics, sixel) is not in a release and
+# no package builds it in. 44-tmux-images builds this checkout with
+# --enable-images into ~/.local whenever its commit changes, so `chezmoi
+# update` (pull) also updates tmux.
+[".local/src/tmux"]
+    type = "git-repo"
+    url = "https://github.com/tmux/tmux.git"
+    [".local/src/tmux".pull]
+        args = ["--ff-only", "--no-rebase"]

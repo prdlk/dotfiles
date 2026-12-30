@@ -39,7 +39,17 @@ packages:
     - {arch: eza, brew: eza, apt: eza} # the interactive `ls` alias; ghq-repos channel preview
     # the editor and the multiplexer
     - {arch: neovim, brew: neovim, mise: "aqua:neovim/neovim"}
-    - {arch: tmux, brew: tmux, mise: tmux} # noble's 3.4 rejects tmux.conf's extended-keys-format (3.5+); mise: static tmux/tmux-builds
+    - {arch: tmux, brew: tmux, mise: tmux} # the fallback behind 44-tmux-images' build; noble's 3.4 rejects tmux.conf's extended-keys-format (3.5+); mise: static tmux/tmux-builds
+    # 44-tmux-images: builds tmux master with --enable-images (autogen, configure)
+    - {arch: autoconf, brew: autoconf, apt: autoconf}
+    - {arch: automake, brew: automake, apt: automake}
+    - {arch: pkgconf, brew: pkgconf, apt: pkg-config}
+    - {arch: bison, apt: bison} # yacc; macOS: the Xcode CLT's
+    - {arch: libevent, brew: libevent, apt: libevent-dev}
+    - {arch: ncurses, brew: ncurses, apt: libncurses-dev}
+    - {arch: zlib, apt: zlib1g-dev} # images; macOS: the SDK's
+    - {arch: libpng, brew: libpng, apt: libpng-dev} # PNG images
+    - {brew: utf8proc} # configure requires it on macOS
     - {cask: ghostty} # the tmux host (dot_config/ghostty, ghostty-tmux, ghostty-ssh); Arch: the Omarchy desktop layer installs it
     - {arch: ttf-victor-mono-nerd, cask: font-victor-mono-nerd-font} # glyphs in tmux and nvim; Ubuntu: nerd-fonts release in 10-packages
     # Neovim's pickers, Mason and its TUI terminals; tmux's bindings and palette
