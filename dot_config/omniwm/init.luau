@@ -9,7 +9,8 @@ local MOD_ALT = "Left Option+Right Option"
 local CAG = "Control+Option+Command"
 
 local GHOSTTY = "com.mitchellh.ghostty"
-local BROWSERS = { "com.brave.Browser", "com.google.Chrome", "org.chromium.Chromium", "org.mozilla.firefox", "com.apple.Safari" }
+local BRAVE = "com.brave.Browser.origin" -- Brave Origin
+local BROWSERS = { BRAVE, "com.google.Chrome", "org.chromium.Chromium", "org.mozilla.firefox", "com.apple.Safari" }
 local TERMINALS = { GHOSTTY, "net.kovidgoyal.kitty", "org.alacritty", "com.github.wez.wezterm" }
 
 -- Scratch apps: slot (settings.luau labels), how its windows are matched, how it starts.
@@ -28,6 +29,9 @@ local SCRATCH = {
 local function open(name: string) wm.launch({ "/usr/bin/open", "-a", name }) end
 local function url(address: string) return wm.act.launch({ "/usr/bin/open", address }) end
 local function sh(script: string) return wm.act.launch({ "/bin/sh", "-c", script }) end
+-- Raycast is the launcher (Vicinae on Linux); its built-in commands by deeplink.
+local RAYCAST = wm.act.launch({ "/usr/bin/open", "-a", "Raycast" })
+local function raycast(command: string) return url("raycast://extensions/raycast/" .. command) end
 local function complete(ctx, list: string) return not (ctx.truncated and ctx.truncated[list]) end
 
 -- Rules: rules.toml placement.
@@ -289,10 +293,9 @@ local function toMonitor(step: number)
 end
 local MONITOR_READS = { reads = { "monitors", "placement" } }
 
--- The frontmost app's Edit > Emoji & Symbols: the macOS character viewer. A menu click,
--- so the Option and Shift still held from the chord do not alter it.
-local EMOJI = wm.act.launch({ "/usr/bin/osascript", "-e",
-    'tell application "System Events" to tell (first process whose frontmost is true) to click menu item "Emoji & Symbols" of menu "Edit" of menu bar 1' })
+local EMOJI = raycast("emoji-symbols/search-emoji-symbols")
+local CLIPBOARD = raycast("clipboard-history/clipboard-history")
+local SWITCH_WINDOWS = raycast("navigation/switch-windows")
 
 -- omasnap: saved to ~/Pictures/Screenshots and copied.
 local function shot(flags: string)
@@ -458,16 +461,16 @@ end
 
 local key = wm.keymap.set
 
--- Launcher and shell (Vicinae's keys open OmniWM's Command Palette and window switcher).
-key(MOD .. "+Space", wm.cmd.openCommandPalette())
+-- Launcher and shell: Vicinae's keys open Raycast.
+key(MOD .. "+Space", RAYCAST)
+key(MOD_ALT .. "+Space", RAYCAST)
 key(MOD .. "+Shift+Space", EMOJI)
 key(MOD .. "+Control+E", EMOJI)
-key(MOD .. "+P", wm.cmd.openCommandPalette("clipboard"))
-key(MOD .. "+Control+V", wm.cmd.openCommandPalette("clipboard"))
-key(ALT .. "+Tab", wm.cmd.windowSwitcher("next", "all-workspaces"))
-key(ALT .. "+Shift+Tab", wm.cmd.windowSwitcher("previous", "all-workspaces"))
-key(CAG .. "+Delete", wm.cmd.openCommandPalette("windows"))
-key(MOD_ALT .. "+Space", wm.cmd.openCommandPalette("applications"))
+key(MOD .. "+P", CLIPBOARD)
+key(MOD .. "+Control+V", CLIPBOARD)
+key(ALT .. "+Tab", SWITCH_WINDOWS)
+key(CAG .. "+Delete", SWITCH_WINDOWS)
+key(CAG .. "+P", raycast("snippets/search-snippets"))
 key(MOD .. "+Grave", wm.cmd.toggleQuakeTerminal())
 key(MOD .. "+Control+Delete", wm.cmd.toggleQuakeTerminal())
 key(MOD .. "+Shift+Escape", wm.cmd.toggleShortcutPause())
@@ -481,7 +484,7 @@ key(MOD .. "+Control+Tab", wm.act.launch({ "/usr/bin/open", "-a", "Screenshot" }
 
 -- Apps and scratchpads.
 key(CAG .. "+J", focusOrLaunch(byBundle(TERMINALS), function() wm.openApp(GHOSTTY) end), WINDOW_READS)
-key(CAG .. "+K", focusOrLaunch(byBundle(BROWSERS), function() wm.openApp("com.brave.Browser") end), WINDOW_READS)
+key(CAG .. "+K", focusOrLaunch(byBundle(BROWSERS), function() wm.openApp(BRAVE) end), WINDOW_READS)
 key(CAG .. "+O", focusOrLaunch(byBundle({ "md.obsidian" }), function() wm.openApp("md.obsidian") end), WINDOW_READS)
 key(CAG .. "+L", focusOrLaunch(byName("Excalidraw"), function() open("Excalidraw") end), WINDOW_READS)
 key(CAG .. "+Y", focusOrLaunch(byName("YouTube"), function() open("YouTube") end), WINDOW_READS)
@@ -500,8 +503,8 @@ key(CAG .. "+C", scratch(SCRATCH[8]), WINDOW_READS)
 key(MOD .. "+Control+T", scratch(SCRATCH[9]), WINDOW_READS)
 key(MOD .. "+Shift+G", sh('exec "$HOME/.local/bin/ghostty-ssh" goliath'))
 key(MOD .. "+Shift+D", sh('exec "$HOME/.local/bin/ghostty-ssh" david'))
-key(MOD .. "+Shift+B", wm.act.openApp("com.brave.Browser"))
-key(MOD_ALT .. "+Shift+B", wm.act.launch({ "/usr/bin/open", "-na", "Brave Browser", "--args", "--incognito" }))
+key(MOD .. "+Shift+B", wm.act.openApp(BRAVE))
+key(MOD_ALT .. "+Shift+B", wm.act.launch({ "/usr/bin/open", "-nb", BRAVE, "--args", "--incognito" }))
 key(MOD .. "+Shift+Slash", wm.act.openApp("com.1password.1password"))
 key(MOD_ALT .. "+Shift+A", url("https://grok.com"))
 key(MOD .. "+Shift+C", url("https://app.hey.com/calendar/weeks/"))

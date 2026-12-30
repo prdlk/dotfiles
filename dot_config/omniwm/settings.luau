@@ -30,8 +30,8 @@ local settings: OmniWMSettings = {
     dwindle = { resizeStepPercent = 5 },
     borders = { enabled = true, width = 3, color = { red = 1, green = 1, blue = 1, alpha = 1 } },
     overview = { zoom = 0.5 }, -- Umbriel 0.4; 0.5 is OmniWM's floor
-    -- Both taps off: Left Option+Tab is "next window". init.luau opens the switcher.
-    windowSwitcher = { enabled = true, commandTab = "disabled", optionTab = "disabled" },
+    -- Raycast is the launcher, window switcher and clipboard history (init.luau).
+    windowSwitcher = { enabled = false, commandTab = "disabled", optionTab = "disabled" },
     gestures = {
         scrollEnabled = true,
         fingerCount = 3,
@@ -40,7 +40,7 @@ local settings: OmniWMSettings = {
         workspaceSwipeAxis = "vertical",
         workspaceSwipeEdgeBehavior = "none",
     },
-    clipboard = { historyEnabled = true },
+    clipboard = { historyEnabled = false },
     commandPalette = {
         unifiedSearch = true,
         searchedModes = { "applications", "windows", "commands", "files" },
