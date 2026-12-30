@@ -4,3 +4,4 @@
 app.editor.external: Ctrl+E
 tui.editor.cursorLineEnd: End
 app.exit: Ctrl+Q
+app.plan.toggle: Ctrl+T
