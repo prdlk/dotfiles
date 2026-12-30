@@ -8,9 +8,18 @@ The tmux config and the tmux command palette. For the design, see [tmux design](
 | Palette source | `dot_config/tmux-palette/`: `commands.json`, `hidden.json`, `shortcuts.json`, `theme.json`, `palettes/*.json` |
 | Target | `~/.config/tmux/`, `~/.config/tmux-palette/` |
 | Plugins | `~/.config/tmux/plugins/` (tpm and tmux-palette-plugin are [externals](externals.md)) |
-| Package | `tmux` (mise on Ubuntu) |
+| Package | `tmux` (mise on Ubuntu), the fallback |
+| Binary | `~/.local/bin/tmux`: tmux master with images, built by [44-tmux-images](chezmoi-scripts.md#44-tmux-images) from the `~/.local/src/tmux` [external](externals.md) |
 
 The plain files are symlinks. The `executable_` scripts are copies: after an edit in place, run `chezmoi re-add <file>`.
+
+## Images
+
+Programs in a pane draw images with the Kitty graphics protocol or sixel (mdd/mddog, yazi). tmux has that only in master (not in 3.8), and only when built with `--enable-images`; no package is built that way, so [44-tmux-images](chezmoi-scripts.md#44-tmux-images) builds it into `~/.local/bin`. That directory comes first on `PATH` in fish, [`ghostty-tmux`](scripts.md#ghostty-tmux), [`ssh-tmux`](scripts.md#ssh-tmux) (on the host) and the server `PATH`, so the package's tmux runs only where the build failed.
+
+- `tmux display -p '#{image_support}'` prints `1` for the build, empty or `0` for a package.
+- tmux detects the terminal's support itself (XTVERSION): `kittygraphics` in `#{client_termfeatures}` for Ghostty and kitty.
+- A server keeps the binary it started with. After the first build, or a rebuild, run `tmux kill-server` (continuum restores the sessions).
 
 ## Options
 
@@ -19,7 +28,7 @@ The plain files are symlinks. The `executable_` scripts are copies: after an edi
 | Prefix | `ctrl+b`. `ctrl+space` opens the [command palette](#command-palette). |
 | `default-command` | `~/.config/tmux/login-shell.sh`: the login shell from `getent passwd` (`dscl` on macOS; else `/bin/sh`), started with `-l`, exported as `$SHELL` |
 | `default-shell` | `/bin/sh` (for `run-shell`, `if-shell`, `#()`, popups) |
-| Server `PATH` | Adds `/opt/homebrew/{sbin,bin}`, `/home/linuxbrew/.linuxbrew/{sbin,bin}`, `~/.local/share/mise/shims`, `~/.cargo/bin` to the global environment when they exist |
+| Server `PATH` | Adds `/opt/homebrew/{sbin,bin}`, `/home/linuxbrew/.linuxbrew/{sbin,bin}`, `~/.local/share/mise/shims`, `~/.cargo/bin`, `~/.atuin/bin` and, first, `~/.local/bin` to the global environment when they exist |
 | `default-terminal` | `tmux-256color`; `RGB` for every terminal; `clipboard` and `hyperlinks` features; `extkeys` for xterm-kitty. Run `tmux kill-server` to apply a feature change. |
 | `extended-keys` | `on`, format `csi-u` |
 | `base-index`, `pane-base-index` | `1`; `renumber-windows on` |

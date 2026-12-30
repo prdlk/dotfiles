@@ -19,14 +19,15 @@ Every `run_` script in `.chezmoiscripts/`. Scripts in that directory run as if t
 | 8 | [`run_onchange_after_35-yazi-plugins.sh.tmpl`](#35-yazi-plugins) | after | sha256 of `dot_config/yazi/package.toml` changes | `ya pkg install` |
 | 9 | [`run_onchange_after_40-gpg-import.sh`](#40-gpg-import) | after | The public key in it changes | GPG public key and trust |
 | 10 | [`run_onchange_after_42-omp-auth.sh.tmpl`](#42-omp-auth) | after | sha256 of `omp-agent.db.gz.age` or `omp-credential-key.age` changes; only with a usable age key | omp database and credentials |
-| 11 | [`run_after_45-tmux-plugins.sh`](#45-tmux-plugins) | after | Every apply | Clones missing tmux plugins |
-| 12 | [`run_after_50-stale-links.sh.tmpl`](#50-stale-links) | after | Every apply | Removes dangling links |
-| 13 | [`run_after_90-topgrade.sh`](#90-topgrade) | after | `chezmoi update` only | Starts topgrade |
+| 11 | [`run_after_44-tmux-images.sh`](#44-tmux-images) | after | Every apply; builds when the tmux checkout's commit changed | tmux master with images, into `~/.local` |
+| 12 | [`run_after_45-tmux-plugins.sh`](#45-tmux-plugins) | after | Every apply | Clones missing tmux plugins |
+| 13 | [`run_after_50-stale-links.sh.tmpl`](#50-stale-links) | after | Every apply | Removes dangling links |
+| 14 | [`run_after_90-topgrade.sh`](#90-topgrade) | after | `chezmoi update` only | Starts topgrade |
 
 General facts:
 
-- `20-gh-extensions` is a fish script. The other scripts use `#!/bin/sh` with `set -eu` (`25-skills` and `45-tmux-plugins` use `set -u`).
-- `40-gpg-import`, `45-tmux-plugins` and `90-topgrade` are not templates.
+- `20-gh-extensions` is a fish script. The other scripts use `#!/bin/sh` with `set -eu` (`25-skills`, `44-tmux-images` and `45-tmux-plugins` use `set -u`).
+- `40-gpg-import`, `44-tmux-images`, `45-tmux-plugins` and `90-topgrade` are not templates.
 - No script asks a question, except the topgrade confirm that `90-topgrade` reaches through `topgrade-run` (`chezmoi update` only). `chezmoi init` asks everything else ([Init](init.md)).
 - A `run_onchange_` script runs again when its rendered content changes. The package scripts render their lists, so a manifest edit is the trigger. Other scripts hold a checksum comment, for example `# package.toml hash: {{ include "dot_config/yazi/package.toml" | sha256sum }}`.
 - An `onchange` script that exits non-zero runs again on the next apply. One that exits 0 does not.
@@ -123,6 +124,15 @@ Restores omp's database, `~/.omp/agent/agent.db`, from `omp-agent.db.gz.age` (th
 - Otherwise it decrypts and gunzips the snapshot into a temporary directory (`$XDG_RUNTIME_DIR`, else `$TMPDIR` or `/tmp`), saves the live database as `agent.db.pre-restore` (`sqlite3 .backup`), writes the snapshot over it (`sqlite3 .restore`, the backup API: a running omp keeps its connection), writes the hash to `agent.db.synced` and prints `omp-auth: restored <path>`. The temporary directory is removed on exit.
 - On Linux, before the key step: without a display (`DISPLAY` and `WAYLAND_DISPLAY` empty, a server) and without `~/.local/share/keyrings/login.keyring`, it writes an empty `login.keyring` in gnome-keyring's unencrypted format (mode `0600`, directory `0700`), writes `default` (`login`) when missing, stops the user's running `gnome-keyring-daemon` so D-Bus starts one that loads it, and prints `omp-auth: created an unencrypted login keyring …`. That keyring opens without a password at every login; its items, omp's key among them, are stored in plain text. On a desktop the login keyring comes from the graphical login, and the script leaves it alone.
 - Then it runs `chezmoi decrypt omp-credential-key.age | omp auth key -`, when that file exists. omp stores the key in the OS keyring (Keychain on macOS; on Linux the Secret Service, gnome-keyring, which D-Bus starts) and re-seals any row the key cannot open. If that fails (keyring locked, no D-Bus session), it prints a warning and exits 0.
+
+## 44-tmux-images
+
+Builds tmux with image support (Kitty graphics, sixel; see [tmux](tmux.md#images)) from the `~/.local/src/tmux` checkout of tmux master, an [external](externals.md), so `chezmoi update` pulls it and the next run rebuilds.
+
+- No checkout: exits 0. `~/.local/bin/tmux` exists and `~/.local/share/tmux-images.rev` holds the checkout's `HEAD`: exits 0 without a build.
+- Otherwise it extracts `HEAD` (`git archive`) into a temporary directory, so the checkout stays clean, and runs `sh autogen.sh`, `./configure --prefix=$HOME/.local --enable-images`, `make -j<cores>`, `make install`. On macOS it loads `brew shellenv` first. The build dependencies are in [`packages.yaml`](data.md#packagesyaml).
+- Success: writes the commit to `tmux-images.rev` and prints `tmux-images: installed tmux next-<version> …`. Running servers keep their old binary until `tmux kill-server`.
+- Failure: prints the last 20 lines of the build log and `warning: tmux-images: build failed; the installed tmux is unchanged`, and exits 0. It tries again on every apply.
 
 ## 45-tmux-plugins
 

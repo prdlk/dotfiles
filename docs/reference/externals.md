@@ -7,6 +7,7 @@ The git repos that chezmoi clones into `$HOME`. The source tree holds only their
 | `~/.config/nvim` | [prdlk/nvim](https://github.com/prdlk/nvim) | `.chezmoiexternal.toml` | Neovim config (AstroNvim) |
 | `~/.config/tmux/plugins/tpm` | [tmux-plugins/tpm](https://github.com/tmux-plugins/tpm) | `.chezmoiexternal.toml` | tmux plugin manager |
 | `~/.config/tmux/plugins/tmux-palette-plugin` | [prdlk/tmux-palette-plugin](https://github.com/prdlk/tmux-palette-plugin) | `.chezmoiexternal.toml` | Fork with the palette `query` item |
+| `~/.local/src/tmux` | [tmux/tmux](https://github.com/tmux/tmux) | `.chezmoiexternal.toml` | tmux master; [44-tmux-images](chezmoi-scripts.md#44-tmux-images) builds it with images |
 
 tmux (`dot_config/tmux`), tmux-palette (`dot_config/tmux-palette`), fish (`dot_config/fish`) and omp (`dot_omp`, see [omp](omp.md)) are local files in this repo, not externals. Ghostty (`dot_config/ghostty`) is local here too. kitty, `~/.config/omarchy` and the other Omarchy externals belong to the desktop layer. The repo has no git submodules.
 
