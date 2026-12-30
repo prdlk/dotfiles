@@ -78,6 +78,7 @@ Patterns match target paths relative to `$HOME`. chezmoi does not write or remov
 | Each path from `data.replace` with value `false` | Always | Existing configs kept at init. See [Existing configs](init.md#existing-configs). |
 | `.config/tmux-palette/theme.json` | `omarchy` on `PATH` | The desktop layer links it |
 | `.config/ghostty/keybinds-linux` / `.config/ghostty/keybinds-macos` | macOS / every other OS | Ghostty's chords per OS. See [Ghostty](ghostty.md#keybindings). |
+| `.config/ghostty/macos` | Not macOS | Ghostty's macOS-only settings (font, native window frame). See [Ghostty](ghostty.md). |
 | `.config/omniwm`, `.config/omniwm/**` | Not macOS | The macOS window manager. See [OmniWM](omniwm.md). |
 | `.config/tern`, `.config/tern/**` | macOS | Tern reads `~/Library/Application Support/Tern` there. See [Tern](tern.md). |
 | `Library`, `Library/**` | Not macOS | macOS-only paths (Tern's config links) |

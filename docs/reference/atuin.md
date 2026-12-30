@@ -5,7 +5,7 @@ Shell history search for fish, bash and zsh, and the `atuin ai inline` command g
 | Source | Target |
 | --- | --- |
 | `private_dot_atuin/private_config.toml` | `~/.atuin/config.toml` (real file, mode 0600) |
-| `private_dot_atuin/themes/cyberdream.toml`, `cherry-blossom.toml` | `~/.atuin/themes/` (symlinks) |
+| `private_dot_atuin/themes/hazy-peak.toml`, `cyberdream.toml`, `cherry-blossom.toml` | `~/.atuin/themes/` (symlinks) |
 | `private_dot_atuin/private_data/create_encrypted_private_key.age` | `~/.atuin/data/key`: the sync encryption key, age-encrypted, written only when missing (`create_`) |
 
 `config.toml` is a `private_` file, so it is a copy. After you edit it in place, run `chezmoi re-add ~/.atuin/config.toml`.
@@ -70,7 +70,7 @@ atuin 18.21 removed `atuin ai init`. `config.fish` keeps a copy of the function 
 | `inline_height_shell_up_key_binding` | `20` | <kbd>up</kbd> search takes 20 lines |
 | `daemon.enabled`, `daemon.autostart` | `true`, `true` | atuin starts and manages its daemon |
 | `pty_proxy.enabled` | `true` | `atuin pty-proxy` (output capture) |
-| `theme.name` | `"cyberdream"` | `themes/cyberdream.toml` |
+| `theme.name` | `"hazy-peak"` | `themes/hazy-peak.toml` |
 | `threads.enabled` | `true` | Captures agent conversations |
 | `output.enabled` | `true` | Captures what commands print |
 | `ai.enabled` | `true` | `atuin ai` |

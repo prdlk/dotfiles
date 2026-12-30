@@ -30,7 +30,7 @@ Every picker passes these options to fzf. They override `FZF_DEFAULT_OPTS`.
 | Layout | `--layout=reverse`, `--border=none`, `--info=inline-right`, prompt `❯`, pointer `▶`, marker `✓`, `--cycle` |
 | Preview | Right, 50%; below the list when the terminal has fewer than 50 columns |
 | Order | `--tiebreak=index`, so the input order (from `mtime-sort`) wins among equal matches |
-| Colors | cyberdream, `bg:-1` (no background). See [Theme](theme.md). |
+| Colors | Hazy Peak, `bg:-1` (no background). See [Theme](theme.md). |
 
 Records are tab-separated. fzf shows and matches field 1. Bind and preview commands run under `bash -c` (`--with-shell`).
 

@@ -6,15 +6,15 @@ Small configs, and packages without a config. Tools with their own page: [git](g
 
 | Source | Target |
 | --- | --- |
-| `dot_config/bat/config`, `dot_config/bat/themes/cyberdream.tmTheme` | `~/.config/bat/` |
+| `dot_config/bat/config`, `dot_config/bat/themes/{hazy-peak,cyberdream}.tmTheme` | `~/.config/bat/` |
 
 ```sh
 --theme=auto
---theme-dark="cyberdream"
+--theme-dark="hazy-peak"
 --theme-light="ansi"
 ```
 
-`auto` asks the terminal for its background (OSC 11). Piped output (fzf previews) cannot ask and gets the dark theme, so yazi previews pass `--theme=ansi`. [30-bat-cache](chezmoi-scripts.md#30-bat-cache) runs `bat cache --build` when either file changes. The yazi cyberdream flavor uses the same tmTheme.
+`auto` asks the terminal for its background (OSC 11). Piped output (fzf previews) cannot ask and gets the dark theme, so yazi previews pass `--theme=ansi`. [30-bat-cache](chezmoi-scripts.md#30-bat-cache) runs `bat cache --build` when any of these files changes. The yazi cyberdream flavor uses the cyberdream tmTheme.
 
 ## lazydocker
 

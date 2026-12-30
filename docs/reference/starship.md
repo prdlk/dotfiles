@@ -63,12 +63,12 @@ One line. The os, user@host and git segments are powerline segments, styled afte
 
 | Role | Local (`starship.toml`) | Over ssh (`starship-ssh.toml`) |
 | --- | --- | --- |
-| os + user@host segment | `bg:blue fg:black` | `bg:<accent> fg:#16181a` |
+| os + user@host segment | `bg:blue fg:black` | `bg:<accent> fg:#1f1f1f` |
 | git segment | `bg:bright-black fg:blue` | `bg:<plate> fg:<accent>` |
 | `directory`, `❯` OK | `blue`, `purple` | `<accent>` |
 | `❯` failed | `red` | `red` |
 | `❮` vi normal, `cmd_duration` | `green`, `yellow` | `<muted>` |
 | `python`, `time` | `bright-black` | `<muted>` |
 
-- **Local:** there is no `palette`. Every style is an ANSI color name, so the terminal palette sets the colors and a theme switch recolors the prompt. `black` is the terminal background in cyberdream and in every Omarchy theme (the Ghostty template maps `palette = 0` to `background`), so the segment text has the background color on dark and light themes. For the values per theme, see [Theme](theme.md#ansi-colors).
-- **Over ssh:** `<accent>` is the host's accent from `hosts` in [`user.yaml`](data.md#useryaml), the color of its Ghostty ssh window and remote tmux tabs. `<plate>` is the accent mixed 20% into `#16181a`, the same value as its tmux tab plate. `<muted>` is the accent mixed 60%. For david (`#17c2ff`) these are `#163a48` and `#177ea3`.
+- **Local:** there is no `palette`. Every style is an ANSI color name, so the terminal palette sets the colors and a theme switch recolors the prompt. `black` is the terminal background in Hazy Peak and in every Omarchy theme (the Ghostty template maps `palette = 0` to `background`), so the segment text has the background color on dark and light themes. For the values per theme, see [Theme](theme.md#ansi-colors).
+- **Over ssh:** `<accent>` is the host's accent from `hosts` in [`user.yaml`](data.md#useryaml), the color of its Ghostty ssh window and remote tmux tabs. `<plate>` is the accent mixed 20% into `#1f1f1f`, the same value as its tmux tab plate. `<muted>` is the accent mixed 60%. For david (`#17c2ff`) these are `#1d404c` and `#1a81a5`.

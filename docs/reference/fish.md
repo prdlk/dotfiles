@@ -63,7 +63,7 @@ fish sources `conf.d/*.fish` in name order, then `config.fish`.
 | `PUPPETEER_EXECUTABLE_PATH` | `~/.local/bin/chrome-headless-shell` |
 | `ZEAL_DOCSETS` | The Zeal flatpak docset directory |
 | `SHARP_IGNORE_GLOBAL_LIBVIPS` | `1` |
-| `FZF_DEFAULT_OPTS` | Rounded border, `▶` pointer, `✓` marker, cyberdream colors, no background |
+| `FZF_DEFAULT_OPTS` | Rounded border, `▶` pointer, `✓` marker, Hazy Peak colors, no background |
 | `FZF_CTRL_T_OPTS` | Preview: `eza --tree --level 2` for a directory, else `bat -n` |
 | `FZF_ALT_C_OPTS` | Preview: `eza --tree --level 2` |
 

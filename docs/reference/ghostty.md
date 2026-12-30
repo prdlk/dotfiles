@@ -6,25 +6,25 @@ Ghostty is only a [tmux](tmux.md) client. tmux owns tabs (windows), splits (pane
 
 | | |
 | --- | --- |
-| Source | `dot_config/ghostty/`: `config`, `keybinds-linux`, `keybinds-macos`, `shaders/gloss.glsl`, `themes/`; windows: [`ghostty-tmux`](scripts.md#ghostty-tmux), ssh windows: [`ghostty-ssh`](scripts.md#ghostty-ssh), both in `dot_local/bin/` |
+| Source | `dot_config/ghostty/`: `config`, `keybinds-linux`, `keybinds-macos`, `macos`, `shaders/gloss.glsl`, `themes/`; windows: [`ghostty-tmux`](scripts.md#ghostty-tmux), ssh windows: [`ghostty-ssh`](scripts.md#ghostty-ssh), both in `dot_local/bin/` |
 | Target | `~/.config/ghostty/` |
 | Install | macOS: the `ghostty` cask in `.chezmoidata/packages.yaml`. Arch: the Omarchy desktop layer installs `ghostty`, and `gst-plugins-base` and `yaru-sound-theme` for the bell. Ubuntu: not installed |
 
 `~/.config/ghostty` holds symlinks into `dot_config/ghostty` (symlink mode); edit in place and commit here. Nearly every keybinding sends a tmux prefix chord bound in `dot_config/tmux/tmux.conf`, so a chord change touches both.
 
-`config` holds every setting and the chords both OSes share. Two `config-file = ?~/.config/ghostty/keybinds-…` lines load the per-OS chords; `.chezmoiignore.tmpl` applies only `keybinds-macos` on macOS and only `keybinds-linux` elsewhere, and the leading `?` skips the missing one.
+`config` holds every setting and the chords both OSes share. Two `config-file = ?~/.config/ghostty/keybinds-…` lines load the per-OS chords, and a third loads `macos`, the macOS-only settings that replace `config`'s (font size, window frame); `.chezmoiignore.tmpl` applies `keybinds-macos` and `macos` only on macOS and `keybinds-linux` only elsewhere, and the leading `?` skips the missing ones.
 
-`config` ends with `theme = cyberdream` followed by `config-file = ?~/.local/state/omarchy/current/theme/ghostty.conf`. On Omarchy, that file holds the active theme's colors, generated from its `colors.toml`. Explicit colors override a theme's, so Ghostty follows every Omarchy theme switch: cyberdream, Hazy Peak, or any other. `omarchy-restart-terminal` sends `SIGUSR2`, which reloads the config in open windows. Elsewhere the file is missing and cyberdream stays. The generated palette is the same one Omarchy sends into tmux panes, so new and existing panes agree (ANSI 8 is cyberdream's `#7b8496` there, not the theme file's `#3c4048`).
+`config` ends with `theme = hazy-peak` followed by `config-file = ?~/.local/state/omarchy/current/theme/ghostty.conf`. On Omarchy, that file holds the active theme's colors, generated from its `colors.toml`. Explicit colors override a theme's, so Ghostty follows every Omarchy theme switch: cyberdream, Hazy Peak, or any other. `omarchy-restart-terminal` sends `SIGUSR2`, which reloads the config in open windows. Elsewhere the file is missing and Hazy Peak stays. The generated palette is the same one Omarchy sends into tmux panes, so new and existing panes agree.
 
 ## Options
 
 | Option | Value |
 | --- | --- |
-| `font-family` / `font-size` | `OpenMono Condensed` / `12`; `font-style*` pick the `Condensed Light` (regular, italic) and `Condensed SemiBold` (bold, bold italic) faces. Nerd Font icons come from Ghostty's built-in Symbols Nerd Font fallback |
+| `font-family` / `font-size` | `OpenMono Condensed` / `12`; `font-style*` pick the `Condensed Light` (regular, italic) and `Condensed SemiBold` (bold, bold italic) faces. macOS (`macos`): `VictorMono Nerd Font Mono` / `14`, its default styles (Regular, Bold, cursive italics). Nerd Font icons come from Ghostty's built-in Symbols Nerd Font fallback |
 | `adjust-cell-height` | `15%` (line height) |
 | `background-opacity` / `background-blur` | `0.85` / `true` |
 | `custom-shader` | `shaders/gloss.glsl`: a faint top-left sheen and a rim highlight on the glass; `custom-shader-animation = false` |
-| `window-decoration` | `false`; `gtk-titlebar = false` |
+| `window-decoration` | `false`; `gtk-titlebar = false`. macOS (`macos`): `auto` with `macos-titlebar-style = hidden`, so windows keep the native frame, rounded corners and shadow without a titlebar or traffic lights (`none` would square the corners) |
 | `window-padding-x/y` | `8` / `6`, `window-padding-balance = true` |
 | `cursor-style` | `underline`, blinking |
 | `scrollback-limit` | `3023` (tmux keeps the real scrollback: `history-limit 50000`) |
@@ -60,7 +60,7 @@ Closing a window only detaches its session; the shells keep running in the tmux 
 | --- | --- |
 | `command` | `~/.local/bin/ssh-tmux HOST SESSION`: [`ssh-tmux`](scripts.md#ssh-tmux), attaching to the host's tmux session (default `main`) or creating it. Closing the window detaches; the next one resumes it |
 | `title` | the host |
-| `background` | the host's glass from [`host-accent`](scripts.md#host-accent): its accent mixed 14% into cyberdream's background, so the glass (same `background-opacity` and blur) carries the host's tint (goliath: `#372f24`, from orange `#ffbd5e`). It overrides the Omarchy theme's background, which the main config loads |
+| `background` | the host's glass from [`host-accent`](scripts.md#host-accent): its accent mixed 14% into Hazy Peak's background `#1f1f1f`, so the glass (same `background-opacity` and blur) carries the host's tint (goliath: `#3e3528`, from orange `#ffbd5e`). It overrides the Omarchy theme's background, which the main config loads |
 | `class` | `com.mitchellh.ghostty.ssh_<host>`: the desktop's terminal window rules match it, and Ghostty's single instance keys on it, so each host runs as an instance of its own and opening the same host again gives another window on it |
 
 A tmux server started over ssh takes the same accent for its tabs ([tmux](tmux.md#status-line)), so a remote window never passes for a local one.
@@ -83,7 +83,7 @@ Shared by both OSes (`config`):
 | `ctrl+page_up` | `prefix p`: previous window |
 | `super+enter` | `prefix o`: Sessions palette (macOS: replaced, see below) |
 
-The modifier chords: `keybinds-linux` binds each as `ctrl+shift+KEY`, `keybinds-macos` as `super+KEY` (cmd+KEY), so on macOS cmd+c/v copy and paste, cmd+t opens a tab, cmd+w closes it and cmd+q detaches. Each sends tmux's prefix, `ctrl+b` (`\x02`), followed by a key.
+The modifier chords: `keybinds-linux` binds each as `ctrl+shift+KEY`, `keybinds-macos` as `super+KEY` (cmd+KEY), so on macOS cmd+c/v copy and paste, cmd+t opens a tab, cmd+w (and cmd+q) closes it and cmd+alt+q quits Ghostty. Each sends tmux's prefix, `ctrl+b` (`\x02`), followed by a key.
 
 | Linux | macOS | Sends | Action |
 | --- | --- | --- | --- |
@@ -95,7 +95,7 @@ The modifier chords: `keybinds-linux` binds each as `ctrl+shift+KEY`, `keybinds-
 | `ctrl+shift+f` | `super+f` | `prefix y` | Yazi in a new window, pane cwd |
 | `ctrl+shift+e` | `super+e` | `prefix f` | [fff](scripts.md#fff) file finder popup: nvim opens the pick, an agent gets `@path`, a shell the path |
 | `ctrl+shift+g` | `super+g` | `prefix g` | Lazygit in a full-width popup below the tab bar, pane cwd |
-| `ctrl+shift+w` | `super+w` | `prefix k` | Kill window (close tab) |
+| `ctrl+shift+w` | `super+w` / `super+q` | `prefix k` | Kill window (close tab) |
 | `ctrl+shift+r` | `super+r` | `prefix r` | Rename window |
 | `ctrl+shift+right` / `ctrl+shift+k` | `super+right` / `super+k` | `prefix n` | Next window |
 | `ctrl+shift+tab` / `ctrl+shift+left` / `ctrl+shift+h` | `super+tab` / `super+left` / `super+h` | `prefix p` | Previous window |
@@ -111,7 +111,8 @@ The modifier chords: `keybinds-linux` binds each as `ctrl+shift+KEY`, `keybinds-
 | `ctrl+shift+n` | `super+n` | `prefix C` | New session |
 | `ctrl+shift+a` | `super+a` | `prefix S` | [workmux](workmux.md) dashboard in a new tab; the session/window tree stays on `prefix s`. The [Workmux palette](scripts.md#workmux-palette) has no chord: `prefix w` |
 | `ctrl+shift+s` | `super+s` | `prefix W` | Toggle workmux's agent sidebar on the left |
-| `ctrl+shift+q` | `super+q` | `prefix d` | Detach (closes the Ghostty window; the session lives on) |
+| `ctrl+shift+q` | — | `prefix d` | Detach (closes the Ghostty window; the session lives on) |
+| — | `super+alt+q` | — | Quit Ghostty (every session lives on in tmux) |
 
 The per-OS file loads after `config`, so on macOS two of its chords replace shared ones: `super+n` (new session instead of a new Ghostty window, which stays on `super+shift+enter`) and `super+enter` (zoom instead of the Sessions palette, which stays on `super+o`). macOS keeps `super+tab` (app switcher) and `super+space` (Spotlight) for itself unless they are freed in System Settings.
 
@@ -120,6 +121,7 @@ The per-OS file loads after `config`, so on macOS two of its chords replace shar
 | Theme | Notes |
 | --- | --- |
 | `cherry-blossom` | Static copy of the `CherryBlossom` palette (background `#222120`, foreground `#dcc1b7`, salmon cursor `#cf716f`). Not selected; set `theme = cherry-blossom` to use it. |
-| `cyberdream` | Selected as the base. Upstream `extras/ghostty/cyberdream` from [cyberdream.nvim](https://github.com/scottmckendry/cyberdream.nvim). On Omarchy, the active theme's generated colors override it. |
+| `hazy-peak` | Selected as the base. [Hazy Peak](https://github.com/prdlk/omarchy-hazy-peak)'s `colors.toml` rendered as Omarchy renders it: background `#1f1f1f`, text `#cccccc`, every hue a grey step but red `#c67777`. On Omarchy, the active theme's generated colors override it. |
+| `cyberdream` | Not selected; set `theme = cyberdream` to use it. Upstream `extras/ghostty/cyberdream` from [cyberdream.nvim](https://github.com/scottmckendry/cyberdream.nvim). |
 | `ii-auto` | Auto-generated by the ii wallpaper theming system; not meant to be edited. |
 | `koda-dark` / `koda-light` | Koda palettes with `bold-is-bright = true`. |

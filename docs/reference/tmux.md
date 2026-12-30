@@ -91,17 +91,17 @@ Keys without `prefix` are in the root table.
 - The name is the program in the foreground of the active pane, without a leading `-`: `#{pane_current_command}`, except under atuin's [pty-proxy](atuin.md#configuration), where tmux sees `atuin` in every pane. There `window-name.sh` names the process group in the foreground of the proxy's own pty. The icon comes from `tmux-nerd-font-window-name.yml` (`show-name: false`, icon on the left, a fallback icon); `window-name.sh` runs the plugin's script for it.
 - A window with a workmux agent shows `#{@workmux_status}` after the label.
 
-| Option | Use | cyberdream value |
+| Option | Use | Hazy Peak value |
 | --- | --- | --- |
-| `@tab-bg` | Window background, notch arrow, session pill text | `#16181a` |
+| `@tab-bg` | Window background, notch arrow, session pill text | `#1f1f1f` |
 | `@tab-fg` | Inactive tab text, other tmux-expose cards | muted |
-| `@tab-active-bg` | Active tab plate (accent 20% into background) | `#243348` |
-| `@tab-active-fg` | Active tab text, active pane border, popup border, selected card | `#5ea1ff` |
+| `@tab-active-bg` | Active tab plate (accent 20% into background) | `#464646` |
+| `@tab-active-fg` | Active tab text, active pane border, popup border, selected card | `#e0e0e0` |
 | `@tab-ok` | tmux-expose attached cards | green |
-| `@popup-fg` | Popup text | |
-| `@popup-dim-style` | Text of the window behind a popup | `fg=#7b8496` |
+| `@popup-fg` | Popup text | foreground |
+| `@popup-dim-style` | Text of the window behind a popup | `fg=#767676` |
 
-Load order: the cyberdream defaults, then `source-file -q ~/.local/state/omarchy/current/theme/tmux-colors.conf` (Omarchy), then `run-shell '~/.local/bin/host-accent --tmux'` (servers started over ssh).
+Load order: the Hazy Peak defaults, then `source-file -q ~/.local/state/omarchy/current/theme/tmux-colors.conf` (Omarchy), then `run-shell '~/.local/bin/host-accent --tmux'` (servers started over ssh).
 
 ## Panes
 
@@ -147,7 +147,7 @@ resurrect saves sessions, windows, panes, directories, pane contents and default
 | `palettes/sessions.json` | **Sessions** (`prefix o`, Ghostty `super+enter` or `ctrl+shift+o`): running sessions only; typed text opens a session, ghq repo, zoxide directory or ssh host, and <kbd>Tab</kbd> completes it. From [`tmux-sessions`](scripts.md#tmux-sessions) |
 | `hidden.json` | Hides **Switch Theme...** |
 | `shortcuts.json` | Ghostty chords next to built-in items |
-| `theme.json` | cyberdream colors. Ignored on Omarchy; the desktop layer links it to the active theme. |
+| `theme.json` | Hazy Peak colors. Ignored on Omarchy; the desktop layer links it to the active theme. |
 
 | Item | Aliases | Action |
 | --- | --- | --- |

@@ -10,17 +10,17 @@ The lazygit config.
 
 ## Theme
 
-`config.yml` has the cyberdream theme from cyberdream.nvim (`extras/lazygit/cyberdream.yml`):
+`config.yml` has the Hazy Peak theme (the theme repo's `extras/lazygit.yml.tpl`):
 
 | Key | Color |
 | --- | --- |
-| `activeBorderColor` | `#5ef1ff` |
-| `inactiveBorderColor` | `#7b8496` |
-| `searchingActiveBorderColor` | `#ff5ef1` |
-| `optionsTextColor`, `selectedLineBgColor`, `cherryPickedCommitBgColor` | `#3c4048` |
-| `cherryPickedCommitFgColor` | `#ff5ea0` |
-| `unstagedChangesColor` | `#ffbd5e` |
-| `defaultFgColor`, `authorColors."*"` | `#ffffff` |
+| `activeBorderColor` | `#b6b6b6` |
+| `inactiveBorderColor` | `#767676` |
+| `searchingActiveBorderColor` | `#d6d6d6` |
+| `optionsTextColor`, `selectedLineBgColor`, `cherryPickedCommitBgColor` | `#3d3d3d` |
+| `cherryPickedCommitFgColor` | `#d6d6d6` |
+| `unstagedChangesColor` | `#a2a2a2` |
+| `defaultFgColor`, `authorColors."*"` | `#cccccc` |
 
 On Omarchy, the session sets `LG_CONFIG_FILE="$HOME/.config/lazygit/config.yml,$HOME/.local/state/omarchy/current/theme/lazygit.yml"`. The second file comes from the active theme (`~/.config/omarchy/themed/lazygit.yml.tpl`) and wins. It also sets `diffRenderers` to `delta --features=<mode> --paging=never`.
 

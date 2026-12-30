@@ -15,7 +15,7 @@ Every `run_` script in `.chezmoiscripts/`. Scripts in that directory run as if t
 | 4 | [`run_onchange_after_15-tools.sh.tmpl`](#15-tools) | after | `packages.mise` or the Install choice changes | mise (where missing), atuin, rustup (full), mise tools, removal of what they replace |
 | 5 | [`run_onchange_after_20-gh-extensions.sh.tmpl`](#20-gh-extensions) | after | Extension list changes | gh extensions |
 | 6 | [`run_onchange_after_25-skills.sh.tmpl`](#25-skills) | after | sha256 of `.skills` (as JSON) or `dot_local/bin/executable_skills-sync.tmpl` changes | Agent skills |
-| 7 | [`run_onchange_after_30-bat-cache.sh.tmpl`](#30-bat-cache) | after | sha256 of `dot_config/bat/themes/cyberdream.tmTheme` or `dot_config/bat/config` changes | `bat cache --build` |
+| 7 | [`run_onchange_after_30-bat-cache.sh.tmpl`](#30-bat-cache) | after | sha256 of `dot_config/bat/themes/{hazy-peak,cyberdream}.tmTheme` or `dot_config/bat/config` changes | `bat cache --build` |
 | 8 | [`run_onchange_after_35-yazi-plugins.sh.tmpl`](#35-yazi-plugins) | after | sha256 of `dot_config/yazi/package.toml` changes | `ya pkg install` |
 | 9 | [`run_onchange_after_40-gpg-import.sh`](#40-gpg-import) | after | The public key in it changes | GPG public key and trust |
 | 10 | [`run_onchange_after_42-omp-auth.sh.tmpl`](#42-omp-auth) | after | sha256 of `omp-agent.db.gz.age` or `omp-credential-key.age` changes; only with a usable age key | omp database and credentials |
@@ -104,7 +104,7 @@ Runs [`skills-sync`](scripts.md#skills-sync). A failed sync exits 1, so the next
 
 ## 30-bat-cache
 
-Runs `bat cache --build`, which registers the cyberdream theme. It appends the mise shims to `PATH`. It exits 0 if `bat` is missing.
+Runs `bat cache --build`, which registers the Hazy Peak and cyberdream themes. It appends the mise shims to `PATH`. It exits 0 if `bat` is missing.
 
 ## 35-yazi-plugins
 

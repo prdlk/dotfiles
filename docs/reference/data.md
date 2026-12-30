@@ -131,7 +131,7 @@ skills:
 | `name`, `email` | `[user]` in `~/.gitconfig` |
 | `hosts` | Short hostname (up to the first dot) → accent colour `"#rrggbb"`. Pinned hosts: goliath, david, prad-codes / srv748236, rsshub / srv933705, srv669808, srv751718, srv910053, each by ssh alias and by hostname. |
 
-`.chezmoitemplates/host-accent` returns the accent of a host: its `hosts` entry, else a cyberdream accent that is not blue, selected by `cksum` of the short name. It renders the pinned hosts in [`host-accent`](scripts.md#host-accent) and the colors of the ssh prompt in [Starship](starship.md). `.chezmoitemplates/host-mix` mixes a color into cyberdream's background `#16181a` with the arithmetic `host-accent` uses for the plate (20%) and glass (14%). Blue (`#5ea1ff`) is the local accent.
+`.chezmoitemplates/host-accent` returns the accent of a host: its `hosts` entry, else a cyberdream accent that is not blue, selected by `cksum` of the short name. It renders the pinned hosts in [`host-accent`](scripts.md#host-accent) and the colors of the ssh prompt in [Starship](starship.md). `.chezmoitemplates/host-mix` mixes a color into Hazy Peak's background `#1f1f1f` with the arithmetic `host-accent` uses for the plate (20%) and glass (14%). The local accent is the theme's own (Hazy Peak's `#e0e0e0` off Omarchy).
 
 ## externals.yaml
 

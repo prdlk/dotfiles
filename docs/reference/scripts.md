@@ -172,7 +172,7 @@ host-accent --tmux   # in tmux.conf: tab accent when tmux starts over ssh
 | Host | Accent |
 | --- | --- |
 | goliath | orange |
-| david | aquamarine (`#17c2ff`, between the local blue `#5ea1ff` and cyan) |
+| david | aquamarine (`#17c2ff`, between cyberdream's blue `#5ea1ff` and cyan) |
 | prad-codes (srv748236) | cyan |
 | rsshub (srv933705) | green |
 | srv669808 | yellow |
@@ -180,7 +180,7 @@ host-accent --tmux   # in tmux.conf: tab accent when tmux starts over ssh
 | srv910053 | red |
 | Other | A cyberdream accent that is not blue, by `cksum` of the short name |
 
-PLATE is the accent mixed 20% into `#16181a` (the active tmux tab). GLASS is 14% (the Ghostty ssh window). `--tmux` does nothing without `$SSH_CONNECTION`; it uses `$TMUX_HOST_ACCENT` from [`ssh-tmux`](#ssh-tmux) if set. The script is rendered from `dot_local/bin/executable_host-accent.tmpl` with `hosts` in [`user.yaml`](data.md#useryaml). Add a host there. **Needs:** `cksum`.
+PLATE is the accent mixed 20% into Hazy Peak's background `#1f1f1f` (the active tmux tab). GLASS is 14% (the Ghostty ssh window). `--tmux` does nothing without `$SSH_CONNECTION`; it uses `$TMUX_HOST_ACCENT` from [`ssh-tmux`](#ssh-tmux) if set. The script is rendered from `dot_local/bin/executable_host-accent.tmpl` with `hosts` in [`user.yaml`](data.md#useryaml). Add a host there. **Needs:** `cksum`.
 
 ## mtime-sort
 
