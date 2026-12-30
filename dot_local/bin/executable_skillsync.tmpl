@@ -1,0 +1,248 @@
+#!/bin/sh
+# skillsync — move skills that exist only on this machine into the skills
+# source repo (.chezmoidata/skills.yaml), so skills-sync installs them
+# everywhere.
+#
+#   skillsync           report, confirm, then move the missing skills
+#   skillsync --check   report only; exit 1 if any skill is missing or drifted
+#   skillsync --yes     move without asking
+#
+# Works in the source's local checkout (<ghq root>/github.com/<owner>/<repo>),
+# which must be clean (gh commit would sweep up other changes); fast-forwards
+# it first. Scans the real skill directories (with a SKILL.md; symlinks are
+# skipped) in ~/.agents/skills, ~/.claude/skills and ~/.omp/agent/skills, or
+# the colon-separated $SKILLSYNC_ROOTS; the first root holding a name wins.
+# Against the checkout's .github/skills each skill is:
+#   missing    not in the repo: copied there (cp -RL), committed and pushed
+#              with `gh commit --auto --push`; after the push the local
+#              original is removed (under ~/.omp/agent/skills replaced by a
+#              symlink into the checkout) and skills-sync reinstalls it
+#   drifted    in the repo with other content: reported, never moved
+#   repo-only  in the repo, not on this machine: reported (skills-sync
+#              installs it)
+# A failed commit or push leaves the local originals as they are.
+# Rendered from dot_local/bin/executable_skillsync.tmpl; edit that.
+set -u
+
+usage() {
+    echo "usage: skillsync [--check] [--yes]" >&2
+    exit 2
+}
+
+check=0
+yes=0
+for arg in "$@"; do
+    case $arg in
+    --check) check=1 ;;
+    --yes) yes=1 ;;
+    *) usage ;;
+    esac
+done
+
+source={{ .skills.source | quote }}
+repo=$(printf '%s\n' "$source" | sed -E 's#^https://github\.com/##; s#(\.git)?(/tree/.*)?/?$##')
+checkout=${GHQ_ROOT:-$HOME/Code}/github.com/$repo
+skills_dir=$checkout/.github/skills
+sources_json=$checkout/.github/skill-sources.json
+omp_root=$HOME/.omp/agent/skills
+roots=${SKILLSYNC_ROOTS:-$HOME/.agents/skills:$HOME/.claude/skills:$omp_root}
+
+die() {
+    echo "error: $*" >&2
+    exit 1
+}
+warn() { echo "warning: $*" >&2; }
+
+if [ ! -d "$checkout" ] || ! git -C "$checkout" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    die "$checkout is not a git checkout (clone $repo there first)"
+fi
+[ -z "$(git -C "$checkout" status --porcelain)" ] ||
+    die "$checkout has uncommitted changes; commit or stash them first (gh commit would include them)"
+[ "$check" = 1 ] || command -v gh >/dev/null 2>&1 || die "gh is not installed; nothing moved"
+echo "skillsync: pulling $checkout"
+git -C "$checkout" pull --ff-only --no-rebase -q || die "$checkout did not fast-forward"
+[ -d "$skills_dir" ] || die "$skills_dir does not exist"
+
+tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "$tmp"' EXIT
+trap 'exit 130' INT TERM
+# seen/<name>: path of the first candidate of that name; dups/<name>: later
+# copies identical to it (finished like the first); linked/<name>: a root
+# holds a symlink of that name.
+mkdir "$tmp/seen" "$tmp/dups" "$tmp/linked"
+: >"$tmp/names"
+: >"$tmp/missing"
+: >"$tmp/drifted"
+: >"$tmp/repo-only"
+: >"$tmp/moved"
+
+printf '%s\n' "$roots" | tr ':' '\n' >"$tmp/roots"
+while IFS= read -r root; do
+    [ -n "$root" ] && [ -d "$root" ] || continue
+    for dir in "$root"/*; do
+        name=${dir##*/}
+        if [ -L "$dir" ]; then
+            : >"$tmp/linked/$name"
+            continue
+        fi
+        [ -d "$dir" ] && [ -f "$dir/SKILL.md" ] || continue
+        if [ -f "$tmp/seen/$name" ]; then
+            first=$(cat "$tmp/seen/$name")
+            if diff -r -q "$first" "$dir" >/dev/null 2>&1; then
+                printf '%s\n' "$dir" >>"$tmp/dups/$name"
+            else
+                warn "$name: $dir differs from $first; using $first"
+            fi
+            continue
+        fi
+        printf '%s\n' "$dir" >"$tmp/seen/$name"
+        printf '%s\n' "$name" >>"$tmp/names"
+    done
+done <"$tmp/roots"
+
+insync=0
+while IFS= read -r name; do
+    if [ ! -d "$skills_dir/$name" ]; then
+        printf '%s\n' "$name" >>"$tmp/missing"
+    elif diff -r -q "$(cat "$tmp/seen/$name")" "$skills_dir/$name" >/dev/null 2>&1; then
+        insync=$((insync + 1))
+    else
+        printf '%s\n' "$name" >>"$tmp/drifted"
+    fi
+done <"$tmp/names"
+
+for dir in "$skills_dir"/*; do
+    [ -d "$dir" ] || continue
+    name=${dir##*/}
+    [ -f "$tmp/seen/$name" ] || [ -e "$tmp/linked/$name" ] || printf '%s\n' "$name" >>"$tmp/repo-only"
+done
+
+# Vendored from upstream (.github/skill-sources.json: {"skills": {<name>: …}}).
+vendored() {
+    [ -f "$sources_json" ] || return 1
+    if command -v jq >/dev/null 2>&1; then
+        jq -e --arg n "$1" '.skills | has($n)' "$sources_json" >/dev/null 2>&1
+    else
+        grep -q "\"$1\"[[:space:]]*:[[:space:]]*{" "$sources_json"
+    fi
+}
+
+count() { echo $(($(wc -l <"$1"))); }
+nmissing=$(count "$tmp/missing")
+ndrifted=$(count "$tmp/drifted")
+nrepo=$(count "$tmp/repo-only")
+
+echo
+echo "Missing from $repo ($nmissing): will be moved"
+while IFS= read -r name; do
+    printf '  %s  %s' "$name" "$(cat "$tmp/seen/$name")"
+    if [ -f "$tmp/dups/$name" ]; then
+        while IFS= read -r dup; do
+            printf ' (+ %s)' "$dup"
+        done <"$tmp/dups/$name"
+    fi
+    echo
+done <"$tmp/missing"
+echo "Drifted ($ndrifted): local copy differs from the repo; not moved"
+while IFS= read -r name; do
+    printf '  %s  %s\n' "$name" "$(cat "$tmp/seen/$name")"
+    if vendored "$name"; then
+        echo "      vendored from upstream: local changes belong in .github/skill-patches/$name.patch"
+    fi
+done <"$tmp/drifted"
+echo "Repo only ($nrepo): not on this machine; skills-sync installs these"
+while IFS= read -r name; do
+    printf '  %s\n' "$name"
+done <"$tmp/repo-only"
+echo "In sync: $insync"
+echo
+
+if [ "$check" = 1 ]; then
+    [ $((nmissing + ndrifted)) -eq 0 ] || exit 1
+    exit 0
+fi
+if [ "$nmissing" -eq 0 ]; then
+    echo "skillsync: nothing to move"
+    exit 0
+fi
+
+if [ "$yes" = 0 ] && (: </dev/tty) 2>/dev/null; then
+    command -v gum >/dev/null 2>&1 || die "gum is not installed; rerun with --yes to move without asking"
+    gum confirm "Move $nmissing skill(s) into $repo and push?" </dev/tty 2>/dev/tty
+    case $? in
+    0) ;;
+    1)
+        echo "skillsync: nothing moved"
+        exit 0
+        ;;
+    *) exit 130 ;;
+    esac
+fi
+
+# First name: line inside the leading --- block, unquoted and trimmed.
+frontmatter_name() {
+    awk '
+        NR == 1 { if ($0 !~ /^---[[:space:]]*$/) exit; next }
+        /^---[[:space:]]*$/ { exit }
+        /^name:/ {
+            sub(/^name:[[:space:]]*/, ""); sub(/[[:space:]]+$/, "")
+            gsub(/^["\047]|["\047]$/, ""); print; exit
+        }' "$1/SKILL.md"
+}
+
+while IFS= read -r name; do
+    src=$(cat "$tmp/seen/$name")
+    fm=$(frontmatter_name "$src")
+    if [ "$fm" != "$name" ]; then
+        warn "$name: SKILL.md has name '$fm', not '$name'; skipped"
+        continue
+    fi
+    if cp -RL "$src" "$skills_dir/$name" && diff -r -q "$src" "$skills_dir/$name" >/dev/null; then
+        printf '%s\n' "$name" >>"$tmp/moved"
+        echo "skillsync: copied $name"
+    else
+        rm -rf "${skills_dir:?}/${name:?}"
+        warn "$name: copy into $skills_dir failed; skipped"
+    fi
+done <"$tmp/missing"
+
+nmoved=$(count "$tmp/moved")
+[ "$nmoved" -gt 0 ] || die "no skill could be copied; nothing moved"
+
+if ! (cd "$checkout" && gh commit --auto --push); then
+    die "gh commit --auto --push failed in $checkout; the copies stay there uncommitted and the local originals are untouched"
+fi
+
+# Remove a moved skill's local copy; under ~/.omp/agent/skills link it to the
+# checkout instead.
+finish() { # name path
+    rm -rf "${2:?}" || {
+        warn "could not remove $2"
+        return
+    }
+    case $2 in
+    "$omp_root"/*) ln -s "$skills_dir/$1" "$2" || warn "could not link $2" ;;
+    esac
+}
+
+while IFS= read -r name; do
+    finish "$name" "$(cat "$tmp/seen/$name")"
+    if [ -f "$tmp/dups/$name" ]; then
+        while IFS= read -r dup; do
+            finish "$name" "$dup"
+        done <"$tmp/dups/$name"
+    fi
+done <"$tmp/moved"
+
+status=0
+if [ -x "$HOME/.local/bin/skills-sync" ]; then
+    "$HOME/.local/bin/skills-sync" || {
+        warn "skills-sync failed; run it again to install the moved skills"
+        status=1
+    }
+else
+    warn "$HOME/.local/bin/skills-sync not found; moved skills are not reinstalled"
+fi
+
+echo "skillsync: moved $nmoved, drifted $ndrifted, repo-only $nrepo"
+exit "$status"

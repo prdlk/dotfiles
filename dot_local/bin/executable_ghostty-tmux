@@ -16,12 +16,14 @@
 # live: Homebrew's prefix (macOS: tmux, bun, fzf, zoxide), mise's shims
 # (Ubuntu's tmux, bun for tmux-palette, fzf, zoxide) and cargo's bin for the
 # cargo-installed ones (tmux-expose, which prefix E opens in a popup). Arch's
-# tmux is /usr/bin/tmux, already on PATH.
+# tmux is /usr/bin/tmux, already on PATH. ~/.local/bin goes first: the tmux
+# with images that 44-tmux-images builds there wins over the package's.
 for brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
     [[ -x $brew ]] && { PATH="${brew%/bin/brew}/bin:${brew%/bin/brew}/sbin:$PATH"; break; }
 done
 [[ -d $HOME/.local/share/mise/shims ]] && PATH="$HOME/.local/share/mise/shims:$PATH"
 [[ -d $HOME/.cargo/bin ]] && PATH="$HOME/.cargo/bin:$PATH"
+[[ -d $HOME/.local/bin ]] && PATH="$HOME/.local/bin:$PATH"
 export PATH
 
 if ! tmux=$(command -v tmux); then

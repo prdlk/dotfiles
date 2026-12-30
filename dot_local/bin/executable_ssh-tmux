@@ -18,6 +18,10 @@
 # runs as xterm-256color. Not `ghostty +ssh`: it appends its install script to
 # the remote command, so with one (tmux here) the install never runs.
 #
+# The remote command has the remote's bare PATH, so ~/.local/bin is put first
+# there: HOST's tmux with images (44-tmux-images) over its package's. The
+# double quotes keep fish (a possible login shell there) from splitting $PATH.
+#
 # Usage: ssh-tmux HOST [SESSION]
 set -eu
 
@@ -34,5 +38,6 @@ if [ "${TERM:-}" = xterm-ghostty ] && ! ssh "$1" 'infocmp xterm-ghostty >/dev/nu
     fi
 fi
 exec ssh -t "$1" env "LANG=${LANG:-C.UTF-8}" "'TMUX_HOST_ACCENT=$accent $plate'" \
+    '"PATH=$HOME/.local/bin:$PATH"' \
     tmux new-session -A -s "${2:-main}" \
     '\;' set -g @tab-active-fg "'$accent'" '\;' set -g @tab-active-bg "'$plate'"
