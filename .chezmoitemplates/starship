@@ -5,11 +5,11 @@ Usage: {{ includeTemplate "starship" (dict "ssh" BOOL "chezmoi" .chezmoi "hosts"
 {{- $accent := includeTemplate "host-accent" (dict "host" .chezmoi.hostname "hosts" .hosts) -}}
 {{- /* seg/segText: the os + user@host segment. plate/plateText: the git
 segment. Local: ANSI names, so the terminal theme sets them; black is the
-theme's background in every Omarchy theme and in cyberdream. */ -}}
+theme's background in every Omarchy theme and in Hazy Peak. */ -}}
 {{- $c := dict "seg" "blue" "segText" "black" "plate" "bright-black" "plateText" "blue" "dir" "blue" "char" "purple" "vim" "green" "duration" "yellow" "muted" "bright-black" -}}
 {{- if .ssh -}}
 {{-   $muted := includeTemplate "host-mix" (dict "color" $accent "percent" 60) -}}
-{{-   $c = dict "seg" $accent "segText" "#16181a" "plate" (includeTemplate "host-mix" (dict "color" $accent "percent" 20)) "plateText" $accent "dir" $accent "char" $accent "vim" $muted "duration" $muted "muted" $muted -}}
+{{-   $c = dict "seg" $accent "segText" "#1f1f1f" "plate" (includeTemplate "host-mix" (dict "color" $accent "percent" 20)) "plateText" $accent "dir" $accent "char" $accent "vim" $muted "duration" $muted "muted" $muted -}}
 {{- end -}}
 {{- $release := dict -}}
 {{- if hasKey .chezmoi "osRelease" }}{{ $release = .chezmoi.osRelease }}{{ end -}}
@@ -21,7 +21,7 @@ theme's background in every Omarchy theme and in cyberdream. */ -}}
 # Over ssh ($SSH_CONNECTION set, so the shells point STARSHIP_CONFIG here) the
 # prompt takes {{ .chezmoi.hostname }}'s accent {{ $accent }}: the colour of its Ghostty ssh window
 # and remote tmux tabs (`hosts` in .chezmoidata/user.yaml, host-accent). The
-# git segment sits on its plate (the accent mixed 20% into #16181a), the
+# git segment sits on its plate (the accent mixed 20% into #1f1f1f), the
 # muted text on the accent mixed 60%.
 {{- else }}
 #

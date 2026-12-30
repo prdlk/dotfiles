@@ -72,17 +72,19 @@ omp-credential-key.age
 
 # On Omarchy the tmux-palette colours follow the active theme: env/omarchy-desktop
 # links ~/.config/tmux-palette/theme.json to the theme's generated
-# tmux-palette.json. The cyberdream theme.json here is for every other machine.
+# tmux-palette.json. The Hazy Peak theme.json here is for every other machine.
 {{- if lookPath "omarchy" }}
 .config/tmux-palette/theme.json
 {{- end }}
 
 # Ghostty's per-OS chords (dot_config/ghostty/config loads whichever exists):
-# super+KEY on macOS, ctrl+shift+KEY everywhere else.
+# super+KEY on macOS, ctrl+shift+KEY everywhere else; `macos` holds the
+# macOS-only settings.
 {{- if eq .chezmoi.os "darwin" }}
 .config/ghostty/keybinds-linux
 {{- else }}
 .config/ghostty/keybinds-macos
+.config/ghostty/macos
 {{- end }}
 
 # OmniWM (dot_config/omniwm) is the macOS window manager; nowhere else.
