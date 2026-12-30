@@ -1,6 +1,6 @@
 #!/bin/sh
 # Rebuild bat's syntax/theme cache when managed inputs change.
-# themes hash: {{ include "dot_config/bat/themes/cyberdream.tmTheme" | sha256sum }}
+# themes hash: {{ include "dot_config/bat/themes/cyberdream.tmTheme" | sha256sum }} {{ include "dot_config/bat/themes/hazy-peak.tmTheme" | sha256sum }}
 # config hash: {{ include "dot_config/bat/config" | sha256sum }}
 set -eu
 # bat is a mise tool (15-tools); chezmoi's environment can predate its shims.

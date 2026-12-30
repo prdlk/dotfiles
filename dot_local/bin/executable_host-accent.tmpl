@@ -1,14 +1,15 @@
 #!/bin/sh
 # The accent colour of a remote host, so a tmux or a Ghostty window on another
-# machine never passes for a local one. Blue (#5ea1ff) stays the local
-# accent; every other host gets one of cyberdream's other accents. The pinned
+# machine never passes for a local one. The local accent is the
+# theme's own (Hazy Peak's grey off Omarchy); every other host gets one of
+# cyberdream's accents, kept coloured on purpose. The pinned
 # hosts come from .chezmoidata/user.yaml (`hosts`, rendered below), the same
 # data starship colours its ssh prompt with; any other host is hashed
 # onto the list by its short name, the same colour from every machine.
 #
 #   host-accent HOST     print "ACCENT PLATE GLASS" for HOST: the accent, the
-#                        tmux tab plate (accent mixed 20% into cyberdream's
-#                        background #16181a) and the Ghostty glass (14%)
+#                        tmux tab plate (accent mixed 20% into Hazy Peak's
+#                        background #1f1f1f) and the Ghostty glass (14%)
 #   host-accent --tmux   in tmux.conf: when this tmux server was started
 #                        over ssh ($SSH_CONNECTION), set @tab-active-fg and
 #                        @tab-active-bg to this host's accent and plate, or to
@@ -51,10 +52,10 @@ case $host in
     ;;
 esac
 
-# mix PERCENT: the accent mixed PERCENT% into #16181a, as #rrggbb
+# mix PERCENT: the accent mixed PERCENT% into #1f1f1f, as #rrggbb
 mix() {
     out='#'
-    for pair in "${accent%????}:16" "$(printf '%s' "$accent" | cut -c3-4):18" "${accent#????}:1a"; do
+    for pair in "${accent%????}:1f" "$(printf '%s' "$accent" | cut -c3-4):1f" "${accent#????}:1f"; do
         a=$((0x${pair%:*})) b=$((0x${pair#*:}))
         out=$out$(printf '%02x' $(((a * $1 + b * (100 - $1) + 50) / 100)))
     done
