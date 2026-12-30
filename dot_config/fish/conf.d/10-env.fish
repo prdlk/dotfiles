@@ -107,11 +107,11 @@ set -gx FZF_DEFAULT_OPTS "
   --prompt='  '
   --pointer='▶'
   --marker='✓'
-  --color=fg:#ffffff,fg+:#ffffff,bg:-1,bg+:#3c4048
-  --color=hl:#5ef1ff,hl+:#5ef1ff
-  --color=info:#7b8496,header:#7b8496,border:#7b8496
-  --color=prompt:#5ef1ff,pointer:#ffaecf,marker:#5eff6c,spinner:#f1ff5e
-  --color=gutter:-1,query:#ffffff
+  --color=fg:#cccccc,fg+:#eeeeee,bg:-1,bg+:#3d3d3d
+  --color=hl:#e0e0e0,hl+:#e0e0e0
+  --color=info:#767676,header:#767676,border:#767676
+  --color=prompt:#e0e0e0,pointer:#c67777,marker:#aaaaaa,spinner:#9a9a9a
+  --color=gutter:-1,query:#eeeeee
 "
 # fzf's own ctrl-t (files) and alt-c (cd) widgets, with the pickers' previews.
 set -gx FZF_CTRL_T_OPTS "--preview 'test -d {} && eza --tree --level 2 --color=always {} || bat -n --color=always {}'"
