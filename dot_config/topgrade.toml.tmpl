@@ -65,7 +65,11 @@ arch_package_manager = "pacman"
 # the whole run when a pre-command fails, so a failure (a dirty checkout, a
 # rejected push) only warns: skillsync has already said why, and the
 # upgrade goes on.
-"Agent skills to {{ $skillsRepo }} (skillsync)" = '[ ! -d "${GHQ_ROOT:-$HOME/Code}/github.com/{{ $skillsRepo }}/.git" ] || ~/.local/bin/skillsync --yes || echo "warning: skillsync failed; local skills not moved, upgrading anyway" >&2'
+#
+# topgrade runs every command here with $SHELL -c (fish in a terminal), so
+# anything beyond a plain command line goes through `sh -c '…'`; fish cannot
+# parse ${VAR:-default}.
+"Agent skills to {{ $skillsRepo }} (skillsync)" = '''sh -c '[ ! -d "${GHQ_ROOT:-$HOME/Code}/github.com/{{ $skillsRepo }}/.git" ] || ~/.local/bin/skillsync --yes || echo "warning: skillsync failed; local skills not moved, upgrading anyway" >&2''''
 
 [commands]
 # Fast-forwards the prdlk/skills checkout, then reinstalls every skill from
@@ -81,5 +85,11 @@ arch_package_manager = "pacman"
 # -y skips its start prompt (topgrade-run already asked); UNATTENDED=0 keeps
 # what -y would otherwise turn off: the reboot offer and answering a package
 # conflict instead of aborting.
-"Omarchy update" = "OMARCHY_UPDATE_UNATTENDED=0 omarchy update -y"
+"Omarchy update" = "env OMARCHY_UPDATE_UNATTENDED=0 omarchy update -y"
 {{- end }}
+
+[post_commands]
+# After every step and the summary: the system at a glance. On Omarchy,
+# fastfetch reads Omarchy's /etc/fastfetch/config.jsonc (OS: Omarchy
+# <version>). Skipped when `omarchy update` ends in a reboot.
+"System info (fastfetch)" = "fastfetch"
