@@ -91,6 +91,16 @@ omp-credential-key.age
 .config/omniwm/**
 {{- end }}
 
+# Tern reads ~/Library/Application Support/Tern on macOS, ~/.config/tern elsewhere;
+# the macOS entries (private_Library/) link to the files in dot_config/tern.
+{{- if eq .chezmoi.os "darwin" }}
+.config/tern
+.config/tern/**
+{{- else }}
+Library
+Library/**
+{{- end }}
+
 # Runtime/plugin state living inside managed trees — not managed
 .config/lazygit/.omc/**
 .config/tmux/plugins/**
