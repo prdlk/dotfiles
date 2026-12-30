@@ -1,0 +1,26 @@
+# Hazy Peak for Ghostty: github.com/prdlk/omarchy-hazy-peak's colors.toml,
+# rendered the way Omarchy's ghostty.conf.tpl renders it (bright colours are
+# the hue mixed 20% into white; selection = selection / bright_foreground).
+# Graphite background, fog-grey text, every hue a grey step but a muted red.
+palette = 0=#1f1f1f
+palette = 1=#c67777
+palette = 2=#aaaaaa
+palette = 3=#9a9a9a
+palette = 4=#e0e0e0
+palette = 5=#d6d6d6
+palette = 6=#b6b6b6
+palette = 7=#cccccc
+palette = 8=#767676
+palette = 9=#d19292
+palette = 10=#bbbbbb
+palette = 11=#aeaeae
+palette = 12=#e6e6e6
+palette = 13=#dedede
+palette = 14=#c5c5c5
+palette = 15=#eeeeee
+
+background = #1f1f1f
+foreground = #cccccc
+cursor-color = #eeeeee
+selection-background = #3d3d3d
+selection-foreground = #eeeeee

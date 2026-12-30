@@ -1,8 +1,9 @@
 # The chords that drive tmux on macOS: keybinds-linux with super+KEY (cmd) in
 # place of every ctrl+shift+KEY, so tmux in Ghostty answers the native cmd
-# keys: cmd+c/v copy and paste, cmd+t a tab (tmux window), cmd+w closes it,
-# cmd+q detaches (the window closes, the session lives on). `config` loads
-# this file after it ends (config-file). Change both lists together.
+# keys: cmd+c/v copy and paste, cmd+t a tab (tmux window), cmd+w and cmd+q
+# close it, cmd+alt+q quits Ghostty. `config` loads this file after it ends
+# (config-file). Change both lists together; super+q / super+alt+q are the
+# exceptions (Linux: ctrl+shift+q detaches).
 #
 # Two chords collide with config's own super binds and win, as this file loads
 # last: super+n (config: new_window; a new window stays on super+shift+enter)
@@ -55,8 +56,10 @@ keybind = super+alt+,=text:\x02q
 # last shell command's output to the clipboard: tmux prefix Y
 keybind = super+y=text:\x02Y
 
-# sessions: quitting Ghostty detaches; the session lives on in tmux
 keybind = super+n=text:\x02C
 # workmux agent sidebar on the left, toggled: tmux prefix W
 keybind = super+s=text:\x02W
-keybind = super+q=text:\x02d
+# cmd+q closes the tmux window like cmd+w (prefix k); cmd+alt+q quits Ghostty,
+# which detaches every session (they live on in tmux).
+keybind = super+q=text:\x02k
+keybind = super+alt+q=quit

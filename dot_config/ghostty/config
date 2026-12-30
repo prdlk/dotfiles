@@ -1,6 +1,7 @@
 # Font Configuration
 font-size = 12
 
+# macOS replaces the font with Victor Mono NF (the `macos` file).
 # OpenMono Condensed for text, Light as the regular weight. Its faces share the
 # "OpenMono" family, so the family name alone resolves to the normal width:
 # pick the Condensed styles by name. Upstream's OpenMono Nerd has no condensed
@@ -119,10 +120,13 @@ keybind = ctrl+page_up=text:\x02p
 # host. super+enter reaches Ghostty: Hyprland unbinds it, Umbriel never binds it.
 keybind = super+enter=text:\x02o
 
-# The per-OS chords. `~` paths, not relative ones: a relative path resolves
-# from the file holding it, which may be the symlink's target in the source.
+# The per-OS chords, then macOS's own settings (font, native window
+# frame), which override the ones above. `~` paths, not relative ones: a
+# relative path resolves from the file holding it, which may be the symlink's
+# target in the source.
 config-file = ?~/.config/ghostty/keybinds-linux
 config-file = ?~/.config/ghostty/keybinds-macos
+config-file = ?~/.config/ghostty/macos
 
 # Tab configuration
 gtk-titlebar = false
@@ -142,11 +146,11 @@ shell-integration-features = cursor,sudo,title,no-cursor
 # Rando stuff
 gtk-single-instance = true
 
-# Colors: cyberdream (themes/cyberdream) everywhere, then on Omarchy the active
+# Colors: Hazy Peak (themes/hazy-peak) everywhere, then on Omarchy the active
 # theme's generated colors on top, so Ghostty follows every theme switch (Hazy
 # Peak, cyberdream, ...; omarchy-restart-terminal sends SIGUSR2 to reload). The
-# leading `?` makes the file optional: machines without Omarchy keep cyberdream.
+# leading `?` makes the file optional: machines without Omarchy keep Hazy Peak.
 # Explicit colors override a theme's, whatever the order.
-theme = cyberdream
+theme = hazy-peak
 config-file = ?~/.local/state/omarchy/current/theme/ghostty.conf
 

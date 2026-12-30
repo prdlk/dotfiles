@@ -1,0 +1,22 @@
+# macOS-only settings. `config` loads this file after it ends (config-file),
+# so these replace its values; .chezmoiignore.tmpl applies it on macOS only.
+
+# Ghostty sizes fonts in points: Linux's 12 (16 px at 96 DPI) reads small here.
+font-size = 14
+
+# Victor Mono Nerd Font (the font-victor-mono-nerd-font cask installs only its
+# Mono family, "VictorMono NFM"). `""` drops config's OpenMono instead of
+# keeping it as a fallback, and `default` drops its Condensed styles, which
+# Victor Mono lacks, for Victor's own: Regular, Bold and the cursive italics.
+font-family = ""
+font-family = VictorMono Nerd Font Mono
+font-style = default
+font-style-bold = default
+font-style-italic = default
+font-style-bold-italic = default
+
+# Keep the native window frame, so windows get the system's rounded corners
+# (and its shadow), but hide the titlebar and traffic lights. `config`'s
+# `window-decoration = false` (none) would square the corners on macOS.
+window-decoration = auto
+macos-titlebar-style = hidden
