@@ -24,6 +24,7 @@ dot_config/                 bash bat fish gh gh-dash ghostty go lazydocker lazyg
                             omniwm tern tmux tmux-palette
                             topgrade.toml.tmpl workmux yazi zsh
 dot_local/bin/              scripts for every shell
+private_Library/            macOS: Application Support/Tern, links to dot_config/tern
 key.txt.age                 the age identity, encrypted with the master password
 omp-agent.db.gz.age         omp's agent.db (with its credentials), gzipped, age-encrypted
 omp-credential-key.age      omp's credential key (omp auth key), age-encrypted
@@ -78,6 +79,8 @@ Patterns match target paths relative to `$HOME`. chezmoi does not write or remov
 | `.config/tmux-palette/theme.json` | `omarchy` on `PATH` | The desktop layer links it |
 | `.config/ghostty/keybinds-linux` / `.config/ghostty/keybinds-macos` | macOS / every other OS | Ghostty's chords per OS. See [Ghostty](ghostty.md#keybindings). |
 | `.config/omniwm`, `.config/omniwm/**` | Not macOS | The macOS window manager. See [OmniWM](omniwm.md). |
+| `.config/tern`, `.config/tern/**` | macOS | Tern reads `~/Library/Application Support/Tern` there. See [Tern](tern.md). |
+| `Library`, `Library/**` | Not macOS | macOS-only paths (Tern's config links) |
 | `.config/lazygit/.omc/**` | Always | Tool state in the lazygit directory |
 | `.config/tmux/plugins/**` except `tpm`, `tmux-palette-plugin` | Always | Plugins from [45-tmux-plugins](chezmoi-scripts.md#45-tmux-plugins) or tpm. The two exceptions are externals. |
 | `.config/fish/fish_variables` | Always | fish universal variables, written at runtime |

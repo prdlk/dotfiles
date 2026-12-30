@@ -4,11 +4,11 @@
 
 | | |
 | --- | --- |
-| Source | `dot_config/tern/`: `settings.json`, `themes/hazy-peak.json`, `themes/cyberdream.json`, `plugins/pane-keys/`, `plugins/files-focus/`, `hosts`, `private_known_hosts` |
-| Target | `~/.config/tern/` |
+| Source | `dot_config/tern/`: `settings.json`, `themes/hazy-peak.json`, `themes/cyberdream.json`, `plugins/pane-keys/`, `plugins/files-focus/`, `hosts`, `known_hosts`. macOS: `private_Library/private_Application Support/private_Tern/`, one `symlink_<name>.tmpl` per file above, linking to it in `dot_config/tern` |
+| Target | Linux: `~/.config/tern/`. macOS: `~/Library/Application Support/Tern/`, Tern's config directory there (`~/.config/tern` is ignored on macOS) |
 | Install | Tern's own installer (`~/.local/bin/tern`); not in `.chezmoidata/packages.yaml` |
 
-`settings.json` and the theme are symlinks into the repo (symlink mode), so edits made in Settings write here. Tern keeps window sizes and other per-device state in `~/.local/state/tern/state.json`, not in `settings.json`. After editing the file by hand, run **Reload settings** (`ctrl+shift+.`).
+`settings.json` and the theme are symlinks into the repo (symlink mode on Linux, `symlink_` entries on macOS), so edits made in Settings write here. A file added to `dot_config/tern` needs its own `symlink_<name>.tmpl` under `private_Library/private_Application Support/private_Tern/` to reach macOS. Tern keeps window sizes and other per-device state in `state.json` (`~/.local/state/tern/` on Linux, `~/Library/Application Support/Tern/` on macOS), not in `settings.json`. After editing the file by hand, run **Reload settings** (`ctrl+shift+.`).
 
 ## Options
 

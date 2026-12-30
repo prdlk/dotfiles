@@ -6,7 +6,7 @@ OmniWM is the macOS window manager: the Umbriel desktop's workspaces, scratchpad
 | --- | --- |
 | Source | `dot_config/omniwm/`: `settings.luau` (settings, workspaces), `init.luau` (keys, rules, event handlers) |
 | Target | `~/.config/omniwm/`, macOS only (`.chezmoiignore.tmpl` ignores it elsewhere) |
-| Install | macOS: the `omniwm` cask in `.chezmoidata/packages.yaml` (macOS 26, Apple silicon). Arch and Ubuntu: not installed |
+| Install | macOS: the `omniwm` cask in `.chezmoidata/packages.yaml` (macOS 26, Apple silicon), with the `raycast` (launcher) and `brave-origin` (browser) casks its keys open. Arch and Ubuntu: not installed |
 
 Both files are symlinks into the repo (symlink mode); changes made in OmniWM's Settings window write through to `settings.luau`. OmniWM's own files in `~/.config/omniwm` (`omniwm-config.d.luau`, `.backups/`, `flex/`) are not managed.
 
@@ -59,7 +59,19 @@ Google Home, Murmur, Gemini, Excalidraw, YouTube, Hermes and Orca are matched by
 
 ## Launcher
 
-Vicinae's keys open OmniWM's Command Palette: `Mod+Space` (everything), `Mod+Alt+Space` (apps), `Mod+P` / `Mod+Ctrl+V` (clipboard history), `Ctrl+Opt+Cmd+Delete` (windows). `Alt+Tab` is the window switcher. `Mod+Shift+Space` and `Mod+Ctrl+E` open the character viewer through the frontmost app's Edit > Emoji & Symbols menu item.
+Raycast takes Vicinae's place. OmniWM's own Command Palette, window switcher and clipboard history are unbound or off (`settings.luau`).
+
+| Key | Raycast |
+| --- | --- |
+| `Mod+Space`, `Mod+Alt+Space` | Root search (`open -a Raycast`) |
+| `Mod+Shift+Space`, `Mod+Ctrl+E` | `raycast://extensions/raycast/emoji-symbols/search-emoji-symbols` |
+| `Mod+P`, `Mod+Ctrl+V` | `raycast://extensions/raycast/clipboard-history/clipboard-history` |
+| `Alt+Tab`, `Ctrl+Opt+Cmd+Delete` | `raycast://extensions/raycast/navigation/switch-windows` |
+| `Ctrl+Opt+Cmd+P` | `raycast://extensions/raycast/snippets/search-snippets` |
+
+A deeplink that does nothing: copy the command's own with ⌘K › Copy Deeplink in Raycast and replace it in `init.luau`. Raycast's own hotkey (⌥Space by default) does not tell Left from Right Option; set it to another key or none in Raycast's settings so `Mod+Space` stays OmniWM's.
+
+The browser is Brave Origin (`com.brave.Browser.origin`): workspace 2's rule, `Ctrl+Opt+Cmd+K`, `Mod+Shift+B` and `Mod+Alt+Shift+B` (incognito).
 
 ## Not ported
 
@@ -67,4 +79,4 @@ No OmniWM counterpart: the `tailremote` named workspace, picture-in-picture pinn
 
 ## Permissions
 
-OmniWM needs Accessibility, Input Monitoring and Screen Recording; the emoji key also needs Automation (System Events). Turn off the three-finger Mission Control and swipe-between-pages trackpad gestures: OmniWM uses three-finger swipes. Secure Input (password fields) pauses sided and Option-letter shortcuts.
+OmniWM needs Accessibility, Input Monitoring and Screen Recording. Turn off the three-finger Mission Control and swipe-between-pages trackpad gestures: OmniWM uses three-finger swipes. Secure Input (password fields) pauses sided and Option-letter shortcuts.
