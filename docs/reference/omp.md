@@ -12,12 +12,14 @@ The omp agent config in `~/.omp`, its provider credentials, and the omp install.
 
 ## Managed files
 
-Every file is a plain file, so each target is a symlink into the repo. omp writes its settings (`/settings`, `omp config set`) through the link into the repo. Commit those changes in `~/.local/share/chezmoi`.
+Most files are plain files, so each target is a symlink into the repo. omp writes its settings (`/settings`, `omp config set`) through the link into the repo. Commit those changes in `~/.local/share/chezmoi`.
+
+The plugin registries are `create_` files: chezmoi writes them only on a machine that has none. omp rewrites them by replacing the file (every marketplace update, install or upgrade), which would break a symlink and leave chezmoi asking to overwrite omp's state. The prdlk plugin groups are declared in [`skills.yaml`](data.md#skillsyaml) and installed by [`skills-sync`](scripts.md#skills-sync).
 
 | Source | Target | Content |
 | --- | --- | --- |
-| `dot_omp/marketplaces.json` | `~/.omp/marketplaces.json` | Plugin marketplaces |
-| `dot_omp/plugins/` | `~/.omp/plugins/` | `package.json`, `bun.lock`, `omp-plugins.lock.json`, `installed_plugins.json`: the installed plugins |
+| `dot_omp/create_marketplaces.json` | `~/.omp/marketplaces.json` | Plugin marketplaces (written once) |
+| `dot_omp/plugins/` | `~/.omp/plugins/` | `package.json`, `bun.lock`; `create_installed_plugins.json` and `create_private_omp-plugins.lock.json` (written once): the installed plugins |
 | `dot_omp/private_agent/` | `~/.omp/agent/` (mode `0700`) | The agent config, below |
 
 | File in `~/.omp/agent/` | Content |

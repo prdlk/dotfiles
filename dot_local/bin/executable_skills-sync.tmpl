@@ -1,7 +1,7 @@
 #!/bin/sh
-# skills-sync — sync agent skills with .chezmoidata/skills.yaml through the
-# Skills CLI: install (and so update) every skill in the one declared source,
-# then remove every CLI-installed skill that came from anywhere else.
+# skills-sync — sync agent skills with .chezmoidata/skills.yaml: install (and
+# so update) every skill of the declared groups of the one source, then
+# remove every skill and plugin from anywhere else.
 #
 #   skills-sync         what `chezmoi apply` runs (25-skills) when skills.yaml
 #                       or this script changes
@@ -11,10 +11,22 @@
 #                       the sync. The source repo vendors and patches upstream
 #                       skills itself (its Sync skills workflow), so this is
 #                       the only way skills are upgraded here.
+#
+# Two installs of the same groups:
+#   Skills CLI  `skills add <source>/plugins/<group>` for each group, for the
+#               agents of skills.yaml; then `skills remove` of every
+#               CLI-installed skill this run did not install (other groups,
+#               other sources).
+#   omp         each group as the marketplace plugin <group>@<marketplace>
+#               (the marketplace of the source, added if missing): installed,
+#               or reinstalled when the marketplace's copy changed (the
+#               plugins declare no version, so `omp plugin upgrade` alone
+#               never updates them); <marketplace> plugins of other groups are
+#               uninstalled. Skipped without omp.
 # Rendered from dot_local/bin/executable_skills-sync.tmpl; edit that.
 set -u
 
-# node/npx come from mise (packages.mise); chezmoi's environment can
+# node/npx and omp come from mise (packages.mise); chezmoi's environment can
 # predate the shell config that activates it, as on a first apply.
 PATH="$HOME/.local/share/mise/shims:$PATH"
 export PATH
@@ -24,8 +36,16 @@ command -v jq >/dev/null 2>&1 || { echo "warning: jq not found — skipping skil
 
 src={{ .chezmoi.sourceDir | quote }}
 source={{ .skills.source | quote }}
+source=${source%/}
+groups={{ .skills.groups | join " " | quote }}
 agents={{ .skills.agents | join " " | quote }}
-lock=${XDG_STATE_HOME:-$HOME/.local/state}/skills/.skill-lock.json
+# Where the CLI keeps its lock: $XDG_STATE_HOME/skills when that is set, else
+# ~/.agents.
+if [ -n "${XDG_STATE_HOME:-}" ]; then
+    lock=$XDG_STATE_HOME/skills/.skill-lock.json
+else
+    lock=$HOME/.agents/.skill-lock.json
+fi
 # The lock records each skill's source as owner/repo, also for tree URLs.
 repo=$(printf '%s\n' "$source" | sed -E 's#^https://github\.com/##; s#(\.git)?(/tree/.*)?/?$##')
 
@@ -58,27 +78,72 @@ fi
 # State file of the old per-skill sync; the CLI's lock file replaces it.
 rm -f "${XDG_STATE_HOME:-$HOME/.local/state}/chezmoi/skills.txt"
 
-echo "skills: $source → all skills"
-# shellcheck disable=SC2086 # agents is a space-separated list
-if ! skills add "$source" -g -y -a $agents --skill '*'; then
-    # Non-zero keeps 25-skills' old hash, so the next `chezmoi apply` retries
-    # (and topgrade lists the step as failed). Nothing is removed while the
-    # install is broken.
-    echo "error: skills add failed for $source" >&2
-    exit 1
-fi
+# The CLI rewrites a skill's updatedAt on every install, so the skills this
+# run installed are the lock entries updated since it started.
+start=$(date -u +%Y-%m-%dT%H:%M:%S)
+for group in $groups; do
+    echo "skills: $source → $group"
+    # shellcheck disable=SC2086 # agents is a space-separated list
+    if ! skills add "$source/plugins/$group" -g -y -a $agents --skill '*'; then
+        # Non-zero keeps 25-skills' old hash, so the next `chezmoi apply`
+        # retries (and topgrade lists the step as failed). Nothing is removed
+        # while the install is broken.
+        echo "error: skills add failed for $source/plugins/$group" >&2
+        exit 1
+    fi
+done
 
 # Only skills still on disk: the CLI's remove can leave a skill's lock entry
 # behind, which would otherwise be "removed" again on every run.
 stale=
-for name in $(jq -r --arg repo "$repo" \
-    '.skills // {} | to_entries[] | select(.value.source != $repo) | .key' "$lock" 2>/dev/null); do
+for name in $(jq -r --arg repo "$repo" --arg start "$start" \
+    '.skills // {} | to_entries[] | select(.value.source != $repo or (.value.updatedAt // "") < $start) | .key' "$lock" 2>/dev/null); do
     if [ -e "$HOME/.agents/skills/$name" ] || [ -e "$HOME/.claude/skills/$name" ]; then
         stale="$stale $name"
     fi
 done
 if [ -n "$stale" ]; then
-    echo "skills: removing" $stale
+    echo "skills: removing$stale"
     # shellcheck disable=SC2086 # one word per skill name
     skills remove -g -y $stale || { echo "error: skills remove failed" >&2; exit 1; }
+fi
+
+# omp: the same groups as marketplace plugins.
+command -v omp >/dev/null 2>&1 || exit 0
+omp_dir=$HOME/.omp
+marketplace() {
+    jq -r --arg repo "$repo" '.marketplaces[]? | select(.sourceUri == $repo) | .name' \
+        "$omp_dir/marketplaces.json" 2>/dev/null | head -n 1
+}
+market=$(marketplace)
+if [ -z "$market" ]; then
+    echo "omp: adding marketplace $repo"
+    omp plugin marketplace add "$repo" || { echo "error: omp plugin marketplace add $repo failed" >&2; exit 1; }
+    market=$(marketplace)
+    [ -n "$market" ] || { echo "error: omp lists no marketplace for $repo" >&2; exit 1; }
+else
+    omp plugin marketplace update "$market" || { echo "error: omp plugin marketplace update $market failed" >&2; exit 1; }
+fi
+clone=$omp_dir/plugins/cache/marketplaces/$market
+# "<id>\t<installPath>" of every user-scope <market> plugin.
+installed=$(omp plugin list --json | jq -r --arg m "@$market" \
+    '.marketplace[]? | select(.scope == "user" and (.id | endswith($m))) | "\(.id)\t\(.entries[0].installPath // "")"')
+failed=
+for group in $groups; do
+    id=$group@$market
+    line=$(printf '%s\n' "$installed" | awk -F '\t' -v id="$id" '$1 == id')
+    path=${line#*	}
+    if [ -z "$line" ]; then
+        omp plugin install "$id" || failed="$failed $id"
+    elif [ ! -d "$path" ] || ! diff -rq "$clone/plugins/$group" "$path" >/dev/null 2>&1; then
+        omp plugin upgrade "$id" || failed="$failed $id"
+    fi
+done
+for id in $(printf '%s\n' "$installed" | cut -f 1); do
+    case " $groups " in *" ${id%@*} "*) continue ;; esac
+    omp plugin uninstall "$id" || failed="$failed $id"
+done
+if [ -n "$failed" ]; then
+    echo "error: omp plugin sync failed for:$failed" >&2
+    exit 1
 fi

@@ -7,7 +7,7 @@
       "sourceUri": "DietrichGebert/ponytail",
       "catalogPath": "/home/prad/.omp/plugins/cache/marketplaces/ponytail/marketplace.json",
       "addedAt": "2026-10-06T16:12:52.335Z",
-      "updatedAt": "2026-12-07T21:58:08.004Z"
+      "updatedAt": "2026-12-31T16:49:32.823Z"
     },
     {
       "name": "prdlk",
@@ -15,7 +15,7 @@
       "sourceUri": "prdlk/skills",
       "catalogPath": "/home/prad/.omp/plugins/cache/marketplaces/prdlk/marketplace.json",
       "addedAt": "2026-10-17T18:36:00.393Z",
-      "updatedAt": "2026-12-06T21:37:29.432Z"
+      "updatedAt": "2026-12-31T17:34:58.214Z"
     },
     {
       "name": "floorplan",
@@ -23,7 +23,7 @@
       "sourceUri": "haydenschmitty/floorplan",
       "catalogPath": "/home/prad/.omp/plugins/cache/marketplaces/floorplan/marketplace.json",
       "addedAt": "2026-11-20T15:21:56.423Z",
-      "updatedAt": "2026-12-06T21:37:29.798Z"
+      "updatedAt": "2026-12-31T16:49:43.268Z"
     },
     {
       "name": "hashicorp",
@@ -31,7 +31,7 @@
       "sourceUri": "hashicorp/agent-skills",
       "catalogPath": "/home/prad/.omp/plugins/cache/marketplaces/hashicorp/marketplace.json",
       "addedAt": "2026-11-23T19:54:01.733Z",
-      "updatedAt": "2026-12-06T21:37:29.987Z"
+      "updatedAt": "2026-12-31T16:49:43.581Z"
     }
   ]
 }

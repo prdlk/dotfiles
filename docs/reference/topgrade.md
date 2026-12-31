@@ -65,13 +65,13 @@ Left out on purpose, though topgrade would detect them:
 
 topgrade runs pre-, post- and custom commands with `$SHELL -c`, fish in a terminal. A command that needs POSIX syntax (`${VAR:-default}`, `VAR=value cmd`) goes through `sh -c` or `env`.
 
-[`skillsync`](scripts.md#skillsync) moves skills that exist only on this machine into the repo, commits and pushes them, and reinstalls them from it, so the custom commands below start from the pushed repo. topgrade aborts the whole run when a pre-command fails; a failed skillsync (a dirty checkout, a rejected push) prints a warning instead and the upgrade continues.
+[`skillsync`](scripts.md#skillsync) checks the skills on this machine against the repo's plugin groups. A skill that exists only here is reported, not moved: it needs a group, which `skillsync` on a terminal asks for. topgrade aborts the whole run when a pre-command fails; a failed skillsync (a dirty checkout) prints a warning instead and the upgrade continues.
 
 ## Custom commands
 
 | Name | Command |
 | --- | --- |
-| Agent skills (prdlk/skills) | `~/.local/bin/skills-sync --pull` |
+| Agent skills (prdlk/skills) | `~/.local/bin/skills-sync --pull`: the `skills.yaml` groups for the agent directories and as omp plugins |
 | Atuin | `~/.atuin/bin/atuin update` (topgrade's own atuin step needs `atuin-update`, which atuin's installer does not ship) |
 | Omarchy update (Omarchy) | `env OMARCHY_UPDATE_UNATTENDED=0 omarchy update -y` |
 

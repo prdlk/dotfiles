@@ -3,46 +3,64 @@
 # source repo (.chezmoidata/skills.yaml), so skills-sync installs them
 # everywhere.
 #
-#   skillsync           report, confirm, then move the missing skills
-#   skillsync --check   report only; exit 1 if any skill is missing or drifted
-#   skillsync --yes     move without asking
+#   skillsync                 report, then ask a group for each missing
+#                             skill (gum choose), confirm and move them
+#   skillsync --check         report only; exit 1 if any skill is missing or
+#                             drifted
+#   skillsync --yes           move without asking, into --group's group;
+#                             without --group, missing skills are reported and
+#                             left alone (a skill's group is a choice: what
+#                             topgrade runs)
+#   skillsync --group <g>     the group (plugins/<g>) for every missing skill
 #
 # Works in the source's local checkout (<ghq root>/github.com/<owner>/<repo>),
 # which must be clean (gh commit would sweep up other changes); fast-forwards
 # it first. Scans the real skill directories (with a SKILL.md; symlinks are
 # skipped) in ~/.agents/skills, ~/.claude/skills and ~/.omp/agent/skills, or
 # the colon-separated $SKILLSYNC_ROOTS; the first root holding a name wins.
-# Against the checkout's .github/skills each skill is:
-#   missing    not in the repo: copied there (cp -RL), committed and pushed
-#              with `gh commit --auto --push`; after the push the local
-#              original is removed (under ~/.omp/agent/skills replaced by a
-#              symlink into the checkout) and skills-sync reinstalls it
+# Against the checkout's plugins/<group>/skills/<name> each skill is:
+#   missing    in no group: copied into the chosen group (cp -RL), committed
+#              and pushed with `gh commit --auto --push`; after the push the
+#              local original is removed (under ~/.omp/agent/skills replaced by
+#              a symlink into the checkout) and skills-sync reinstalls it when
+#              the group is one of skills.yaml's groups
 #   drifted    in the repo with other content: reported, never moved
-#   repo-only  in the repo, not on this machine: reported (skills-sync
-#              installs it)
+#   repo-only  in one of skills.yaml's groups, not on this machine: reported
+#              (skills-sync installs it); other groups are only counted
 # A failed commit or push leaves the local originals as they are.
 # Rendered from dot_local/bin/executable_skillsync.tmpl; edit that.
 set -u
 
 usage() {
-    echo "usage: skillsync [--check] [--yes]" >&2
+    echo "usage: skillsync [--check] [--yes] [--group <group>]" >&2
     exit 2
 }
 
 check=0
 yes=0
-for arg in "$@"; do
-    case $arg in
+group=
+while [ $# -gt 0 ]; do
+    case $1 in
     --check) check=1 ;;
     --yes) yes=1 ;;
+    --group)
+        [ $# -gt 1 ] || usage
+        group=$2
+        shift
+        ;;
+    --group=*) group=${1#--group=} ;;
     *) usage ;;
     esac
+    shift
 done
 
 source={{ .skills.source | quote }}
+# The groups skills-sync installs here.
+groups={{ .skills.groups | join " " | quote }}
 repo=$(printf '%s\n' "$source" | sed -E 's#^https://github\.com/##; s#(\.git)?(/tree/.*)?/?$##')
 checkout=${GHQ_ROOT:-$HOME/Code}/github.com/$repo
-skills_dir=$checkout/.github/skills
+plugins_dir=$checkout/plugins
+catalog=$checkout/.claude-plugin/marketplace.json
 sources_json=$checkout/.github/skill-sources.json
 omp_root=$HOME/.omp/agent/skills
 roots=${SKILLSYNC_ROOTS:-$HOME/.agents/skills:$HOME/.claude/skills:$omp_root}
@@ -61,15 +79,29 @@ fi
 [ "$check" = 1 ] || command -v gh >/dev/null 2>&1 || die "gh is not installed; nothing moved"
 echo "skillsync: pulling $checkout"
 git -C "$checkout" pull --ff-only --no-rebase -q || die "$checkout did not fast-forward"
-[ -d "$skills_dir" ] || die "$skills_dir does not exist"
+[ -d "$plugins_dir" ] && [ -f "$catalog" ] || die "$checkout has no plugins/ and .claude-plugin/marketplace.json"
+command -v jq >/dev/null 2>&1 || die "jq is not installed"
+# Every group the catalog lists, the installed ones first.
+all_groups=$(jq -r '.plugins[].name' "$catalog") || die "cannot read $catalog"
+choices=$(printf '%s\n' "$all_groups" | while IFS= read -r g; do
+    case " $groups " in *" $g "*) echo "0 $g" ;; *) echo "1 $g" ;; esac
+done | sort -s -k1,1 | cut -d' ' -f2)
+if [ -n "$group" ]; then
+    printf '%s\n' "$all_groups" | grep -qx "$group" || die "no group '$group' in $catalog (groups: $(printf '%s\n' "$all_groups" | tr '\n' ' '))"
+fi
 
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 trap 'exit 130' INT TERM
 # seen/<name>: path of the first candidate of that name; dups/<name>: later
 # copies identical to it (finished like the first); linked/<name>: a root
-# holds a symlink of that name.
-mkdir "$tmp/seen" "$tmp/dups" "$tmp/linked"
+# holds a symlink of that name; repo/<name>: its directory in the checkout;
+# dest/<name>: the group a missing skill moves into.
+mkdir "$tmp/seen" "$tmp/dups" "$tmp/linked" "$tmp/repo" "$tmp/dest"
+for dir in "$plugins_dir"/*/skills/*; do
+    [ -f "$dir/SKILL.md" ] || continue
+    printf '%s\n' "$dir" >"$tmp/repo/${dir##*/}"
+done
 : >"$tmp/names"
 : >"$tmp/missing"
 : >"$tmp/drifted"
@@ -102,19 +134,26 @@ done <"$tmp/roots"
 
 insync=0
 while IFS= read -r name; do
-    if [ ! -d "$skills_dir/$name" ]; then
+    if [ ! -f "$tmp/repo/$name" ]; then
         printf '%s\n' "$name" >>"$tmp/missing"
-    elif diff -r -q "$(cat "$tmp/seen/$name")" "$skills_dir/$name" >/dev/null 2>&1; then
+    elif diff -r -q "$(cat "$tmp/seen/$name")" "$(cat "$tmp/repo/$name")" >/dev/null 2>&1; then
         insync=$((insync + 1))
     else
         printf '%s\n' "$name" >>"$tmp/drifted"
     fi
 done <"$tmp/names"
 
-for dir in "$skills_dir"/*; do
-    [ -d "$dir" ] || continue
-    name=${dir##*/}
-    [ -f "$tmp/seen/$name" ] || [ -e "$tmp/linked/$name" ] || printf '%s\n' "$name" >>"$tmp/repo-only"
+# group of a repo skill: plugins/<group>/skills/<name>
+repo_group() { dir=$(cat "$tmp/repo/$1"); dir=${dir%/skills/*}; echo "${dir##*/}"; }
+other=0
+for file in "$tmp/repo"/*; do
+    [ -f "$file" ] || continue
+    name=${file##*/}
+    [ -f "$tmp/seen/$name" ] || [ -e "$tmp/linked/$name" ] && continue
+    case " $groups " in
+    *" $(repo_group "$name") "*) printf '%s\n' "$name" >>"$tmp/repo-only" ;;
+    *) other=$((other + 1)) ;;
+    esac
 done
 
 # Vendored from upstream (.github/skill-sources.json: {"skills": {<name>: …}}).
@@ -133,7 +172,7 @@ ndrifted=$(count "$tmp/drifted")
 nrepo=$(count "$tmp/repo-only")
 
 echo
-echo "Missing from $repo ($nmissing): will be moved"
+echo "Missing from $repo ($nmissing): in no group; moved into one"
 while IFS= read -r name; do
     printf '  %s  %s' "$name" "$(cat "$tmp/seen/$name")"
     if [ -f "$tmp/dups/$name" ]; then
@@ -150,10 +189,11 @@ while IFS= read -r name; do
         echo "      vendored from upstream: local changes belong in .github/skill-patches/$name.patch"
     fi
 done <"$tmp/drifted"
-echo "Repo only ($nrepo): not on this machine; skills-sync installs these"
+echo "Repo only ($nrepo): in this machine's groups, not on it; skills-sync installs these"
 while IFS= read -r name; do
-    printf '  %s\n' "$name"
+    printf '  %s  (%s)\n' "$name" "$(repo_group "$name")"
 done <"$tmp/repo-only"
+echo "In other groups: $other (not installed here)"
 echo "In sync: $insync"
 echo
 
@@ -166,8 +206,32 @@ if [ "$nmissing" -eq 0 ]; then
     exit 0
 fi
 
+# A group for each missing skill: --group, else asked on the terminal.
+ask=0
+if [ -z "$group" ]; then
+    if [ "$yes" = 1 ] || ! (: </dev/tty) 2>/dev/null; then
+        echo "skillsync: $nmissing skill(s) not moved: each needs a group; run skillsync (asks) or skillsync --yes --group <group>"
+        exit 0
+    fi
+    command -v gum >/dev/null 2>&1 || die "gum is not installed; rerun with --group <group>"
+    ask=1
+fi
+while IFS= read -r name; do
+    if [ "$ask" = 1 ]; then
+        # shellcheck disable=SC2086 # one choice per group
+        dest=$(gum choose --header "Group for $name (this machine installs: $groups)" $choices </dev/tty 2>/dev/tty) ||
+            exit 130
+    else
+        dest=$group
+    fi
+    printf '%s\n' "$dest" >"$tmp/dest/$name"
+    case " $groups " in
+    *" $dest "*) ;;
+    *) warn "$name: group $dest is not installed here; the moved skill leaves ~/.agents/skills and ~/.claude/skills" ;;
+    esac
+done <"$tmp/missing"
+
 if [ "$yes" = 0 ] && (: </dev/tty) 2>/dev/null; then
-    command -v gum >/dev/null 2>&1 || die "gum is not installed; rerun with --yes to move without asking"
     gum confirm "Move $nmissing skill(s) into $repo and push?" </dev/tty 2>/dev/tty
     case $? in
     0) ;;
@@ -197,12 +261,14 @@ while IFS= read -r name; do
         warn "$name: SKILL.md has name '$fm', not '$name'; skipped"
         continue
     fi
-    if cp -RL "$src" "$skills_dir/$name" && diff -r -q "$src" "$skills_dir/$name" >/dev/null; then
+    dest=$plugins_dir/$(cat "$tmp/dest/$name")/skills
+    if mkdir -p "$dest" && cp -RL "$src" "$dest/$name" && diff -r -q "$src" "$dest/$name" >/dev/null; then
+        printf '%s\n' "$dest/$name" >"$tmp/repo/$name"
         printf '%s\n' "$name" >>"$tmp/moved"
-        echo "skillsync: copied $name"
+        echo "skillsync: copied $name into ${dest#"$checkout"/}"
     else
-        rm -rf "${skills_dir:?}/${name:?}"
-        warn "$name: copy into $skills_dir failed; skipped"
+        rm -rf "${dest:?}/${name:?}"
+        warn "$name: copy into $dest failed; skipped"
     fi
 done <"$tmp/missing"
 
@@ -221,7 +287,7 @@ finish() { # name path
         return
     }
     case $2 in
-    "$omp_root"/*) ln -s "$skills_dir/$1" "$2" || warn "could not link $2" ;;
+    "$omp_root"/*) ln -s "$(cat "$tmp/repo/$1")" "$2" || warn "could not link $2" ;;
     esac
 }
 

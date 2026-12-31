@@ -1,21 +1,27 @@
-# Agent skills come from one place: github.com/prdlk/skills, installed whole by
-# the Skills CLI through ~/.local/bin/skills-sync
-# (dot_local/bin/executable_skills-sync.tmpl). `chezmoi apply` runs it
+# Agent skills come from one place: github.com/prdlk/skills, a marketplace of
+# per-scope plugin groups (plugins/<group>/skills/<name>). This machine gets
+# the groups listed here, through ~/.local/bin/skills-sync
+# (dot_local/bin/executable_skills-sync.tmpl): the Skills CLI installs each
+# group for the agents below, and omp installs each as a marketplace plugin
+# (<group>@<marketplace>). `chezmoi apply` runs it
 # (.chezmoiscripts/run_onchange_after_25-skills.sh.tmpl) whenever this file or
-# the script changes, and topgrade runs `skills-sync --pull` on every upgrade:
-# it installs every skill in the source (`skills add <source> -g -y -a <agents>
-# --skill '*'`), then removes any CLI-installed skill whose recorded source is
-# something else.
+# the script changes, and topgrade runs `skills-sync --pull` on every upgrade.
+# Skills and plugins of any other group or source are removed.
 #
-# source: anything `skills add` accepts. Pin a ref with a tree URL
-#   (https://github.com/prdlk/skills/tree/<ref>).
+# source: owner/repo, or a tree URL to pin a ref
+#   (https://github.com/prdlk/skills/tree/<ref>); each group installs from
+#   <source>/plugins/<group>.
+# groups: plugin groups to install (see the repo's README for the list); the
+#   other groups stay available per project (`omp plugin install
+#   <group>@prdlk --scope project`, `npx skills add prdlk/skills/plugins/<group>`).
 # agents: `universal` is the shared ~/.agents/skills library (Codex, Gemini
 #   CLI, OpenCode, Zed, …); `claude-code` links ~/.claude/skills/<name>.
 #
 # Skills that other packages install (omarchy and diagnose-crash from
-# /usr/share/omarchy, terminal-browser) are not in the CLI's lock file and are
-# never touched.
+# /usr/share/omarchy, terminal-browser, superwhisper, cua-driver) are not in
+# the CLI's lock file and are never touched.
 skills:
   cli: skills@1.7.0
   agents: [universal, claude-code]
   source: prdlk/skills
+  groups: [core, engineering, brain, orchestration, browser, leaf, devtools, desktop]

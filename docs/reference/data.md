@@ -113,14 +113,16 @@ Both targets are rendered files. Edit the YAML, not the output. The full alias l
 skills:
   cli: skills@1.7.0                 # pinned CLI, run as npx -y <cli>
   agents: [universal, claude-code]  # install targets
-  source: prdlk/skills              # every skill in this repo is installed
+  source: prdlk/skills              # the marketplace of plugin groups
+  groups: [core, engineering, brain, orchestration, browser, leaf, devtools, desktop]
 ```
 
 | Key | Meaning |
 | --- | --- |
 | `cli` | npm spec of the Skills CLI |
 | `agents` | `-a` targets: `universal` is `~/.agents/skills`, `claude-code` is `~/.claude/skills` |
-| `source` | Any value that `skills add` accepts. `prdlk/skills` follows the default branch; `https://github.com/prdlk/skills/tree/<ref>` pins a ref. |
+| `source` | `owner/repo` (follows the default branch) or `https://github.com/prdlk/skills/tree/<ref>` (pins a ref). Each group installs from `<source>/plugins/<group>`. |
+| `groups` | The plugin groups this machine installs, for the Skills CLI and as omp plugins `<group>@prdlk`. The repo's README lists all groups. |
 
 ## user.yaml
 

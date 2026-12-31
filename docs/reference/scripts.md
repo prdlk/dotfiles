@@ -283,30 +283,33 @@ With no arguments, it prints the **Project Tasks** palette items as JSON for the
 ## skillsync
 
 ```sh
-skillsync           # report, confirm, move missing skills into prdlk/skills
-skillsync --check   # report only; exit 1 if a skill is missing or drifted
-skillsync --yes     # move without asking
+skillsync                       # report, ask a group per missing skill, confirm, move
+skillsync --check               # report only; exit 1 if a skill is missing or drifted
+skillsync --yes --group <g>     # move every missing skill into plugins/<g>, without asking
+skillsync --yes                 # what topgrade runs: report; missing skills stay (no group)
 ```
 
 Rendered from `dot_local/bin/executable_skillsync.tmpl` with [`skills.yaml`](data.md#skillsyaml). It moves skills that exist only on this machine into the prdlk/skills repo; [`skills-sync`](#skills-sync) goes the other way and installs the repo's skills on this machine.
 
-1. Works in `${GHQ_ROOT:-~/Code}/github.com/prdlk/skills`. Exits 1 if it is missing, not a git checkout, or has uncommitted changes (`gh commit` would include them), then `git pull --ff-only` (exit 1 if that fails).
+1. Works in `${GHQ_ROOT:-~/Code}/github.com/prdlk/skills`. Exits 1 if it is missing, not a git checkout, or has uncommitted changes (`gh commit` would include them), then `git pull --ff-only` (exit 1 if that fails). The groups are the plugin names in its `.claude-plugin/marketplace.json`; `--group` must be one of them.
 2. Scans `~/.agents/skills`, `~/.claude/skills` and `~/.omp/agent/skills` in that order, or the colon-separated `SKILLSYNC_ROOTS`. A candidate is a real directory (symlinks are skipped) holding a `SKILL.md`. The first root holding a name wins. A later copy that is identical (`diff -r -q`) is listed next to it and finished with it in step 8; one that differs prints a warning with both paths and is left alone.
-3. Prints each category with its count, compared to the checkout's `.github/skills`:
+3. Prints each category with its count, compared to the checkout's `plugins/<group>/skills/<name>`:
 
 | Category | Meaning | Action |
 | --- | --- | --- |
-| Missing | Not in the repo | Moved |
+| Missing | In no group | Moved into a group |
 | Drifted | In the repo with different content (a local edit or an older install) | Reported only. For a skill in `.github/skill-sources.json` it notes that changes belong in `.github/skill-patches/<name>.patch` |
-| Repo only | In the repo, not in any root (no copy, no symlink) | Reported; `skills-sync` installs these |
+| Repo only | In one of `skills.yaml`'s groups, not in any root (no copy, no symlink) | Reported; `skills-sync` installs these |
+| In other groups | In a group `skills.yaml` does not list | Counted only |
 
 4. `--check` stops here: exit 1 if any skill is missing or drifted, else 0. With nothing missing, it exits 0.
-5. On a terminal without `--yes`, `gum confirm` asks first (No exits 0; without gum, it exits 1 and asks for `--yes`).
-6. For each missing skill whose `SKILL.md` frontmatter `name:` equals its directory name (others are skipped with a warning): `cp -RL` into `.github/skills/<name>`, checked with `diff -r -q`.
-7. `gh commit --auto --push` in the checkout. On failure it exits 1; the copies stay uncommitted in the checkout and the local originals are untouched.
-8. After the push it removes each local original and its identical copies in later roots; one under `~/.omp/agent/skills` becomes a symlink to the checkout's `.github/skills/<name>`. Then it runs `skills-sync` to install the moved skills from the pushed repo, and prints a summary with counts.
+5. A group for each missing skill: `--group`, else `gum choose` on the terminal (this machine's groups first). With `--yes` and no `--group`, or without a terminal, it prints that the skills need a group and exits 0. A group that `skills.yaml` does not list prints a warning: the moved skill leaves `~/.agents/skills` and `~/.claude/skills` at the next sync.
+6. On a terminal without `--yes`, `gum confirm` asks (No exits 0).
+7. For each missing skill whose `SKILL.md` frontmatter `name:` equals its directory name (others are skipped with a warning): `cp -RL` into `plugins/<group>/skills/<name>`, checked with `diff -r -q`.
+8. `gh commit --auto --push` in the checkout. On failure it exits 1; the copies stay uncommitted in the checkout and the local originals are untouched.
+9. After the push it removes each local original and its identical copies in later roots; one under `~/.omp/agent/skills` becomes a symlink to the skill's new directory in the checkout. Then it runs `skills-sync` to install the moved skills from the pushed repo, and prints a summary with counts.
 
-**Needs:** `git`, `gh` with the `gh commit` extension (prdlk/gh-commit), `gum` (or `--yes`), `jq` (optional).
+**Needs:** `git`, `jq`, `gh` with the `gh commit` extension (prdlk/gh-commit), `gum` (or `--group`).
 
 topgrade runs `skillsync --yes` as a pre-command, before every other step, wherever the checkout exists; a failure there warns and the upgrade continues ([topgrade](topgrade.md#pre-commands)).
 
@@ -317,22 +320,24 @@ skills-sync          # sync
 skills-sync --pull   # fast-forward the prdlk/skills checkout first
 ```
 
-Rendered from `dot_local/bin/executable_skills-sync.tmpl` with [`skills.yaml`](data.md#skillsyaml). It installs the prdlk/skills repo's skills on this machine; [`skillsync`](#skillsync) goes the other way and moves local-only skills into the repo.
+Rendered from `dot_local/bin/executable_skills-sync.tmpl` with [`skills.yaml`](data.md#skillsyaml). It installs the `skills.yaml` groups of the prdlk/skills repo on this machine; [`skillsync`](#skillsync) goes the other way and moves local-only skills into the repo.
 
 1. Puts `~/.local/share/mise/shims` first on `PATH`. Without `npx` or `jq`, it prints a warning and exits 0.
 2. `--pull`: `git pull --ff-only` in `${GHQ_ROOT:-~/Code}/github.com/prdlk/skills`. A diverged checkout stays, with a warning.
 3. One-time migration: deletes skill directories that hold symlinks into the chezmoi source, a symlinked `~/.agents/.skill-lock.json`, and `~/.local/state/chezmoi/skills.txt`.
-4. `skills add prdlk/skills -g -y -a universal -a claude-code --skill '*'`.
-5. Reads `${XDG_STATE_HOME:-~/.local/state}/skills/.skill-lock.json`. Runs `skills remove -g -y` for each skill whose `source` is not `prdlk/skills` and that is still on disk.
-6. Exits 1 if step 4 or 5 failed. A failed install removes nothing.
+4. For each group: `skills add prdlk/skills/plugins/<group> -g -y -a universal claude-code --skill '*'`. The first failure exits 1 and removes nothing.
+5. Reads the CLI's lock (`$XDG_STATE_HOME/skills/.skill-lock.json` when `XDG_STATE_HOME` is set, else `~/.agents/.skill-lock.json`). The CLI rewrites a skill's `updatedAt` on every install, so an entry not updated in step 4 is from another group or source. `skills remove -g -y` removes each such skill that is still on disk; a failure exits 1.
+6. Without `omp`, it stops here. Otherwise it finds the omp marketplace whose `sourceUri` is `prdlk/skills` in `~/.omp/marketplaces.json` (`omp plugin marketplace add` when there is none, else `omp plugin marketplace update`).
+7. For each group: `omp plugin install <group>@<marketplace>` when it is not installed; `omp plugin upgrade <group>@<marketplace>` when its install directory is missing or differs from the marketplace clone's `plugins/<group>`. Every other `@<marketplace>` plugin in user scope is uninstalled. A failure exits 1.
 
 | Path | Contents |
 | --- | --- |
 | `~/.agents/skills/<name>/` | The skill files (`universal`) |
 | `~/.claude/skills/<name>` | Symlink to `../../.agents/skills/<name>` |
-| `~/.local/state/skills/.skill-lock.json` | The CLI install record |
+| `~/.agents/.skill-lock.json` | The CLI install record (`$XDG_STATE_HOME/skills/` when that is set) |
+| `~/.omp/plugins/cache/plugins/prdlk___<group>___0.0.0/` | The omp plugin of a group |
 
-Skills that other packages install (on Omarchy: `omarchy`, `omarchy-app`, `diagnose-crash`, `terminal-browser`) are not in the lock, so the sync does not touch them. **Started by:** [25-skills](chezmoi-scripts.md#25-skills), topgrade (`--pull`). **Needs:** `npx`, `jq`, `git`.
+Skills that other packages install (on Omarchy: `omarchy`, `omarchy-app`, `diagnose-crash`, `terminal-browser`) are not in the lock, so the sync does not touch them. **Started by:** [25-skills](chezmoi-scripts.md#25-skills), topgrade (`--pull`). **Needs:** `npx`, `jq`, `git`; `omp` for the plugins.
 
 ## ssh-tmux
 

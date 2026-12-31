@@ -1,0 +1,65 @@
+{
+  "plugins": {
+    "omp.nvim": {
+      "version": "3.0.0",
+      "enabledFeatures": null,
+      "enabled": true
+    },
+    "@dietrichgebert/ponytail": {
+      "version": "4.13.0",
+      "enabledFeatures": null,
+      "enabled": true
+    },
+    "floorplan": {
+      "version": "0.11.0",
+      "enabledFeatures": null,
+      "enabled": true
+    },
+    "terraform": {
+      "version": "1.0.0",
+      "enabledFeatures": null,
+      "enabled": true
+    },
+    "core": {
+      "version": "0.0.0",
+      "enabledFeatures": null,
+      "enabled": true
+    },
+    "engineering": {
+      "version": "0.0.0",
+      "enabledFeatures": null,
+      "enabled": true
+    },
+    "brain": {
+      "version": "0.0.0",
+      "enabledFeatures": null,
+      "enabled": true
+    },
+    "orchestration": {
+      "version": "0.0.0",
+      "enabledFeatures": null,
+      "enabled": true
+    },
+    "leaf": {
+      "version": "0.0.0",
+      "enabledFeatures": null,
+      "enabled": true
+    },
+    "devtools": {
+      "version": "0.0.0",
+      "enabledFeatures": null,
+      "enabled": true
+    },
+    "desktop": {
+      "version": "0.0.0",
+      "enabledFeatures": null,
+      "enabled": true
+    },
+    "browser": {
+      "version": "0.0.0",
+      "enabledFeatures": null,
+      "enabled": true
+    }
+  },
+  "settings": {}
+}

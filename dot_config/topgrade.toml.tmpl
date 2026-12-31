@@ -70,10 +70,11 @@ arch_package_manager = "pacman"
 {{- end }}
 
 [pre_commands]
-# Before any step: skills that exist only on this machine move into the
-# skills repo, get committed and pushed (`gh commit --auto --push`), and are
-# reinstalled from it (~/.local/bin/skillsync; --yes, as the rest of the run
-# asks nothing). Skipped where the repo has no local checkout. topgrade aborts
+# Before any step: the skills on this machine checked against the skills
+# repo's plugin groups (~/.local/bin/skillsync --yes, as the rest of the run
+# asks nothing). A skill that is in no group is only reported, since its
+# group is a choice: `skillsync` asks for one, commits and pushes it. Skipped
+# where the repo has no local checkout. topgrade aborts
 # the whole run when a pre-command fails, so a failure (a dirty checkout, a
 # rejected push) only warns: skillsync has already said why, and the
 # upgrade goes on.
