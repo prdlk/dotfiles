@@ -143,6 +143,7 @@ Interactive shells only, in this order:
 | `clip-last` | Runs `$history[1]` again, sends the output to `cpy`, and shows a `notify-send` notification |
 | `fish_title` | `prompt_pwd`, or `<host (10 chars)>:<pwd>` over SSH |
 | `fish_user_key_bindings` | The [key bindings](keybindings.md) |
+| `git-active [-d days] [-n limit] [-c]` | The `origin` URLs of the git repos under `$HOME` with the most commits by you (each repo's `user.name` or `user.email`, all branches, no merges) in the last 30 days, top 20, most first. `-c` prefixes each with its count. Clones of one repo count once (https or ssh URL, with or without `.git`). Skips `.cache`, `node_modules`, `.cargo`, `.rustup`, `go/pkg`, mise's installs, the Trash and `~/Library`. |
 | `ghg <repo>` | `ghg-clone <repo>`, cd into the clone, `clear`, `onefetch` |
 | `ghn <org>/<name>` | `~/.local/bin/ghn`, then cd into the new repo |
 | `gho` | `pick ghq-repos`, cd into the result, `clear`, `onefetch` in git repos |
