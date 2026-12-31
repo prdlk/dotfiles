@@ -1,0 +1,45 @@
+#!/bin/sh
+# omniwm-mono-icons [--force]: greyscale copies of the app icons OmniWM's bar
+# shows. For every `["<bundle id>"] = "~/.config/omniwm/icons/<bundle id>.png"`
+# entry in workspaceBar.iconOverrides (~/.config/omniwm/settings.luau), it
+# finds the installed app, takes its icon from AppKit (NSWorkspace, so
+# asset-catalog icons work too) at 1024 px and writes it at 256 px in greyscale.
+# An icon is redrawn only when missing or older than its app (an update), or
+# with --force. Apps that aren't installed are skipped; OmniWM then keeps
+# their own icon. Runs from chezmoi apply (run_onchange_after_47-omniwm-icons).
+set -eu
+
+settings="$HOME/.config/omniwm/settings.luau"
+dir="$HOME/.config/omniwm/icons"
+force=0
+[ "${1:-}" = "--force" ] && force=1
+
+[ -f "$settings" ] || exit 0
+command -v magick >/dev/null || { echo "omniwm-mono-icons: magick (ImageMagick) not found" >&2; exit 1; }
+mkdir -p "$dir"
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+made=0
+for id in $(sed -n 's|.*\["\([^"]*\)"\] *= *"~/.config/omniwm/icons/[^"]*\.png".*|\1|p' "$settings"); do
+    app=$(mdfind "kMDItemCFBundleIdentifier == '$id'" 2>/dev/null | head -n 1)
+    [ -n "$app" ] || continue
+    # The real bundle: /Applications/Safari.app is a link, whose icon has an alias badge.
+    app=$(cd "$app" && pwd -P)
+    out="$dir/$id.png"
+    if [ "$force" -eq 0 ] && [ -f "$out" ] && [ "$out" -nt "$app" ]; then
+        continue
+    fi
+    # The icon's TIFF holds every size, largest first.
+    osascript -l JavaScript - "$app" "$tmp/icon.tiff" <<'EOF' >/dev/null
+ObjC.import('AppKit')
+function run(argv) {
+    return $.NSWorkspace.sharedWorkspace.iconForFile(argv[0]).TIFFRepresentation.writeToFileAtomically(argv[1], true)
+}
+EOF
+    # Luminance only, alpha kept; a touch of contrast so flat icons don't go muddy.
+    magick "$tmp/icon.tiff[0]" -resize 256x256 -colorspace Gray -sigmoidal-contrast 3x50% "$out"
+    made=$((made + 1))
+done
+[ "$made" -eq 0 ] || echo "omniwm-mono-icons: $made icon(s) in $dir"

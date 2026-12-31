@@ -1,0 +1,9 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/bin/sh
+# The OmniWM bar's greyscale app icons (workspaceBar.iconOverrides in
+# dot_config/omniwm/settings.luau): render the missing or outdated ones.
+# Reruns when the override list changes.
+# overrides hash: {{ regexFindAll "\\[\"[^\"]+\"\\] = \"~/.config/omniwm/icons/[^\"]+\"" (include "dot_config/omniwm/settings.luau") -1 | join "\n" | sha256sum }}
+set -eu
+exec "$HOME/.local/bin/omniwm-mono-icons"
+{{ end -}}
