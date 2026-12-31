@@ -21,7 +21,7 @@ private_dot_gnupg/          encrypted GPG secret keys
 private_dot_atuin/          atuin config, themes and encrypted sync key
 dot_config/                 bash bat fish gh gh-dash ghostty go lazydocker lazygit
                             shell starship.toml.tmpl starship-ssh.toml.tmpl
-                            omniwm tern tmux tmux-palette
+                            mise/conf.d omniwm tern tmux tmux-palette
                             topgrade.toml.tmpl workmux yazi zsh
 dot_local/bin/              scripts for every shell
 private_Library/            macOS: Application Support/Tern, links to dot_config/tern
@@ -85,7 +85,7 @@ Patterns match target paths relative to `$HOME`. chezmoi does not write or remov
 | `.config/tmux/plugins/**` except `tpm`, `tmux-palette-plugin` | Always | Plugins from [45-tmux-plugins](chezmoi-scripts.md#45-tmux-plugins) or tpm. The two exceptions are externals. |
 | `.config/fish/fish_variables` | Always | fish universal variables, written at runtime |
 | `.config/nvim/lazy-lock.json`, `.config/nvim/.git/**`, `.config/nvim/.omc/**`, `.config/nvim/.understand-anything/**` | Always | State in the nvim external |
-| `.config/mise`, `.config/mise/**` | Always | mise versions are local to each machine |
+| `.config/mise/config.toml` | Always | Local to each machine (`mise use -g` writes it). `conf.d/dotfiles.toml` is managed. |
 
 `.gitignore` covers the source side: `dot_config/lazygit/dot_omc`, `dot_config/fish/fish_variables` and `__pycache__/` are never committed.
 

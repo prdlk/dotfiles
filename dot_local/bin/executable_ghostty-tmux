@@ -13,9 +13,9 @@
 # A server started here inherits this PATH. Ghostty launched from the desktop
 # or the macOS Dock has no shell init (macOS: PATH is /usr/bin:/bin:/usr/sbin:
 # /sbin), so add where tmux itself and the tools tmux plugins shell out to
-# live: Homebrew's prefix (macOS: tmux, bun, fzf, zoxide), mise's shims
-# (Ubuntu's tmux, bun for tmux-palette, fzf, zoxide) and cargo's bin for the
-# cargo-installed ones (tmux-expose, which prefix E opens in a popup). Arch's
+# live: Homebrew's prefix (macOS: the formulae), mise's shims (the CLI tools:
+# tmux off Arch, bun for tmux-palette, fzf, zoxide, tmux-expose, which prefix
+# E opens in a popup) and cargo's bin (crates cargo installed itself). Arch's
 # tmux is /usr/bin/tmux, already on PATH. ~/.local/bin goes first: the tmux
 # with images that 44-tmux-images builds there wins over the package's.
 for brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do

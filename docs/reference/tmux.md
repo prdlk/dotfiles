@@ -8,7 +8,7 @@ The tmux config and the tmux command palette. For the design, see [tmux design](
 | Palette source | `dot_config/tmux-palette/`: `commands.json`, `hidden.json`, `shortcuts.json`, `theme.json`, `palettes/*.json` |
 | Target | `~/.config/tmux/`, `~/.config/tmux-palette/` |
 | Plugins | `~/.config/tmux/plugins/` (tpm and tmux-palette-plugin are [externals](externals.md)) |
-| Package | `tmux` (mise on Ubuntu), the fallback |
+| Package | `tmux` in [`packages.mise`](data.md#packagesmise), the fallback |
 | Binary | `~/.local/bin/tmux`: tmux master with images, built by [44-tmux-images](chezmoi-scripts.md#44-tmux-images) from the `~/.local/src/tmux` [external](externals.md) |
 
 The plain files are symlinks. The `executable_` scripts are copies: after an edit in place, run `chezmoi re-add <file>`.

@@ -59,9 +59,19 @@ Moving one back in is the reverse: copy the tracked files into `dot_config/<app>
 
 ## Packages: everything the configs call
 
-`.chezmoidata/packages.yaml` is the install manifest: every tool this repo configures, and everything its configs call from aliases, key bindings, palette items and openers (yazi's previewers and `mpv`, `eza` for `ls`, …), plus what the install scripts themselves use. Everything in it is installed by `chezmoi apply`, except that `chezmoi init`'s Install choice `slim` (servers) skips `packages.shared.cargo`; there is no per-package picker. When a config starts calling a new binary, declare it in the same change. Terminals and desktop apps belong to the desktop layer's manifest; the exception is Ghostty's macOS cask, since its config lives here.
+`.chezmoidata/packages.yaml` is the install manifest: every tool this repo configures, and everything its configs call from aliases, key bindings, palette items and openers (yazi's previewers and `mpv`, `eza` for `ls`, …), plus what the install scripts themselves use. Everything in it is installed by `chezmoi apply`, except that `chezmoi init`'s Install choice `slim` (servers) skips the `packages.mise` entries with `full: true` (the cargo crates, and rustup); there is no per-package picker. When a config starts calling a new binary, declare it in the same change. Terminals and desktop apps belong to the desktop layer's manifest; the exception is Ghostty's macOS cask, since its config lives here.
 
-`packages.tools` has one entry per package, saying how each OS gets it (`10-packages`).
+`packages.mise` is the default for every CLI tool, on every OS: one entry per tool, rendered into `~/.config/mise/conf.d/dotfiles.toml` (`dot_config/mise/conf.d/dotfiles.toml.tmpl`) at `"latest"`, installed by `mise install` in `15-tools`, upgraded by topgrade's `mise` step (`omarchy update`'s `mise up` on Omarchy). `~/.config/mise/config.toml` stays local (`mise use -g`) and overrides it.
+
+|Key|Meaning|
+|---|---|
+|`tool`|registry short name or backend spec (`aqua:owner/repo`, `github:owner/repo`, `cargo:<crate>`)|
+|`options`|backend options (`github:` `matching`, `bin`)|
+|`os`|mise `os` list when the tool has no build for every OS; `packages.tools` covers the rest|
+|`full`|`true`: full install only (`slim` skips it)|
+|`replaces`|`brew` / `aur` packages an earlier manifest installed; `15-tools` removes them once mise has the tool|
+
+`packages.tools` is only what mise does not install (system libraries, build tools, fish, fonts, casks, what the scripts need before mise): one entry per package, saying how each OS gets it (`10-packages`).
 
 |Key|Used on|Installed by|
 |---|---|---|
@@ -69,17 +79,14 @@ Moving one back in is the reverse: copy the tracked files into `dot_config/<app>
 |`aur`|Arch|`yay` or `paru` (yay bootstrapped if neither exists)|
 |`brew` / `cask`|macOS|Homebrew formula / cask (Homebrew bootstrapped if missing)|
 |`apt`|Ubuntu|`apt-get install`|
-|`mise`|Ubuntu, when the entry has no `apt`|`mise use -g <spec>` in `15-tools` (registry short name or backend spec such as `aqua:owner/repo`)|
 
-A key left out means the tool is not installed on that OS. Verify names before committing: `pacman -Si` / the AUR RPC (`https://aur.archlinux.org/rpc/v5/info?arg[]=<pkg>`), `https://formulae.brew.sh/api/formula/<name>.json` (or `cask/`), `https://packages.ubuntu.com/noble/<pkg>`, `mise registry <tool>`. Prefer `mise` over `apt` on Ubuntu when apt's version is years behind or the binary is renamed (`batcat`, `fdfind`).
+A key left out means the tool is not installed on that OS. Verify names before committing: `mise registry <tool>`, `pacman -Si` / the AUR RPC (`https://aur.archlinux.org/rpc/v5/info?arg[]=<pkg>`), `https://formulae.brew.sh/api/formula/<name>.json` (or `cask/`), `https://packages.ubuntu.com/noble/<pkg>`.
 
 |Key|Installed by|When|
 |---|---|---|
-|`shared.cargo`|`15-tools`, after installing rustup if `cargo` is missing|every OS|
-|`shared.mise`|`15-tools`: `mise use -g` for tools absent from the global config|every OS|
 |`shared.gh_extensions`|`20-gh-extensions` (fish script, so fish config is sourced)|every OS|
 
-CLIs that mise can install go in `shared.mise`, not a curl installer; `15-tools` curl-installs only rustup and, on Ubuntu, mise itself (`https://mise.run`). Desktop-only packages (Wayland utilities, GUI apps) belong in os/envfiles.
+CLIs that mise can install go in `packages.mise`, not a curl installer (cargo crates as `cargo:<crate>` with `full: true`); `15-tools` curl-installs only atuin, rustup (full install) and mise itself where it is missing (always on Ubuntu, `https://mise.run`). Desktop-only packages (Wayland utilities, GUI apps) belong in os/envfiles.
 
 ## Verify
 

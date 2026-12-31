@@ -1,34 +1,36 @@
 #!/bin/sh
-# Tools that come from their own installers rather than the OS package
-# manager: atuin (setup.atuin.sh) on every OS, rustup (cargo) and the
-# packages.shared.cargo crates, mise itself on
-# Ubuntu, and the global mise tools: packages.shared.mise on every OS plus, on
-# Ubuntu, the packages.tools entries that have a `mise` spec and no `apt`.
-# Runs before 20-gh-extensions, whose fish session sources ~/.cargo/env.fish
-# (conf.d/rustup.fish) and activates mise. The rendered lists change with the
-# manifest, which re-runs this.
+# Tools that come from mise or from their own installers rather than the OS
+# package manager:
+#   mise itself where 10-packages has not installed it (Ubuntu has no
+#     package; anywhere else a fallback): https://mise.run, into ~/.local/bin
+#   atuin (setup.atuin.sh) on every OS
+#   rustup on the full install: the cargo that mise's cargo: tools build with
+#   every packages.mise tool: `mise install`, from
+#     ~/.config/mise/conf.d/dotfiles.toml (applied before after-scripts run)
+# then removes what those replace. Runs before 20-gh-extensions, whose fish
+# session sources ~/.cargo/env.fish (conf.d/rustup.fish) and activates mise.
+# The manifest's hash below changes with packages.mise or the Install choice,
+# which re-runs this; so does the rendered cleanup.
+# packages.mise hash: {{ list .packages.mise (get . "install") | toJson | sha256sum }}
 {{- $family := includeTemplate "os-family" . }}
-{{- $mise := .packages.shared.mise }}
-{{- if eq $family "debian" }}
-{{-   range .packages.tools }}
-{{-     if and (hasKey . "mise") (not (hasKey . "apt")) }}{{ $mise = append $mise .mise }}{{ end }}
-{{-   end }}
-{{- end }}
+{{- $full := ne (toString (get . "install")) "slim" }}
 set -eu
 
 # Where rustup puts cargo and mise.run puts mise; chezmoi's environment can
 # predate the shell config that adds them.
 PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
 export PATH
-{{- if eq $family "darwin" }}
+{{- if eq $family "arch" }}
+if [ "$(id -u)" -eq 0 ]; then SUDO=""; else SUDO="sudo"; fi
+{{- else if eq $family "darwin" }}
 for brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
     [ -x "$brew" ] && eval "$("$brew" shellenv)" && break
 done
-{{- else if eq $family "debian" }}
-
-# mise is in neither the Ubuntu archive nor this manifest's apt list.
-command -v mise >/dev/null 2>&1 || curl -fsSL https://mise.run | sh
 {{- end }}
+
+# mise: Ubuntu has no package for it, and a failed or skipped package install
+# elsewhere must not leave a machine without its package manager.
+command -v mise >/dev/null 2>&1 || curl -fsSL https://mise.run | sh
 
 # atuin: its own installer (setup.atuin.sh) on every OS, into ~/.atuin/bin;
 # `atuin update` (a topgrade command) upgrades it. --non-interactive --only:
@@ -43,61 +45,71 @@ fi
 # rejects the history database the newer one has migrated.
 {{- if eq $family "arch" }}
 if pacman -Q atuin >/dev/null 2>&1; then
-    if [ "$(id -u)" -eq 0 ]; then SUDO=""; else SUDO="sudo"; fi
     $SUDO pacman -Rns --noconfirm atuin || echo "warning: could not remove the pacman atuin; remove it by hand" >&2
 fi
 {{- else if eq $family "darwin" }}
 if brew list --formula atuin >/dev/null 2>&1; then
     brew uninstall --formula atuin || echo "warning: could not remove the Homebrew atuin; remove it by hand" >&2
 fi
-{{- else if eq $family "debian" }}
-if command -v mise >/dev/null 2>&1 && mise ls --global --json | jq -e 'has("atuin")' >/dev/null; then
+{{- end }}
+if mise ls --global --json | jq -e 'has("atuin")' >/dev/null; then
     mise unuse -g atuin || echo "warning: could not remove the mise atuin; run mise unuse -g atuin" >&2
 fi
-{{- end }}
+{{- if $full }}
 
-{{- if and .packages.shared.cargo (ne (toString (get . "install")) "slim") }}
-
-# rustup: -y answers its prompt (no tty under chezmoi); --no-modify-path keeps
-# it out of the shell rc files, which are symlinks into this repo and already
-# source ~/.cargo/env (bash, zsh, fish conf.d/rustup.fish).
+# rustup: the toolchain for mise's cargo: tools (a global mise `rust` would
+# set RUSTUP_TOOLCHAIN and override every project's rust-toolchain.toml).
+# -y answers its prompt (no tty under chezmoi); --no-modify-path keeps it out
+# of the shell rc files, which are symlinks into this repo and already source
+# ~/.cargo/env (bash, zsh, fish conf.d/rustup.fish). topgrade's rustup step
+# upgrades it.
 if ! command -v cargo >/dev/null 2>&1; then
     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path
 fi
-
-# cargo-binstall first, from its release binary: the crates below then come as
-# prebuilt binaries where one exists (falling back to a source build), and
-# cargo-update (topgrade's cargo step) uses it for upgrades too.
-if ! command -v cargo-binstall >/dev/null 2>&1; then
-    curl -L --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/cargo-bins/cargo-binstall/main/install-from-binstall-release.sh | bash
-fi
-installed=$(cargo install --list | awk '/^[^ ]/{print $1}')
-{{ range .packages.shared.cargo -}}
-echo "$installed" | grep -qx {{ . | quote }} || cargo binstall --no-confirm --locked --disable-telemetry {{ . | quote }}
-{{ end }}
 {{- end }}
-{{- if $mise }}
 
-# Global mise tools. Only tools absent from the global config are added, so a
-# local pin (node = "22") is never rewritten to latest; `mise install` then
-# fetches any configured version that is not installed yet.
-if command -v mise >/dev/null 2>&1; then
-    global=$(mise ls --global --json)
-    missing=''
-    for tool in{{ range $mise }} {{ . | quote }}{{ end }}; do
-        # the global config's key: the spec without @version or [options]
-        key=${tool%@*}
-        echo "$global" | jq -e --arg t "${key%%\[*}" 'has($t)' >/dev/null || missing="$missing $tool"
+# Every tool of ~/.config/mise/conf.d/dotfiles.toml (and of the local
+# config.toml) that is not installed yet; mise skips a tool whose `os` does
+# not match. A failure fails this script after the cleanup below, so the next
+# apply tries again; the cleanup only touches what mise did install.
+cd "$HOME"
+status=0
+mise install --yes || status=$?
+
+# What the mise tools replace: removed once mise has installed the tool, so
+# two copies are not upgraded side by side. A package another one depends on
+# stays (the package manager refuses) with a warning.
+replaced() { mise where "$1" >/dev/null 2>&1; }
+{{- range .packages.mise }}
+{{-   $r := get . "replaces" }}
+{{-   if $r }}
+{{-     if and (eq $family "darwin") (get $r "brew") }}
+if replaced {{ .tool | quote }} && brew list --formula {{ $r.brew | quote }} >/dev/null 2>&1; then
+    brew uninstall --formula {{ $r.brew | quote }} || echo "warning: Homebrew {{ $r.brew }} kept; mise provides {{ .tool }}" >&2
+fi
+{{-     else if and (eq $family "arch") (get $r "aur") }}
+if replaced {{ .tool | quote }} && pacman -Q {{ $r.aur | quote }} >/dev/null 2>&1; then
+    $SUDO pacman -Rns --noconfirm {{ $r.aur | quote }} || echo "warning: AUR {{ $r.aur }} kept; mise provides {{ .tool }}" >&2
+fi
+{{-     end }}
+{{-   end }}
+{{- end }}
+# The crates an earlier manifest installed with cargo: tmux-expose and
+# cargo-binstall are mise tools now (a ~/.cargo/bin copy would shadow them
+# in tmux, unupgraded), cargo-update only served topgrade's cargo step.
+if command -v cargo >/dev/null 2>&1; then
+    crates=$(cargo install --list | awk '/^[^ ]/{print $1}')
+    # crate=its mise tool (none: removed regardless)
+    for pair in tmux-expose=cargo:tmux-expose cargo-binstall=cargo-binstall cargo-update=; do
+        crate=${pair%%=*} tool=${pair#*=}
+        echo "$crates" | grep -qx "$crate" || continue
+        [ -z "$tool" ] || replaced "$tool" || continue
+        cargo uninstall --quiet "$crate" || echo "warning: could not cargo uninstall $crate" >&2
     done
-    # shellcheck disable=SC2086 # one word per tool
-    [ -z "$missing" ] || mise use -g $missing
-    mise install{{ range $mise }} {{ . | quote }}{{ end }}
-    # omp's own installer (omp.sh/install) put a binary in ~/.local/bin, which
-    # precedes mise's shims on PATH; drop it once mise provides omp.
-    if [ -f "$HOME/.local/bin/omp" ] && [ ! -L "$HOME/.local/bin/omp" ] && mise which omp >/dev/null 2>&1; then
-        rm -f "$HOME/.local/bin/omp"
-    fi
-else
-    echo "warning: mise not installed — skipping mise tools" >&2
 fi
-{{- end }}
+# omp's own installer (omp.sh/install) put a binary in ~/.local/bin, which
+# precedes mise's shims on PATH; drop it once mise provides omp.
+if [ -f "$HOME/.local/bin/omp" ] && [ ! -L "$HOME/.local/bin/omp" ] && mise which omp >/dev/null 2>&1; then
+    rm -f "$HOME/.local/bin/omp"
+fi
+exit "$status"

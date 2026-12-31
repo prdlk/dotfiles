@@ -57,7 +57,7 @@ Steps 1, 4 and 5 need a terminal (`/dev/tty`). Without one, they do nothing. Ste
 | Choice | Installs |
 | --- | --- |
 | `full` | Everything in [`packages.yaml`](data.md#packagesyaml) |
-| `slim` | All but `packages.shared.cargo` (no rustup, no crates). For servers. |
+| `slim` | All but the `packages.mise` entries with `full: true` (no rustup, no cargo crates). For servers. |
 
 Two other conditions apply to every choice. A machine without GitHub HTTPS credentials skips the private externals. A machine without the age key skips the encrypted files.
 

@@ -19,7 +19,7 @@ The fish login shell step is also in init, not in an apply script. `chsh` needs 
 
 `chezmoi apply` must be safe to run at any time. If apply upgraded packages, a small config change could also bring a new major version of a tool. So apply only installs what is missing, and the `run_onchange_` scripts run only when their inputs change.
 
-Upgrades come from `chezmoi update` and `update`, through topgrade. topgrade upgrades the system packages (`omarchy update`, pacman, apt or Homebrew) and the tool updaters (cargo, mise, gh extensions, …).
+Upgrades come from `chezmoi update` and `update`, through topgrade. topgrade upgrades the system packages (`omarchy update`, pacman, apt or Homebrew) and the tool updaters (mise for every CLI tool, rustup, gh extensions, …).
 
 ## Why topgrade runs in the same terminal
 

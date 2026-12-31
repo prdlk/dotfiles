@@ -6,7 +6,7 @@ The package upgrade step of `chezmoi update` and `update`.
 | --- | --- |
 | Source | `dot_config/topgrade.toml.tmpl` (rendered per OS) |
 | Target | `~/.config/topgrade.toml` |
-| Package | `topgrade`: AUR (Arch), Homebrew (macOS), mise (Ubuntu) |
+| Package | `topgrade` in [`packages.mise`](data.md#packagesmise) |
 | Started by | [`topgrade-run`](scripts.md#topgrade-run), from [90-topgrade](chezmoi-scripts.md#90-topgrade) or [`update`](scripts.md#update) |
 
 ## Settings
@@ -18,32 +18,42 @@ The package upgrade step of `chezmoi update` and `update`.
 | `pre_sudo` | Arch, Ubuntu | Asks for sudo once, at the start |
 | `arch_package_manager` | `pacman` | |
 
-## System step
+## Steps
 
-| Machine | Step |
+`[misc] only` is an allowlist: only these steps run. Pre-, post- and custom commands always run. topgrade otherwise runs every step it detects, and a new release adds more.
+
+| Machine | `only` |
 | --- | --- |
-| Omarchy | `system` off; the last custom command, "Omarchy update", runs `omarchy update` (see below) |
-| Arch | `system` = pacman |
-| Ubuntu | `system` = apt |
-| macOS | `brew_formula`, `brew_cask`; `system` (`softwareupdate`) is off |
+| Omarchy | `rustup`, `github_cli_extensions`, `tmux`, `vim`, `custom_commands` |
+| macOS | `brew_formula`, `brew_cask`, `mise`, `rustup`, `github_cli_extensions`, `tmux`, `vim`, `custom_commands` |
+| Arch without Omarchy, Ubuntu | `system`, `mise`, `rustup`, `github_cli_extensions`, `tmux`, `vim`, `custom_commands` |
 
-## Disabled steps
+| Step | Upgrades |
+| --- | --- |
+| `system` | pacman (Arch), apt (Ubuntu) |
+| `brew_formula`, `brew_cask` | Homebrew formulae and casks |
+| `mise` | `mise plugins update`, `mise self-update` when mise is not from a package manager (`mise.run`), `mise upgrade`: every [`packages.mise`](data.md#packagesmise) tool to its latest release. `mise upgrade` prunes the old version after its grace period. |
+| `rustup` | The Rust toolchain that mise's `cargo:` tools build with |
+| `github_cli_extensions` | `packages.shared.gh_extensions` |
+| `tmux` | tpm's plugins |
+| `vim` | Neovim's plugins (lazy.nvim sync, headless) |
+| `custom_commands` | [Custom commands](#custom-commands) and `~/.config/topgrade.d` |
+
+Omarchy has no `system` and no `mise`: the last custom command, "Omarchy update", runs `omarchy update`, which upgrades pacman and runs `mise up`. topgrade's `system` step would pass `-y` alone, which makes `omarchy update` unattended: no reboot offer, and a package conflict aborts. macOS has no `system`: `softwareupdate` stays manual.
+
+Left out on purpose, though topgrade would detect them:
 
 | Step | Reason |
 | --- | --- |
 | `chezmoi` | `chezmoi update` runs topgrade |
 | `git_repos` | `chezmoi update` syncs the externals |
-| `containers` | Would pull `:latest` for every image |
-| `self_update` | The package manager installs topgrade |
-| `uv`, `typst` | Their self-update overwrites the mise install |
+| `self_update` | mise upgrades topgrade |
+| `cargo` | The crates are mise `cargo:` tools |
 | `yazi` | `ya pkg upgrade` rewrites `dot_config/yazi/package.toml` |
-| `system` (Omarchy) | Its `omarchy update -y` is unattended: no reboot offer, a package conflict aborts. "Omarchy update" replaces it |
-| `mise` (Omarchy) | `omarchy update` runs `mise up` |
-| `hermes_agent` | `hermes update` stays manual |
-| `github_cli_skills`, `skills` | Skills come only from prdlk/skills |
-| `system` (macOS) | macOS updates stay manual |
-
-Other steps use topgrade defaults. The `cargo` step runs `cargo install-update -a` (prebuilt binaries through `cargo-binstall`).
+| `uv`, `typst` | Their self-update overwrites the mise install |
+| `atuin` | The "Atuin" custom command |
+| `skills`, `github_cli_skills` | Skills come only from prdlk/skills |
+| `restarts` | needrestart |
 
 ## Pre-commands
 
@@ -65,7 +75,7 @@ topgrade runs pre-, post- and custom commands with `$SHELL -c`, fish in a termin
 | Atuin | `~/.atuin/bin/atuin update` (topgrade's own atuin step needs `atuin-update`, which atuin's installer does not ship) |
 | Omarchy update (Omarchy) | `env OMARCHY_UPDATE_UNATTENDED=0 omarchy update -y` |
 
-Custom commands are topgrade's last steps (only `restarts` follows) and run in file order, so "Omarchy update" runs after everything else. It is the full Omarchy update: free-space check, snapshot, keyrings, `pacman -Syu`, migrations, orphan removal, service restarts, `post-update` hooks, `mise up`, AUR packages, boot verification, then a reboot offer when the kernel changed. `-y` skips its start prompt (`topgrade-run` already asked); `OMARCHY_UPDATE_UNATTENDED=0` keeps the reboot offer and lets a package conflict be answered, both of which `-y` alone turns off. It asks for sudo itself.
+Custom commands are topgrade's last steps and run in file order, so "Omarchy update" runs after everything else. It is the full Omarchy update: free-space check, snapshot, keyrings, `pacman -Syu`, migrations, orphan removal, service restarts, `post-update` hooks, `mise up`, AUR packages, boot verification, then a reboot offer when the kernel changed. `-y` skips its start prompt (`topgrade-run` already asked); `OMARCHY_UPDATE_UNATTENDED=0` keeps the reboot offer and lets a package conflict be answered, both of which `-y` alone turns off. It asks for sudo itself.
 
 ## Post-commands
 

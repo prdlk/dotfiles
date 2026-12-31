@@ -12,7 +12,7 @@ Every `run_` script in `.chezmoiscripts/`. Scripts in that directory run as if t
 | 2 | [`run_before_06-overrides.sh.tmpl`](#06-overrides) | before | Every apply | Moves aside local files that replaced a symlink |
 | 3 | [`run_onchange_before_10-packages.sh.tmpl`](#10-packages) | before | Package lists change | System packages |
 | — | Files, symlinks, externals | — | Every apply | Also removes the `.chezmoiremove` targets |
-| 4 | [`run_onchange_after_15-tools.sh.tmpl`](#15-tools) | after | Crate or mise lists change | mise (Ubuntu), rustup, cargo crates, mise tools |
+| 4 | [`run_onchange_after_15-tools.sh.tmpl`](#15-tools) | after | `packages.mise` or the Install choice changes | mise (where missing), atuin, rustup (full), mise tools, removal of what they replace |
 | 5 | [`run_onchange_after_20-gh-extensions.sh.tmpl`](#20-gh-extensions) | after | Extension list changes | gh extensions |
 | 6 | [`run_onchange_after_25-skills.sh.tmpl`](#25-skills) | after | sha256 of `.skills` (as JSON) or `dot_local/bin/executable_skills-sync.tmpl` changes | Agent skills |
 | 7 | [`run_onchange_after_30-bat-cache.sh.tmpl`](#30-bat-cache) | after | sha256 of `dot_config/bat/themes/cyberdream.tmTheme` or `dot_config/bat/config` changes | `bat cache --build` |
@@ -55,7 +55,7 @@ It exits 0 without action when `git` is missing. On Omarchy it skips `~/.config/
 
 ## 10-packages
 
-Installs every `packages.tools` entry of [`packages.yaml`](data.md#packagesyaml) for the [OS family](platforms.md#os-family). It uses `sudo` unless it runs as root. It installs only what is missing:
+Installs every `packages.tools` entry (what mise does not install) of [`packages.yaml`](data.md#packagesyaml) for the [OS family](platforms.md#os-family). It uses `sudo` unless it runs as root. It installs only what is missing:
 
 - It skips a name that is already a command on `PATH` (mise shims excluded). A copy from another source would collide with the package files.
 - It installs each list in one transaction. If that fails, it installs packages one at a time and lists the failures in `warning: not installed (files already on the system?): …`. The apply continues.
@@ -64,31 +64,33 @@ Installs every `packages.tools` entry of [`packages.yaml`](data.md#packagesyaml)
 | --- | --- |
 | `arch` | 1. `pacman -T` removes `arch` names that an installed package provides (`mise-bin` provides `mise`). 2. `pacman -S --needed --noconfirm` installs the rest. 3. The `aur` names go through the same `pacman -T` filter. 4. With AUR names left and no `yay` or `paru`, it bootstraps `yay`: from a sync repo if `pacman -Si yay` finds it, else it builds `yay-bin` with `makepkg -si` (not as root). 5. `yay -S --needed --noconfirm` (else `paru`). Without a helper, it prints `warning: no yay/paru and none could be bootstrapped — skipping AUR packages: …`. |
 | `darwin` | 1. Finds `brew` at `/opt/homebrew/bin/brew` or `/usr/local/bin/brew`, else runs Homebrew's official installer with `NONINTERACTIVE=1`. 2. Loads `brew shellenv`. 3. Installs missing `brew` formulae, then missing `cask` entries. It upgrades nothing. |
-| `debian` | 1. `apt-get update`, then `ca-certificates`, `curl`, `gnupg`, `software-properties-common`, `xz-utils`. 2. Adds `ppa:fish-shell/release-4` if no `fish-shell` source exists, then `apt-get update`. 3. `apt-get install -y` of every `apt` entry. 4. If `~/.local/share/fonts/VictorMonoNerdFont` is missing, downloads nerd-fonts `VictorMono.tar.xz` into it and runs `fc-cache -f`. Ubuntu `mise` entries come from [15-tools](#15-tools). |
+| `debian` | 1. `apt-get update`, then `ca-certificates`, `curl`, `gnupg`, `software-properties-common`, `xz-utils`. 2. Adds `ppa:fish-shell/release-4` if no `fish-shell` source exists, then `apt-get update`. 3. `apt-get install -y` of every `apt` entry. 4. If `~/.local/share/fonts/VictorMonoNerdFont` is missing, downloads nerd-fonts `VictorMono.tar.xz` into it and runs `fc-cache -f`. |
 
 For any other OS it prints a warning and installs nothing.
 
 ## 15-tools
 
-Installs tools that do not come from the OS package manager. It puts `~/.cargo/bin` and `~/.local/bin` first on `PATH`. A failed step stops the script, so the next apply tries again.
+Installs mise, atuin, rustup and every mise tool, then removes what they replace. It puts `~/.cargo/bin` and `~/.local/bin` first on `PATH`. It runs again when `packages.mise` or the Install choice changes.
 
 | Step | Condition | Action |
 | --- | --- | --- |
 | Homebrew environment | macOS | `brew shellenv` |
+| mise | No `mise` (always on Ubuntu; elsewhere a fallback for a failed package install) | `curl -fsSL https://mise.run \| sh`, into `~/.local/bin` |
 | atuin | `~/.atuin/bin/atuin` missing | `curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuin.sh \| ATUIN_NO_MODIFY_PATH=1 sh -s -- --non-interactive --only`: the binary only, no `atuin setup`, no rc file edits |
-| Old atuin | A package-manager atuin is installed | `sudo pacman -Rns --noconfirm atuin` (Arch), `brew uninstall --formula atuin` (macOS), `mise unuse -g atuin` (Ubuntu); a failure is a warning |
-| mise | Ubuntu, no `mise` | `curl -fsSL https://mise.run \| sh` |
-| rustup | `packages.shared.cargo` not empty, no `cargo` | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh -s -- -y --no-modify-path` |
-| cargo-binstall | Not on `PATH` | From its release script `install-from-binstall-release.sh` |
-| cargo crates | Every OS | `cargo binstall --no-confirm --locked --disable-telemetry <crate>` for each crate not in `cargo install --list` |
-| mise tools | `mise` installed (else a warning) | `mise use -g` for each tool not in `mise ls --global --json` (matched by the spec without `@version` or `[options]`), then `mise install`. The list is `packages.shared.mise`, plus on Ubuntu the `mise` spec of each `packages.tools` entry without `apt`. A tool in the global config keeps its version. |
+| Old atuin | A package-manager or mise atuin is installed | `sudo pacman -Rns --noconfirm atuin` (Arch), `brew uninstall --formula atuin` (macOS), `mise unuse -g atuin` (every OS); a failure is a warning |
+| rustup | Full install, no `cargo` | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh -s -- -y --no-modify-path` |
+| mise tools | Every OS | `mise install --yes` from `$HOME`: every tool in the global config (`~/.config/mise/conf.d/dotfiles.toml` and the local `config.toml`) that is missing. mise skips a tool whose `os` does not match. |
+| Replaced packages | `mise where <tool>` succeeds | For each `replaces` entry: `brew uninstall --formula` (macOS), `sudo pacman -Rns --noconfirm` of the `aur` name (Arch). A package that another one depends on stays, with a warning. |
+| Old crates | `cargo` installed | `cargo uninstall` of `tmux-expose` and `cargo-binstall` once mise has them, and of `cargo-update` always |
 | Old omp binary | `~/.local/bin/omp` is a regular file and `mise which omp` resolves | Deletes the file, because it is in front of the mise shims on `PATH` |
 
-`--no-modify-path`: the shell rc files already source `~/.cargo/env`.
+A failed `mise install` fails the script after the cleanup, so the next apply tries again. Any other failed step stops the script.
+
+rustup, not mise's `rust`: a global mise `rust` sets `RUSTUP_TOOLCHAIN`, which overrides every project's `rust-toolchain.toml`. `--no-modify-path`: the shell rc files already source `~/.cargo/env`.
 
 ## 20-gh-extensions
 
-Installs each `packages.shared.gh_extensions` entry. fish runs it, so `PATH` and `GITHUB_TOKEN` are those of a fish session.
+Installs each `packages.shared.gh_extensions` entry. fish runs it, so `PATH` and `GITHUB_TOKEN` are those of a fish session. It appends `~/.local/share/mise/shims` to `PATH`, since 15-tools may have just installed gh.
 
 - No `gh`: prints `warning: gh not installed — skipping extensions` and exits 0.
 - `gh auth status` fails: prints `warning: gh not authenticated — run 'gh auth login', then 'chezmoi apply' again` and exits 0.
@@ -102,11 +104,11 @@ Runs [`skills-sync`](scripts.md#skills-sync). A failed sync exits 1, so the next
 
 ## 30-bat-cache
 
-Runs `bat cache --build`, which registers the cyberdream theme. It exits 0 if `bat` is missing.
+Runs `bat cache --build`, which registers the cyberdream theme. It appends the mise shims to `PATH`. It exits 0 if `bat` is missing.
 
 ## 35-yazi-plugins
 
-Runs `ya pkg install`. It exits 0 if `ya` or `${XDG_CONFIG_HOME:-$HOME/.config}/yazi/package.toml` is missing. If the install fails, it deletes `${XDG_CACHE_HOME:-$HOME/.cache}/yazi/packages` and tries once more. Plugins go into `~/.config/yazi/plugins/`, which chezmoi does not manage (except the vendored `bunny.yazi`).
+Runs `ya pkg install`, with the mise shims appended to `PATH`. It exits 0 if `ya` or `${XDG_CONFIG_HOME:-$HOME/.config}/yazi/package.toml` is missing. If the install fails, it deletes `${XDG_CACHE_HOME:-$HOME/.cache}/yazi/packages` and tries once more. Plugins go into `~/.config/yazi/plugins/`, which chezmoi does not manage (except the vendored `bunny.yazi`).
 
 ## 40-gpg-import
 

@@ -20,6 +20,11 @@
 # Exit: topgrade's status; 0 when skipped; 130 on Ctrl-C at the confirm.
 set -u
 
+# topgrade and gum are mise tools: its shims, last, for a caller whose PATH
+# predates them (an apply that just installed them, a shell without mise).
+PATH="$PATH:$HOME/.local/share/mise/shims"
+export PATH
+
 name=topgrade
 stamp="${XDG_STATE_HOME:-$HOME/.local/state}/topgrade/last-ok"
 

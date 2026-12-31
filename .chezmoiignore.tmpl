@@ -123,7 +123,7 @@ Library/**
 .config/nvim/.omc/**
 .config/nvim/.understand-anything/**
 
-# mise tool versions — kept local per-machine, not managed
-.config/mise
-.config/mise/**
+# mise's global config.toml stays local per machine (`mise use -g` writes it);
+# the dotfiles' tools are conf.d/dotfiles.toml, rendered from packages.mise.
+.config/mise/config.toml
 

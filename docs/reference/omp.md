@@ -6,7 +6,7 @@ The omp agent config in `~/.omp`, its provider credentials, and the omp install.
 | --- | --- |
 | Source | `dot_omp/` |
 | Target | `~/.omp/` (symlinks) |
-| Package | `github:can1357/oh-my-pi` in `packages.shared.mise`, installed by [15-tools](chezmoi-scripts.md#15-tools). It is not in the mise registry. |
+| Package | `github:can1357/oh-my-pi` in [`packages.mise`](data.md#packagesmise), installed by [15-tools](chezmoi-scripts.md#15-tools). It is not in the mise registry. |
 | Credentials | `omp-agent.db.gz.age` and `omp-credential-key.age`, restored by [42-omp-auth](chezmoi-scripts.md#42-omp-auth) |
 | Keys | [Shell key bindings](keybindings.md) |
 

@@ -256,10 +256,11 @@ encryption = "age"
     useBuiltin = true
 
 [data]
-    # full: everything in .chezmoidata/packages.yaml. slim: all but the
-    # packages.shared.cargo crates (rustup plus three builds, palette items
-    # only): the servers. Asked once at `chezmoi init`, kept after; ask again
-    # with `chezmoi init --prompt`.
+    # full: everything in .chezmoidata/packages.yaml. slim: all but its
+    # full-only mise tools (`full: true`: cargo-binstall and the cargo:
+    # crates, plus the rustup they build with; palette items only): the
+    # servers. Asked once at `chezmoi init`, kept after; ask again with
+    # `chezmoi init --prompt`.
     install = {{ $install | quote }}
 
 # Existing configs that were in the way of a git-repo external at init:

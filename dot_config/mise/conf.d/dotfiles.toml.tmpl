@@ -1,0 +1,21 @@
+# The dotfiles' mise tools, every one at "latest": packages.mise of
+# .chezmoidata/packages.yaml, rendered by
+# dot_config/mise/conf.d/dotfiles.toml.tmpl; edit those. `mise install`
+# (15-tools) installs them, `mise upgrade` (topgrade; `omarchy update` on
+# Omarchy) moves them to each newest release. ~/.config/mise/config.toml
+# stays local to this machine (`mise use -g`) and overrides this file.
+[tools]
+{{- $slim := eq (toString (get . "install")) "slim" }}
+{{- range .packages.mise }}
+{{-   $os := get . "os" }}
+{{-   $options := get . "options" }}
+{{-   if not (and (get . "full") $slim) }}
+{{-     if or $os $options }}
+{{ .tool | quote }} = { version = "latest"
+{{- with $os }}, os = [{{ range $i, $o := . }}{{ if $i }}, {{ end }}{{ $o | quote }}{{ end }}]{{ end }}
+{{- with $options }}{{ range $k, $v := . }}, {{ $k }} = {{ $v | quote }}{{ end }}{{ end }} }
+{{-     else }}
+{{ .tool | quote }} = "latest"
+{{-     end }}
+{{-   end }}
+{{- end }}

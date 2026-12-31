@@ -10,7 +10,7 @@ if command -q mise
         # made in a clean environment minus its PATH lines, and let hook-env
         # keep the inherited state when nothing differs (~2 ms, against ~12
         # for activate plus a forced hook-env).
-        set -l deps (command -s mise) ~/.config/mise/config.toml /etc/mise/config.toml /etc/mise/conf.d/*.toml
+        set -l deps (command -s mise) ~/.config/mise/config.toml ~/.config/mise/conf.d/*.toml /etc/mise/config.toml /etc/mise/conf.d/*.toml
         _cached_source -d$deps -x '^set -gx (PATH|__MISE_ORIG_PATH) ' -x '^__mise_env_eval --force$' \
             -- env -u __MISE_SESSION -u __MISE_DIFF -u __MISE_ORIG_PATH -u MISE_SHELL mise activate fish
         and __mise_env_eval

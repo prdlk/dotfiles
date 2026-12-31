@@ -6,14 +6,18 @@
 # `chezmoi update`, never a plain `chezmoi apply`). Rendered from
 # dot_config/topgrade.toml.tmpl; edit that.
 #
-# System packages go through the native manager: topgrade's `system` step
-# runs pacman on Arch, apt on Ubuntu, the brew steps on macOS. On Omarchy the
-# "Omarchy update" command at the end of [commands] runs the whole
-# `omarchy update` instead (snapshot, keyrings, pacman, migrations, orphans,
-# service restarts, post-update hooks, mise, AUR, boot check, reboot offer).
-# Chaotic-AUR stays a pacman repo through it: the desktop layer's
-# ~/.config/topgrade.d/chaotic-aur.toml checks it first (topgrade merges
-# topgrade.d before this file, so its commands run before these).
+# The CLI tools are mise's (.chezmoidata/packages.yaml packages.mise, at
+# "latest" in ~/.config/mise/conf.d/dotfiles.toml): the mise step moves each
+# to its newest release (`mise upgrade`, plus `mise self-update` when
+# mise.run installed mise). System packages go through the native manager:
+# topgrade's `system` step runs pacman on Arch, apt on Ubuntu, the brew steps
+# on macOS. On Omarchy the "Omarchy update" command at the end of [commands]
+# runs the whole `omarchy update` instead (snapshot, keyrings, pacman,
+# migrations, orphans, service restarts, post-update hooks, `mise up`, AUR,
+# boot check, reboot offer). Chaotic-AUR stays a pacman repo through it: the
+# desktop layer's ~/.config/topgrade.d/chaotic-aur.toml checks it first
+# (topgrade merges topgrade.d before this file, so its commands run before
+# these).
 
 [misc]
 # Keep going after a failed step instead of asking what to do; the summary at
@@ -23,29 +27,37 @@
 ask_retry = false
 assume_yes = true
 
-# Steps that are not topgrade's job here:
-#   chezmoi      `chezmoi update` is what runs topgrade
-#   git_repos    the git checkouts in $HOME are chezmoi externals
-#   containers   would pull :latest for every local image
-#   self_update  topgrade comes from the package manager
-#   uv, typst    self-updates that would overwrite mise's installs (mise upgrades them)
-#   yazi         `ya pkg upgrade` rewrites dot_config/yazi/package.toml; bump plugins there
-#   hermes_agent `hermes update` stays manual on every host (goliath runs the
-#                gateway; elsewhere ~/.local/bin/hermes only proxies to it)
-#   github_cli_skills, skills
-#                `gh skill update` / `skills update` pull each skill from its
-#                own upstream; every skill here comes from prdlk/skills, which
-#                vendors and patches upstreams itself (the "Agent skills"
-#                command below)
+# Speed: only these steps run (pre-, post- and custom commands always do).
+# topgrade otherwise probes some 200 steps and runs every one it detects
+# (nvim plugins, npm/bun/pip/cargo globals, firmware, flatpak, mandb, …),
+# and a new topgrade release adds more; here nothing runs that is not listed.
+#   system                 pacman / apt
+#   brew_formula, brew_cask  macOS
+#   mise                   every mise tool to its latest release
+#   rustup                 the Rust toolchain mise's cargo: tools build with
+#   github_cli_extensions  packages.shared.gh_extensions
+#   tmux                   tpm's plugins (tmux.conf's @plugin list)
+#   vim                    Neovim's plugins (lazy.nvim sync, headless)
+#   custom_commands        [commands] below and ~/.config/topgrade.d
+# Left out on purpose, though topgrade would detect them: chezmoi (it runs
+# topgrade), git_repos (the checkouts are chezmoi externals), self_update
+# (mise upgrades topgrade), cargo (the crates are mise's cargo: tools), yazi
+# (`ya pkg upgrade` rewrites dot_config/yazi/package.toml; bump plugins
+# there), uv and typst (self-updates over mise's installs), atuin (the
+# "Atuin" command below), skills and github_cli_skills (every skill comes
+# from prdlk/skills: the "Agent skills" commands), restarts (needrestart).
 {{- if $omarchy }}
-#   system       topgrade's would pass -y alone, which makes `omarchy update`
-#                unattended: no reboot offer, no answer to a package conflict
-#                ("Omarchy update" below runs it instead)
-#   mise         `omarchy update` already runs `mise up`
+# Omarchy: no system (topgrade's would pass -y alone, which makes `omarchy
+# update` unattended: no reboot offer, no answer to a package conflict) and
+# no mise (`omarchy update` runs `mise up`): "Omarchy update" below does both.
+only = ["rustup", "github_cli_extensions", "tmux", "vim", "custom_commands"]
 {{- else if eq $family "darwin" }}
-#   system       macOS updates (softwareupdate) stay manual; brew upgrades packages
+# macOS: no system (softwareupdate stays manual); Homebrew upgrades the
+# formulae and casks.
+only = ["brew_formula", "brew_cask", "mise", "rustup", "github_cli_extensions", "tmux", "vim", "custom_commands"]
+{{- else }}
+only = ["system", "mise", "rustup", "github_cli_extensions", "tmux", "vim", "custom_commands"]
 {{- end }}
-disable = ["chezmoi", "git_repos", "containers", "self_update", "uv", "typst", "yazi", "hermes_agent", "github_cli_skills", "skills"{{ if $omarchy }}, "system", "mise"{{ else if eq $family "darwin" }}, "system"{{ end }}]
 {{- if and (not $omarchy) (ne $family "darwin") }}
 
 # The package manager needs sudo: ask once, at the start.

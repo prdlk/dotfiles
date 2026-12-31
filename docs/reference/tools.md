@@ -76,5 +76,5 @@ The config is the external [prdlk/nvim](https://github.com/prdlk/nvim) at `~/.co
 | `fastfetch` | topgrade's post-command (system info after an upgrade) |
 | `eza` | `ls` alias, previews |
 | `python` / `python3` | `atuin-pick`, `omp-session`, `pj` |
-| `tmux-expose`, `cargo-binstall`, `cargo-update` | `packages.shared.cargo`: tmux `prefix E`; topgrade cargo step |
+| `tmux-expose`, `cargo-binstall` | `packages.mise` (`cargo:tmux-expose`), full install only: tmux `prefix E` |
 | Victor Mono Nerd Font | Terminal font |

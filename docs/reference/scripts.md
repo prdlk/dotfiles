@@ -392,6 +392,7 @@ topgrade-run           # confirm, then topgrade in this terminal
 topgrade-run --force   # also within the cooldown
 ```
 
+- It appends `~/.local/share/mise/shims` to `PATH`: topgrade and gum are mise tools.
 - Cooldown: after a run with every step OK, it writes the time to `${XDG_STATE_HOME:-~/.local/state}/topgrade/last-ok`. A start in the next 6 hours (`TOPGRADE_COOLDOWN_HOURS`) prints `topgrade: skipped, every step passed N min ago`. `--force` or `TOPGRADE_FORCE=1` runs it.
 - `gum confirm` asks "Upgrade packages with topgrade now?" on `/dev/tty` (default Yes). No prints `topgrade: skipped` and exits 0; Ctrl-C exits 130. Without gum it starts nothing and exits 1.
 - topgrade then runs in the foreground with `/dev/tty` as stdin, so its sudo prompt works under chezmoi too. It ends with `topgrade: every step OK` or `topgrade: failed steps (exit N); see the summary above`, and the exit status is topgrade's.

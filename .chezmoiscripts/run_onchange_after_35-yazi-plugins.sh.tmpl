@@ -4,6 +4,9 @@
 # (only the vendored bunny.yazi there comes from this repo).
 # package.toml hash: {{ include "dot_config/yazi/package.toml" | sha256sum }}
 set -eu
+# ya comes with yazi, a mise tool (15-tools); chezmoi's environment can
+# predate its shims.
+PATH="$PATH:$HOME/.local/share/mise/shims"
 command -v ya >/dev/null 2>&1 || exit 0
 [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/yazi/package.toml" ] || exit 0
 # ya's clone cache is disposable and clones made by an older ya can break a
