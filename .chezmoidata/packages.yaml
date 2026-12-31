@@ -110,6 +110,7 @@ packages:
     - {cask: omniwm} # the macOS window manager (dot_config/omniwm), the Umbriel session's counterpart; needs macOS 26 on Apple silicon
     - {cask: raycast} # the launcher OmniWM's keys open (Vicinae's counterpart)
     - {cask: brave-origin} # the browser OmniWM's keys and rules use (com.brave.Browser.origin)
+    - {brew: terminal-notifier} # Mullion bar: clicking a meeting notification joins the call
     - {arch: ttf-victor-mono-nerd, cask: font-victor-mono-nerd-font} # glyphs in tmux and nvim; Ubuntu: nerd-fonts release in 10-packages
     - {arch: unzip, apt: unzip} # Mason; macOS ships unzip
     # yazi's previewers (video, archives, PDF, fonts and HEIC) and its `play` opener
