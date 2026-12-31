@@ -21,8 +21,9 @@ Every `run_` script in `.chezmoiscripts/`. Scripts in that directory run as if t
 | 10 | [`run_onchange_after_42-omp-auth.sh.tmpl`](#42-omp-auth) | after | sha256 of `omp-agent.db.gz.age` or `omp-credential-key.age` changes; only with a usable age key | omp database and credentials |
 | 11 | [`run_after_44-tmux-images.sh`](#44-tmux-images) | after | Every apply; builds when the tmux checkout's commit changed | tmux master with images, into `~/.local` |
 | 12 | [`run_after_45-tmux-plugins.sh`](#45-tmux-plugins) | after | Every apply | Clones missing tmux plugins |
-| 13 | [`run_after_50-stale-links.sh.tmpl`](#50-stale-links) | after | Every apply | Removes dangling links |
-| 14 | [`run_after_90-topgrade.sh`](#90-topgrade) | after | `chezmoi update` only | Starts topgrade |
+| 13 | [`run_onchange_after_47-omniwm-icons.sh.tmpl`](#47-omniwm-icons) | after | sha256 of the `iconOverrides` entries in `dot_config/omniwm/settings.luau` changes; macOS only | The OmniWM bar's greyscale app icons |
+| 14 | [`run_after_50-stale-links.sh.tmpl`](#50-stale-links) | after | Every apply | Removes dangling links |
+| 15 | [`run_after_90-topgrade.sh`](#90-topgrade) | after | `chezmoi update` only | Starts topgrade |
 
 General facts:
 
@@ -139,6 +140,10 @@ Builds tmux with image support (Kitty graphics, sixel; see [tmux](tmux.md#images
 ## 45-tmux-plugins
 
 Reads every `set -g @plugin '<owner>/<repo>[#branch]'` line of `${XDG_CONFIG_HOME:-~/.config}/tmux/tmux.conf`. For each plugin whose directory in `~/.config/tmux/plugins/` is missing, it runs `git clone --depth 1 --recursive --shallow-submodules` from `https://github.com/<owner>/<repo>` (or the full URL), on `#branch` if set. It exits 0 if `tmux.conf` is missing. It exits 1 and lists failed clones after it tries all plugins. tpm (`prefix U`) updates the plugins.
+
+## 47-omniwm-icons
+
+Runs [`omniwm-mono-icons`](scripts.md#omniwm-mono-icons), which renders the missing or outdated greyscale icons named by `workspaceBar.iconOverrides` in `dot_config/omniwm/settings.luau` into `~/.config/omniwm/icons/`. The hash covers only those entries, not the rest of the file, which OmniWM rewrites. Renders nothing off macOS.
 
 ## 50-stale-links
 

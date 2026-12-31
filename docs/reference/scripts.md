@@ -21,6 +21,7 @@ The desktop layer has the desktop scripts (`cp-appid`, `free-router`, `kitty-day
 | [`hermes`](#hermes) | sh | Run hermes on goliath |
 | [`host-accent`](#host-accent) | sh | Accent colors of a host |
 | [`mtime-sort`](#mtime-sort) | sh + perl | Sort path lines, newest first |
+| [`omniwm-mono-icons`](#omniwm-mono-icons) | sh + JXA | Greyscale app icons for the OmniWM bar (macOS) |
 | [`omp-auth-save`](#omp-auth-save) | bash | Encrypt omp's database and credential key into the repo |
 | [`omp-continue`](#omp-continue) | sh | nvim and `omp --continue` in tmux |
 | [`omp-session`](#omp-session) | python3 | Resume or start omp for the current repo |
@@ -185,6 +186,10 @@ PLATE is the accent mixed 20% into Hazy Peak's background `#1f1f1f` (the active 
 ## mtime-sort
 
 `… | mtime-sort [--repo]` prints stdin lines newest first, by the mtime of the last tab-separated field. `--repo` uses `<path>/.git/index`. Lines with a missing path are removed. Equal times keep the input order. **Used by:** most pickers, `pj --list`. **Needs:** `perl`.
+
+## omniwm-mono-icons
+
+`omniwm-mono-icons [--force]` renders the greyscale app icons of the OmniWM bar ([OmniWM](omniwm.md#bar)). For each `["<bundle id>"] = "~/.config/omniwm/icons/<bundle id>.png"` entry under `workspaceBar.iconOverrides` in `~/.config/omniwm/settings.luau`, it finds the app with `mdfind`, follows a linked bundle to the real one (`/Applications/Safari.app`, whose icon would carry an alias badge), exports its icon through AppKit (`NSWorkspace iconForFile`, from JavaScript for Automation, so asset-catalog icons work too) as a TIFF, and writes the largest size at 256 px in greyscale with ImageMagick (`-colorspace Gray -sigmoidal-contrast 3x50%`, alpha kept). An icon is redrawn only when missing or older than its app, or with `--force`; an app that isn't installed is skipped. Prints `omniwm-mono-icons: N icon(s) in …` when it drew any. **Started by:** [47-omniwm-icons](chezmoi-scripts.md#47-omniwm-icons). macOS only (`.chezmoiignore.tmpl`). **Needs:** `magick`.
 
 ## omp-auth-save
 
