@@ -36,8 +36,9 @@ Name and email for git are .chezmoidata/user.yaml, not prompted. */ -}}
 {{- if stat $encrypted -}}
 {{-   $_ := output "sh" "-c" `
 # $4 (.chezmoitemplates/age-key-check.sh) prints yes when the key is the
-# identity of the recipient.
-matches() { [ "$(sh -c "$4" "$0" "$1" "$3")" = yes ]; }
+# identity of the recipient. Saved here: in a function, $1.. are its own.
+key=$1 recipient=$3 check=$4
+matches() { [ "$(sh -c "$check" "$0" "$key" "$recipient")" = yes ]; }
 # A key that already decrypts the secrets: nothing to ask.
 if [ -f "$1" ]; then
     if matches; then
