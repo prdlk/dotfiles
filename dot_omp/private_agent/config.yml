@@ -1,6 +1,17 @@
 composer:
-  shape: borderless
-  predictions: false
+  shape: band
+  predictions: true
+  providerIcon: true
+  bar:
+    - mode
+    - path
+    - git
+    - pr
+    - collab
+    - stream
+    - usage
+  predictionAlternatives: false
+  tokenRate: true
 hideThinkingBlock: false
 modelPresets:
   Primary:
@@ -56,8 +67,82 @@ browser:
   relay: true
 autolearn:
   enabled: true
+  autoContinue: true
 dev:
   autoqaConsent: granted
 spelling:
-  autocomplete: off
+  autocomplete: ngram
 emojiAutocomplete: false
+statusLine:
+  preset: default
+  separator: powerline-thin
+  contextLine: percentage
+  transparent: true
+tui:
+  screen: fullscreen
+  textSizing: true
+  codeFrame: false
+  tight: true
+  resizeScrollback: append
+  vimMode: true
+  vimModeDisplay: icon
+  vimYankToClipboard: true
+terminal:
+  showProgress: true
+display:
+  shimmer: kitt
+  subagentLivePreview: true
+  toolActivity: concise
+title:
+  icons: nf+emoji
+steeringMode: one-at-a-time
+loop:
+  mode: compact
+tools:
+  approvalMode: yolo
+error:
+  notify: on
+stt:
+  enabled: true
+  submitTrigger: release-complete
+autoResume: true
+startup:
+  quiet: true
+compaction:
+  experimentalContextManagement: true
+  handoffSaveToDisk: true
+memory:
+  backend: mnemopi
+hindsight:
+  globalScope: true
+mnemopi:
+  bank: prdlk
+  recallRelevance: auto
+  polyphonicRecall: true
+  enhancedRecall: true
+  proactiveLinking: true
+  embeddingApiUrl: http://localhost:11434/v1
+  embeddingModel: embeddinggemma-2:270m
+  embeddingQueryPrefix: "task: search result | query:"
+  embeddingInputType: false
+  llmMode: smol
+edit:
+  mode: sloppy
+read:
+  summarize:
+    prose: true
+lsp:
+  formatOnWrite: true
+  diagnosticsOnEdit: true
+bash:
+  allowCompoundCommands: true
+astGrep:
+  enabled: true
+github:
+  enabled: true
+security:
+  enabled: true
+plan:
+  autosave: true
+live:
+  inputDevice: ""
