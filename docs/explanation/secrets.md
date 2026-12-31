@@ -14,7 +14,7 @@ The cost: the master password is the only protection of every secret in a public
 
 A server does not need the ssh key or the API keys. At `chezmoi init`, press Enter instead of the password. Then `.chezmoiignore.tmpl` ignores every `encrypted_` file. The apply does not try to decrypt them, so it does not fail. A later `chezmoi init` asks again.
 
-A key from another setup is a special case. It exists, but it cannot decrypt the files, and the apply fails with `incorrect identity for recipient block`. So init compares the public key of the identity with the recipient. If they differ, init moves the key to `key.txt.stale` and asks for the password.
+A key from another setup is a special case. It exists, but it cannot decrypt the files, and the apply fails with `incorrect identity for recipient block`. So init checks that the identity belongs to the recipient: it encrypts a test string to the recipient and decrypts it with the identity (`.chezmoitemplates/age-key-check.sh`, through a throwaway chezmoi config, since chezmoi has no identity flag and 2.75 removed `age-keygen -y`). If that fails, init moves the key to `key.txt.stale` and asks for the password.
 
 The template `.chezmoitemplates/age-key` does the same check on every apply. It returns `yes` only when `key.txt` is the identity of the recipient. `.chezmoiignore.tmpl` and [42-omp-auth](../reference/chezmoi-scripts.md#42-omp-auth) use it.
 

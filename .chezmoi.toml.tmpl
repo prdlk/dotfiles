@@ -35,9 +35,12 @@ Name and email for git are .chezmoidata/user.yaml, not prompted. */ -}}
 {{- $recipient := "age1v6j26xeydxgn5vtv2unjszd5aq6a0l6s50plc6x539u95usmhyeqxcup96" -}}
 {{- if stat $encrypted -}}
 {{-   $_ := output "sh" "-c" `
+# $4 (.chezmoitemplates/age-key-check.sh) prints yes when the key is the
+# identity of the recipient.
+matches() { [ "$(sh -c "$4" "$0" "$1" "$3")" = yes ]; }
 # A key that already decrypts the secrets: nothing to ask.
 if [ -f "$1" ]; then
-    if "$0" age-keygen -y "$1" 2>/dev/null | grep -qxF "$3"; then
+    if matches; then
         exit 0
     fi
     mv -f "$1" "$1.stale"
@@ -64,7 +67,7 @@ for try in 1 2 3; do
     # --no-tty: chezmoi reads the passphrase from stdin instead of the terminal.
     if err=$(printf '%s\n' "$password" | "$0" --no-tty age decrypt --passphrase --output "$1" "$2" 2>&1 >/dev/null); then
         chmod 600 "$1"
-        if "$0" age-keygen -y "$1" 2>/dev/null | grep -qxF "$3"; then
+        if matches; then
             ok "Password accepted; secrets unlocked."
             exit 0
         fi
@@ -88,7 +91,7 @@ for try in 1 2 3; do
     fi
 done
 echo "Secrets skipped after three wrong passwords; run chezmoi init again to add them." >/dev/tty
-` .chezmoi.executable $identity $encrypted $recipient -}}
+` .chezmoi.executable $identity $encrypted $recipient (include (joinPath .chezmoi.sourceDir ".chezmoitemplates/age-key-check.sh")) -}}
 {{- end -}}
 {{- $install := promptChoiceOnce . "install" "Install" (list "full" "slim") "full" -}}
 {{- /* 3. Existing configs in the way of a git-repo external: replace each (old

@@ -8,7 +8,7 @@ The repo is the chezmoi source directory `~/.local/share/chezmoi`. Remote: [prdl
 
 ```text
 .chezmoi.toml.tmpl          config template, rendered by chezmoi init
-.chezmoitemplates/          age-key, github-access, host-accent, os-family
+.chezmoitemplates/          age-key, age-key-check.sh, github-access, host-accent, os-family
 .chezmoidata/               aliases, externals, packages, skills, user (.yaml)
 .chezmoiexternal.toml       nvim, tpm, tmux-palette-plugin
 .chezmoiignore.tmpl         ignore rules
