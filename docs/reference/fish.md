@@ -55,7 +55,6 @@ fish sources `conf.d/*.fish` in name order, then `config.fish`.
 | `PI_BASH_NO_CI` | `1`: omp's bash tool does not export `CI=true` |
 | `GITEA_LOGIN` | `prad.codes` |
 | `GITLAB_HOST` | `git.sonr.org` |
-| `GITHUB_TOKEN` | `gh auth token`, if not set and gh is logged in. Cached in `$XDG_RUNTIME_DIR/fish-gh-token` (mode 600) with the mtime of gh's `hosts.yml`. |
 | `FREE_ROUTER_PORT`, `FREE_ROUTER_API_KEY` | From `~/.config/free-router/env`, if it exists (desktop layer only) |
 | `EDITOR`, `VISUAL` | `nvim` |
 | `BROWSER` | `/usr/bin/brave-origin`, if it exists |

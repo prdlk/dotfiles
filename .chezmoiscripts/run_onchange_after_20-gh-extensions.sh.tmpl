@@ -1,10 +1,9 @@
 #!/usr/bin/env fish
 # Install the gh extensions of .chezmoidata/packages.yaml (packages.shared).
 # A fish script, so fish's config (~/.config/fish, applied before after-scripts
-# run) is sourced first: PATH (mise, ~/.local/bin, ~/.cargo/bin) and
-# GITHUB_TOKEN (conf.d/10-env.fish) match a fish session. gh is a mise tool
-# that 15-tools may have just installed, after the PATH this inherited from an
-# activated shell was set: mise's shims go last.
+# run) is sourced first: PATH (mise, ~/.local/bin, ~/.cargo/bin) matches a
+# fish session. gh is a mise tool that 15-tools may have just installed, after
+# the PATH this inherited from an activated shell was set: mise's shims go last.
 
 set -gx PATH $PATH $HOME/.local/share/mise/shims
 if not command -q gh

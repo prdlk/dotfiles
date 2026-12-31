@@ -20,7 +20,7 @@ Interactive shells only. In order:
 
 1. PATH: `~/.local/bin` (if missing), `~/.cargo/env`, `brew shellenv` (if Homebrew exists), `mise activate bash` (if mise exists). `GHQ_ROOT` and `CODE_ROOT` = `~/Code`.
 2. Go: `GOPATH=~/.local/share/go`, `GOBIN=$GOPATH/bin` on `PATH`. `~/.config/go/env` (from `dot_config/go/env.tmpl`) has the same values for `go` outside a shell.
-3. Android SDK: `ANDROID_HOME`, `ANDROID_SDK_ROOT` = `~/.local/share/android-sdk`, its tool directories first on `PATH`. `JAVA_HOME` = JDK 17 if installed. `PI_BASH_NO_CI=1`. `GITHUB_TOKEN` from `gh auth token` if not set. The variables in `~/.config/free-router/env` if that file exists.
+3. Android SDK: `ANDROID_HOME`, `ANDROID_SDK_ROOT` = `~/.local/share/android-sdk`, its tool directories first on `PATH`. `JAVA_HOME` = JDK 17 if installed. `PI_BASH_NO_CI=1`. The variables in `~/.config/free-router/env` if that file exists.
 4. Sources `~/.config/shell/aliases.sh`.
 5. Sources every `~/.config/bash/functions/*.bash`.
 6. `eval "$(starship init bash)"` if starship exists, after pointing `STARSHIP_CONFIG` at `~/.config/starship-ssh.toml` when `SSH_CONNECTION` is set ([Starship](starship.md#shell-integration)).
@@ -31,7 +31,7 @@ Interactive shells only. In order:
 
 1. History: `HISTFILE=~/.zsh_history`, `HISTSIZE=10000`, `SAVEHIST=10000`, `setopt SHARE_HISTORY HIST_IGNORE_DUPS`.
 2. `autoload -Uz compinit && compinit`.
-3. The PATH, Go, Android, `GITHUB_TOKEN` and free-router blocks of `.bashrc`.
+3. The PATH, Go, Android and free-router blocks of `.bashrc`.
 4. Sources `~/.config/shell/aliases.sh`, every `~/.config/zsh/functions/*.zsh`, and `keybinds.zsh`.
 5. `eval "$(suv init zsh)"` if suvadu exists.
 6. Starship: `STARSHIP_CONFIG=~/.config/starship-ssh.toml` when `SSH_CONNECTION` is set, `eval "$(starship init zsh)"`, `ZLE_RPROMPT_INDENT=0`, and a transient prompt. A `line-finish` hook changes `PROMPT`/`RPROMPT` to the `transient` and `transient_right` starship profiles; a `precmd` hook restores them.

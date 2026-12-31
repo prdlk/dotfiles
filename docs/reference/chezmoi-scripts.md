@@ -91,7 +91,7 @@ rustup, not mise's `rust`: a global mise `rust` sets `RUSTUP_TOOLCHAIN`, which o
 
 ## 20-gh-extensions
 
-Installs each `packages.shared.gh_extensions` entry. fish runs it, so `PATH` and `GITHUB_TOKEN` are those of a fish session. It appends `~/.local/share/mise/shims` to `PATH`, since 15-tools may have just installed gh.
+Installs each `packages.shared.gh_extensions` entry. fish runs it, so `PATH` is that of a fish session. It appends `~/.local/share/mise/shims` to `PATH`, since 15-tools may have just installed gh.
 
 - No `gh`: prints `warning: gh not installed — skipping extensions` and exits 0.
 - `gh auth status` fails: prints `warning: gh not authenticated — run 'gh auth login', then 'chezmoi apply' again` and exits 0.

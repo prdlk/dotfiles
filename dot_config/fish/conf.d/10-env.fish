@@ -50,33 +50,6 @@ set -gx PI_BASH_NO_CI 1
 set -gx GITEA_LOGIN prad.codes
 set -gx GITLAB_HOST git.sonr.org
 
-# GITHUB_TOKEN from gh's keyring login. An inherited value wins, so nested
-# shells skip all this. `gh auth token` takes 20-40 ms, so its answer is kept
-# in $XDG_RUNTIME_DIR (tmpfs, private, gone at logout; never on disk) with the
-# mtime of gh's hosts.yml, which every login/logout/switch rewrites.
-if not set -q GITHUB_TOKEN; and command -q gh
-    set -l gh_dir $HOME/.config/gh
-    set -q XDG_CONFIG_HOME; and set gh_dir $XDG_CONFIG_HOME/gh
-    set -q GH_CONFIG_DIR; and set gh_dir $GH_CONFIG_DIR
-    set -l stamp (path mtime -- $gh_dir/hosts.yml)
-    set -l cache
-    test -n "$XDG_RUNTIME_DIR" -a -n "$stamp"; and set cache $XDG_RUNTIME_DIR/fish-gh-token
-    set -l cached
-    test -n "$cache"; and test -r $cache; and read -la cached <$cache
-    if test "$cached[1]" = "$stamp" -a -n "$cached[2]"
-        set -gx GITHUB_TOKEN $cached[2]
-    else
-        set -l token (gh auth token 2>/dev/null)
-        if test -n "$token"
-            set -gx GITHUB_TOKEN $token
-            if test -n "$cache"
-                printf '%s %s\n' $stamp $token >$cache
-                command chmod 600 $cache
-            end
-        end
-    end
-end
-
 # free-router (localhost freellmapi): FREE_ROUTER_PORT, FREE_ROUTER_API_KEY.
 # KEY=VALUE file shared with free-router.service and bash/zsh; it comes from
 # the Omarchy desktop layer (age-encrypted there), so only Omarchy machines

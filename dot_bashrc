@@ -45,14 +45,6 @@ unset _adir
 # mode turns off Metro's file watching (no Fast Refresh) and changes other CLIs.
 export PI_BASH_NO_CI=1
 
-# GITHUB_TOKEN from gh's keyring login — never stored on disk. An inherited
-# value wins, so nested shells skip the gh call.
-if [ -z "${GITHUB_TOKEN:-}" ] && command -v gh >/dev/null 2>&1; then
-    _gh_token="$(gh auth token 2>/dev/null)"
-    [ -n "$_gh_token" ] && export GITHUB_TOKEN="$_gh_token"
-    unset _gh_token
-fi
-
 # free-router (localhost freellmapi): FREE_ROUTER_PORT, FREE_ROUTER_API_KEY.
 # Same file free-router.service loads; from the Omarchy desktop layer.
 if [ -r "$HOME/.config/free-router/env" ]; then
