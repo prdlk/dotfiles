@@ -5,8 +5,15 @@ local settings: OmniWMSettings = {
     general = {
         defaultLayoutType = "niri",
         ipcEnabled = true, -- omniwmctl
-        animationSpeed = 2.0, -- Umbriel's ~100 ms springs
-        slideWorkspaceSwitches = false,
+        -- OmniWM's springs are niri's (critically damped, stiffness 800; 1000
+        -- for workspace swipes) times speed²: 2.5 gives 5000, 95% of a move in
+        -- ~67 ms, under Umbriel's 95 ms snap spring (stiffness 2500), which
+        -- covers the time the Accessibility API takes to place each frame on
+        -- macOS. Dwindle's 200 ms curve becomes 80 ms.
+        animationSpeed = 2.5,
+        -- Focus flips in the frame it changes (Umbriel: animation.border off).
+        focusBorderFadeIn = false,
+        slideWorkspaceSwitches = false, -- Umbriel: animation.workspaces off
         workspaceSwitchWrapAround = false,
     },
     focus = {
@@ -28,7 +35,7 @@ local settings: OmniWMSettings = {
         edgeGaps = false, -- the outer gaps are the edge gaps
     },
     dwindle = { resizeStepPercent = 5 },
-    borders = { enabled = true, width = 3, color = { red = 1, green = 1, blue = 1, alpha = 1 } },
+    borders = { enabled = true, width = 2, color = { red = 0.6914422512054443, green = 0.7047942876815796, blue = 0.7060747146606445, alpha = 1 }, aboveWindows = true, },
     overview = { zoom = 0.5 }, -- Umbriel 0.4; 0.5 is OmniWM's floor
     -- Raycast is the launcher, window switcher and clipboard history (init.luau).
     windowSwitcher = { enabled = false, commandTab = "disabled", optionTab = "disabled" },
@@ -44,6 +51,47 @@ local settings: OmniWMSettings = {
     commandPalette = {
         unifiedSearch = true,
         searchedModes = { "applications", "windows", "commands", "files" },
+    },
+    -- The bar's app icons in greyscale, to match the Hazy Peak palette: each entry
+    -- points at a copy omniwm-mono-icons renders from the installed app (on
+    -- chezmoi apply). An app listed but not installed, or not listed, keeps its
+    -- own colour icon. Add an app here, then run omniwm-mono-icons; OmniWM reads the
+    -- images when this file changes, so render them before saving it.
+    workspaceBar = {
+        iconOverrides = {
+            ["com.mitchellh.ghostty"] = "~/.config/omniwm/icons/com.mitchellh.ghostty.png",
+            ["com.brave.Browser.origin"] = "~/.config/omniwm/icons/com.brave.Browser.origin.png",
+            ["com.apple.Safari"] = "~/.config/omniwm/icons/com.apple.Safari.png",
+            ["com.google.Chrome"] = "~/.config/omniwm/icons/com.google.Chrome.png",
+            ["org.mozilla.firefox"] = "~/.config/omniwm/icons/org.mozilla.firefox.png",
+            ["com.automattic.beeper.desktop"] = "~/.config/omniwm/icons/com.automattic.beeper.desktop.png",
+            ["com.anthropic.claudefordesktop"] = "~/.config/omniwm/icons/com.anthropic.claudefordesktop.png",
+            ["com.fastmail.mac.Fastmail"] = "~/.config/omniwm/icons/com.fastmail.mac.Fastmail.png",
+            ["com.google.GeminiMacOS"] = "~/.config/omniwm/icons/com.google.GeminiMacOS.png",
+            ["com.todoist.mac.Todoist"] = "~/.config/omniwm/icons/com.todoist.mac.Todoist.png",
+            ["com.tldraw.desktop"] = "~/.config/omniwm/icons/com.tldraw.desktop.png",
+            ["com.cron.electron"] = "~/.config/omniwm/icons/com.cron.electron.png",
+            ["md.obsidian"] = "~/.config/omniwm/icons/md.obsidian.png",
+            ["com.1password.1password"] = "~/.config/omniwm/icons/com.1password.1password.png",
+            ["net.shinyfrog.bear"] = "~/.config/omniwm/icons/net.shinyfrog.bear.png",
+            ["com.lukilabs.lukiapp"] = "~/.config/omniwm/icons/com.lukilabs.lukiapp.png",
+            ["com.kapeli.dashdoc"] = "~/.config/omniwm/icons/com.kapeli.dashdoc.png",
+            ["com.flexibits.fantastical2.mac"] = "~/.config/omniwm/icons/com.flexibits.fantastical2.mac.png",
+            ["com.apple.FinalCut"] = "~/.config/omniwm/icons/com.apple.FinalCut.png",
+            ["com.ideasoncanvas.mindnode.macos"] = "~/.config/omniwm/icons/com.ideasoncanvas.mindnode.macos.png",
+            ["dev.kdrag0n.MacVirt"] = "~/.config/omniwm/icons/dev.kdrag0n.MacVirt.png",
+            ["com.superlogical.rex"] = "~/.config/omniwm/icons/com.superlogical.rex.png",
+            ["so.stencil.tern"] = "~/.config/omniwm/icons/so.stencil.tern.png",
+            ["com.culturedcode.ThingsMac"] = "~/.config/omniwm/icons/com.culturedcode.ThingsMac.png",
+            ["org.m0k.transmission"] = "~/.config/omniwm/icons/org.m0k.transmission.png",
+            ["com.apple.dt.Xcode"] = "~/.config/omniwm/icons/com.apple.dt.Xcode.png",
+            ["pro.writer.mac"] = "~/.config/omniwm/icons/pro.writer.mac.png",
+            ["pl.maketheweb.cleanshotx"] = "~/.config/omniwm/icons/pl.maketheweb.cleanshotx.png",
+            ["pro.betterdisplay.BetterDisplay"] = "~/.config/omniwm/icons/pro.betterdisplay.BetterDisplay.png",
+            ["com.barut.OmniWM"] = "~/.config/omniwm/icons/com.barut.OmniWM.png",
+            ["com.apple.finder"] = "~/.config/omniwm/icons/com.apple.finder.png",
+            ["com.apple.systempreferences"] = "~/.config/omniwm/icons/com.apple.systempreferences.png",
+        },
     },
     -- Umbriel's qconsole scratchpad: top, 56.25% wide, half the height.
     quakeTerminal = {

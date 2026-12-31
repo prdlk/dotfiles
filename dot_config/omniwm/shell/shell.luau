@@ -1,11 +1,13 @@
 -- OmniShell bar: the Mullion community style (installed by OmniWM's Community
 -- window into shell/mullion/, not managed here), its Liquid Glass capsules
--- stacked at the bottom of a transparent strip on the left edge. `default`
+-- stacked mid-height on a transparent strip on the left edge. `default`
 -- below is the fallback Default style in Hazy Peak (themes/hazy-peak.luau).
 -- OmniWM writes Edit Bar and Settings > Bar changes back here, through the
 -- symlink into the chezmoi source.
 return {
     profile = "mullion",
+    -- The weather widget's location (Open-Meteo, no auto-location), every 15 min.
+    weather = { city = "Ashburn, VA", units = "fahrenheit", refresh = 15 },
     profiles = {
         default = {
             theme = "hazy-peak",
@@ -46,23 +48,55 @@ return {
             -- Every tile in the center lane, so on a full-height left bar they
             -- stack around the middle of the edge; the strip itself is
             -- transparent, so only the glass capsules show. Top to bottom:
-            -- Live Activity (only while something is live), workspaces and
-            -- scratchpads, notifications, the System & Connectivity capsule
-            -- (Wi-Fi, Bluetooth, batteries, volume), the clock. Dropped as
-            -- duplicates: power (the Apple menu), Control Center (controls),
-            -- the menu bar tray, the OmniWM menu.
+            -- weather; what's live (mic in use, Now Playing, a meeting
+            -- countdown, CPU / heat / disk alerts; nothing at rest); the work:
+            -- workspaces, the active workspace's Niri column map, scratchpads;
+            -- the timer (widgets/timer); devices, sound and network,
+            -- notifications; the clock with its agenda, last.
+            -- Dropped as duplicates or noise on a desk Mac: power (the Apple
+            -- menu), Control Center (controls), the menu bar tray, the OmniWM
+            -- menu, the keyboard-layout tile (one layout).
             leading = {},
             trailing = {},
+            -- Groups sit 17 pt apart (a widgets/spacer between them), the tiles
+            -- within a group OmniShell's fixed 8 pt.
             center = {
+                -- OmniWM's weather on Mullion's glass; click for the forecast.
+                "weather",
+                "spacer",
                 "mic",
                 "live",
+                -- Draws nothing at rest; must follow live (Mullion's options).
                 "helper",
-                "system-stats",
                 "workspaces",
+                "columns",
                 "scratchpads",
-                "notifications",
+                "spacer",
+                "timer",
+                "spacer",
                 "controls",
+                "notifications",
+                "spacer",
+                -- Hours over minutes and the date; click for the month, the
+                -- next meeting's card (Join) and the agenda.
                 "clock",
+                -- Hidden 1 pt anchor for the System Stats panel the alerts
+                -- open; last in the lane so its lane gap sits at the end.
+                "system-stats",
+            },
+            widgets = {
+                -- The clock's panel: 8 upcoming events and 3 due reminders.
+                clock = { date = true, agendaEvents = 8, reminders = 3 },
+                -- Meeting countdown ring from 10 minutes out; a minute before a
+                -- call the meeting card opens by itself with Join (call links
+                -- from Calendar through OmniWM's Full Disk Access).
+                live = { meetingMinutes = 10, meetingCard = true },
+                -- The countdown timer's presets (minutes), label and step.
+                timer = { presets = "5, 15, 25, 50", label = "Timer", step = 5 },
+                -- The column map from two columns, one row of four.
+                columns = { minColumns = 2, perRow = 4 },
+                -- Batteries shown: the headphones, MX Master and trackpad.
+                controls = { wifi = "show", bluetooth = "more", layout = "hide", batteries = "show", volume = "show" },
             },
             workspaceBar = {
                 position = "left",
@@ -73,8 +107,12 @@ return {
                 -- gives each a symbol instead of its number.
                 hideEmptyWorkspaces = true,
                 windowLevel = "status",
-                -- Mullion's own width; tiles and symbols scale with it.
+                -- Mullion's own size, made for a side bar: on the 27-inch Studio
+                -- Display (2560 x 1440 pt) its 42 pt circles match the Dock's.
+                -- Tiles, symbols and the clock's type scale with it.
                 height = 48,
+                -- 2 pt in from the screen's left edge.
+                xOffset = 2,
                 backgroundOpacity = 0.25,
                 showAccentHighlights = true,
             },

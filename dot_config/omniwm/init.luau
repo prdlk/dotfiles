@@ -490,6 +490,17 @@ key(MOD .. "+Control+Delete", wm.cmd.toggleQuakeTerminal())
 key(MOD .. "+Shift+Escape", wm.cmd.toggleShortcutPause())
 key(MOD .. "+Escape", wm.act.launch({ "/usr/bin/pmset", "displaysleepnow" }))
 
+-- The Mullion bar's actions (shell/shell.luau; its docs/shortcuts.md): Now Playing,
+-- microphone mute, join the current meeting (the call link mullion-helper reads),
+-- System Stats.
+local function shellTrigger(widget: string, name: string)
+    return function() wm.dispatch("shell", "trigger", widget, name) end
+end
+key(MOD .. "+M", shellTrigger("live", "media"))
+key(MOD .. "+Shift+M", shellTrigger("controls", "mic-mute"))
+key(MOD .. "+Control+M", shellTrigger("live", "join"))
+key(MOD .. "+I", function() wm.dispatch("shell", "toggle", "system-stats") end)
+
 -- Screenshots.
 key(MOD .. "+S", shot("-i"))
 key(MOD .. "+Shift+S", shot("-i -W"))
