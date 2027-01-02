@@ -109,12 +109,23 @@ fi
 eval "$("$brew" shellenv)"
 
 # Only what is not installed yet, so a run never upgrades anything, and
-# nothing already on PATH from elsewhere (absent).
+# nothing already on PATH from elsewhere (absent). A formula that is only
+# there as another's dependency (tmux's libevent, utf8proc) is marked
+# installed on request instead, or `brew uninstall` of that other formula
+# autoremoves it.
 installed=$(brew list --formula -1)
+requested=$(brew list --formula -1 --installed-on-request)
 missing=''
+deps=''
 for f in {{ $brew | join " " }}; do
-    echo "$installed" | grep -qx "${f##*/}" || missing="$missing $f"
+    if ! echo "$installed" | grep -qx "${f##*/}"; then
+        missing="$missing $f"
+    elif ! echo "$requested" | grep -qx "${f##*/}"; then
+        deps="$deps ${f##*/}"
+    fi
 done
+# shellcheck disable=SC2086  # one word per formula
+[ -z "$deps" ] || brew tab --installed-on-request $deps || echo "warning: could not mark as installed on request:$deps" >&2
 # shellcheck disable=SC2046,SC2086  # one word per formula
 pkg_install "brew install" $(absent $missing)
 

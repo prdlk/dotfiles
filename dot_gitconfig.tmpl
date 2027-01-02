@@ -84,7 +84,7 @@
 	helper = 
 {{- $gt := lookPath "gt" }}
 {{- if $gt }}
-	helper = !GITEA_CLI_CONFIG_DIR={{ output $gt "config" "path" | splitList "\n" | first | splitList "\t" | last | dir }} {{ $gt }} auth git-credential --host https://prad.codes
+	helper = !GITEA_CLI_CONFIG_DIR={{ output $gt "config" "path" | splitList "\n" | first | splitList "\t" | last | dir | squote }} {{ $gt }} auth git-credential --host https://prad.codes
 {{- else }}
 	helper = !gt auth git-credential --host https://prad.codes
 {{- end }}

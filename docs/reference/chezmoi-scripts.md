@@ -64,7 +64,7 @@ Installs every `packages.tools` entry (what mise does not install) of [`packages
 | Family | Steps |
 | --- | --- |
 | `arch` | 1. `pacman -T` removes `arch` names that an installed package provides (`mise-bin` provides `mise`). 2. `pacman -S --needed --noconfirm` installs the rest. 3. The `aur` names go through the same `pacman -T` filter. 4. With AUR names left and no `yay` or `paru`, it bootstraps `yay`: from a sync repo if `pacman -Si yay` finds it, else it builds `yay-bin` with `makepkg -si` (not as root). 5. `yay -S --needed --noconfirm` (else `paru`). Without a helper, it prints `warning: no yay/paru and none could be bootstrapped — skipping AUR packages: …`. |
-| `darwin` | 1. Finds `brew` at `/opt/homebrew/bin/brew` or `/usr/local/bin/brew`, else runs Homebrew's official installer with `NONINTERACTIVE=1`. 2. Loads `brew shellenv`. 3. Installs missing `brew` formulae, then missing `cask` entries. It upgrades nothing. |
+| `darwin` | 1. Finds `brew` at `/opt/homebrew/bin/brew` or `/usr/local/bin/brew`, else runs Homebrew's official installer with `NONINTERACTIVE=1`. 2. Loads `brew shellenv`. 3. Marks `brew` formulae that are installed only as another formula's dependency as installed on request (`brew tab --installed-on-request`), so removing that formula doesn't autoremove them. 4. Installs missing `brew` formulae, then missing `cask` entries. It upgrades nothing. |
 | `debian` | 1. `apt-get update`, then `ca-certificates`, `curl`, `gnupg`, `software-properties-common`, `xz-utils`. 2. Adds `ppa:fish-shell/release-4` if no `fish-shell` source exists, then `apt-get update`. 3. `apt-get install -y` of every `apt` entry. 4. If `~/.local/share/fonts/VictorMonoNerdFont` is missing, downloads nerd-fonts `VictorMono.tar.xz` into it and runs `fc-cache -f`. |
 
 For any other OS it prints a warning and installs nothing.
@@ -132,7 +132,7 @@ Restores omp's database, `~/.omp/agent/agent.db`, from `omp-agent.db.gz.age` (th
 
 Builds tmux with image support (Kitty graphics, sixel; see [tmux](tmux.md#images)) from the `~/.local/src/tmux` checkout of tmux master, an [external](externals.md), so `chezmoi update` pulls it and the next run rebuilds.
 
-- No checkout: exits 0. `~/.local/bin/tmux` exists and `~/.local/share/tmux-images.rev` holds the checkout's `HEAD`: exits 0 without a build.
+- No checkout: exits 0. `~/.local/share/tmux-images.rev` holds the checkout's `HEAD` and `~/.local/bin/tmux -V` runs: exits 0 without a build. A binary that no longer starts (a Homebrew library it links was removed) is rebuilt.
 - Otherwise it extracts `HEAD` (`git archive`) into a temporary directory, so the checkout stays clean, and runs `sh autogen.sh`, `./configure --prefix=$HOME/.local --enable-images`, `make -j<cores>`, `make install`. On macOS it loads `brew shellenv` first. The build dependencies are in [`packages.yaml`](data.md#packagesyaml).
 - Success: writes the commit to `tmux-images.rev` and prints `tmux-images: installed tmux next-<version> …`. Running servers keep their old binary until `tmux kill-server`.
 - Failure: prints the last 20 lines of the build log and `warning: tmux-images: build failed; the installed tmux is unchanged`, and exits 0. It tries again on every apply.

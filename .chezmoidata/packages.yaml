@@ -106,6 +106,7 @@ packages:
     - {arch: zlib, apt: zlib1g-dev} # images; macOS: the SDK's
     - {arch: libpng, brew: libpng, apt: libpng-dev} # PNG images
     - {brew: utf8proc} # configure requires it on macOS
+    - {brew: jemalloc} # configure requires it on macOS (its darwin default)
     - {cask: ghostty} # the tmux host (dot_config/ghostty, ghostty-tmux, ghostty-ssh); Arch: the Omarchy desktop layer installs it
     - {cask: omniwm} # the macOS window manager (dot_config/omniwm), the Umbriel session's counterpart; needs macOS 26 on Apple silicon
     - {cask: raycast} # the launcher OmniWM's keys open (Vicinae's counterpart)

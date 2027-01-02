@@ -7,10 +7,11 @@
 # ~/.local, which is ahead of the package's tmux on PATH (fish's 00-path,
 # ghostty-tmux, ssh-tmux, tmux.conf's server PATH). The package stays
 # installed as the fallback.
-# Runs after every apply; it only reads one commit id when the build is
-# current. A failed build keeps the previous ~/.local/bin/tmux (or the
-# package's) and exits 0 with the end of the build log: tmux still works,
-# without images.
+# Runs after every apply; it only reads one commit id (and runs `tmux -V`)
+# when the build is current. A binary that no longer starts (a Homebrew
+# library it links was removed) is rebuilt. A failed build keeps the
+# previous ~/.local/bin/tmux (or the package's) and exits 0 with the end of
+# the build log: tmux still works, without images.
 set -u
 
 src=$HOME/.local/src/tmux
@@ -18,7 +19,7 @@ prefix=$HOME/.local
 stamp=$prefix/share/tmux-images.rev
 [ -d "$src/.git" ] || exit 0
 rev=$(git -C "$src" rev-parse HEAD) || exit 0
-[ -x "$prefix/bin/tmux" ] && [ "$(cat "$stamp" 2>/dev/null)" = "$rev" ] && exit 0
+[ "$(cat "$stamp" 2>/dev/null)" = "$rev" ] && "$prefix/bin/tmux" -V >/dev/null 2>&1 && exit 0
 
 # macOS: Homebrew's pkgconf, autoconf and libraries (not on a bare PATH).
 for brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do

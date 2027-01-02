@@ -18,8 +18,8 @@ The plugin registries are `create_` files: chezmoi writes them only on a machine
 
 | Source | Target | Content |
 | --- | --- | --- |
-| `dot_omp/create_marketplaces.json` | `~/.omp/marketplaces.json` | Plugin marketplaces (written once) |
-| `dot_omp/plugins/` | `~/.omp/plugins/` | `package.json`, `bun.lock`; `create_installed_plugins.json` and `create_private_omp-plugins.lock.json` (written once): the installed plugins |
+| `dot_omp/create_marketplaces.json.tmpl` | `~/.omp/marketplaces.json` | Plugin marketplaces (written once; catalog paths under `.chezmoi.homeDir`) |
+| `dot_omp/plugins/` | `~/.omp/plugins/` | `package.json`, `bun.lock`; `create_installed_plugins.json.tmpl` (install paths under `.chezmoi.homeDir`) and `create_private_omp-plugins.lock.json` (written once): the installed plugins |
 | `dot_omp/private_agent/` | `~/.omp/agent/` (mode `0700`) | The agent config, below |
 
 | File in `~/.omp/agent/` | Content |

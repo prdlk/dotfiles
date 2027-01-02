@@ -115,7 +115,7 @@ Load order: the Hazy Peak defaults, then `source-file -q ~/.local/state/omarchy/
 
 ## Popups
 
-Every popup (except tmux-palette's own) opens through `~/.config/tmux/popup-full.sh`: `display-popup -x 0 -y S -w 100% -h <client height minus status lines>`. `popup-style` is `bg=@tab-bg`; `popup-border-style` is `@tab-active-fg`, rounded. `command-alias[100]` makes `display-popup` dim the window behind it; `popup-undim.sh` removes the dim when the popup closes.
+Every popup (except tmux-palette's own) opens through `~/.config/tmux/popup-full.sh`: `display-popup -x 0 -y S -w 100% -h <client height minus status lines>`. `popup-style` is `bg=@tab-bg`; `popup-border-style` is `@tab-active-fg`, rounded; tmux master (the [images build](#images)) has no popups, so `display-popup` opens a floating pane there and these options are set with `-q`. `command-alias[100]` makes `display-popup` dim the window behind it; `popup-undim.sh` removes the dim when the popup closes.
 
 ## Plugins
 

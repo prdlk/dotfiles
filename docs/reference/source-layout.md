@@ -15,7 +15,7 @@ The repo is the chezmoi source directory `~/.local/share/chezmoi`. Remote: [prdl
 .chezmoiremove              retired targets
 .chezmoiscripts/            every run_ script
 dot_bashrc, dot_zshrc, dot_gitconfig.tmpl
-dot_omp/                    omp config: create_marketplaces.json, plugins/, private_agent/
+dot_omp/                    omp config: create_marketplaces.json.tmpl, plugins/, private_agent/
 private_dot_ssh/            encrypted ssh config and key pair
 private_dot_gnupg/          encrypted GPG secret keys
 private_dot_atuin/          atuin config, themes and encrypted sync key

@@ -80,4 +80,4 @@ Each host block sets an empty `helper =` first, then one helper. The file holds 
 | Host | Helper |
 | --- | --- |
 | `https://github.com`, `https://gist.github.com` | `!gh auth git-credential` (token from `gh auth login`) |
-| `https://prad.codes` | `!GITEA_CLI_CONFIG_DIR=<dir> <path to gt> auth git-credential --host https://prad.codes`, `useHttpPath = true`. The template fills in `lookPath "gt"` and `gt config path`, as `gt auth setup-git` does. Without `gt`, it is `!gt …`. |
+| `https://prad.codes` | `!GITEA_CLI_CONFIG_DIR='<dir>' <path to gt> auth git-credential --host https://prad.codes`, `useHttpPath = true`. The template fills in `lookPath "gt"` and `gt config path`, as `gt auth setup-git` does. Without `gt`, it is `!gt …`. |
